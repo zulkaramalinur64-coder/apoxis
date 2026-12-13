@@ -8,6 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const qs = new URLSearchParams(location.search);
 const RW = +(qs.get('w') || 1080), RH = +(qs.get('h') || 1920);
 const OUT = document.getElementById('out'); const octx = OUT.getContext('2d');
+const SC = +(qs.get('s') || 1), CLEAN = qs.get('clean') === '1'; OUT.width = 1080 * SC; OUT.height = 1920 * SC;
 const W = 1080, H = 1920, HALF = 960;
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
@@ -410,7 +411,7 @@ function drawSticks(list, R, t) {
       octx.save(); octx.globalCompositeOperation = 'lighter'; const gr = octx.createRadialGradient(P.head.x, P.head.y, 0, P.head.x, P.head.y, rHead * 2.2); gr.addColorStop(0, 'rgba(90,140,255,0.35)'); gr.addColorStop(1, 'rgba(90,140,255,0)'); octx.fillStyle = gr; octx.fillRect(P.head.x - rHead * 2.2, P.head.y - rHead * 2.2, rHead * 4.4, rHead * 4.4); octx.restore(); }
     if (ch.book) { octx.save(); octx.translate(hm.x, hm.y - 0.03 * k); octx.rotate(-0.15); octx.fillStyle = DARK; octx.fillRect(-0.13 * k - ol, -0.09 * k - ol, 0.26 * k + 2 * ol, 0.18 * k + 2 * ol); octx.fillStyle = '#c0392b'; octx.fillRect(-0.13 * k, -0.09 * k, 0.13 * k, 0.18 * k); octx.fillStyle = '#e74c3c'; octx.fillRect(0, -0.09 * k, 0.13 * k, 0.18 * k); octx.fillStyle = '#f3ead8'; octx.fillRect(-0.11 * k, -0.075 * k, 0.1 * k, 0.15 * k); octx.fillRect(0.01 * k, -0.075 * k, 0.1 * k, 0.15 * k); octx.restore(); }
     if (ch.dumb) for (const s of ['L', 'R']) { const h = P['h' + s]; octx.save(); octx.translate(h.x, h.y); octx.fillStyle = DARK; octx.fillRect(-0.13 * k, -0.018 * k, 0.26 * k, 0.036 * k); octx.beginPath(); octx.roundRect(-0.16 * k, -0.075 * k, 0.07 * k, 0.15 * k, 0.015 * k); octx.roundRect(0.09 * k, -0.075 * k, 0.07 * k, 0.15 * k, 0.015 * k); octx.fill(); octx.restore(); }
-    if (ch.tag) { const ta = ch.tagA === undefined ? 1 : ch.tagA; if (ta > 0) { octx.save(); octx.globalAlpha = ta; octx.font = `800 ${Math.round(clamp(0.17 * k, 26, 38))}px Inter, sans-serif`; octx.letterSpacing = '5px'; octx.textAlign = 'center'; octx.textBaseline = 'bottom'; octx.shadowColor = ch.tagCol === '#ff2a3d' ? 'rgba(255,42,61,.9)' : 'rgba(0,0,0,.9)'; octx.shadowBlur = 18; octx.fillStyle = ch.tagCol; octx.fillText(ch.tag, P.head.x, P.head.y - rHead - (0.14 + (ch.tagLift || 0)) * k); octx.restore(); } }
+    if (ch.tag && !CLEAN) { const ta = ch.tagA === undefined ? 1 : ch.tagA; if (ta > 0) { octx.save(); octx.globalAlpha = ta; octx.font = `800 ${Math.round(clamp(0.17 * k, 26, 38))}px Inter, sans-serif`; octx.letterSpacing = '5px'; octx.textAlign = 'center'; octx.textBaseline = 'bottom'; octx.shadowColor = ch.tagCol === '#ff2a3d' ? 'rgba(255,42,61,.9)' : 'rgba(0,0,0,.9)'; octx.shadowBlur = 18; octx.fillStyle = ch.tagCol; octx.fillText(ch.tag, P.head.x, P.head.y - rHead - (0.14 + (ch.tagLift || 0)) * k); octx.restore(); } }
     octx.restore();
   }
 }
@@ -458,19 +459,19 @@ function renderPass(S, offY, hh, t) {
   octx.restore();
 }
 window.renderFrame = function (t) {
-  octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalAlpha = 1; octx.fillStyle = '#000'; octx.fillRect(0, 0, W, H);
+  octx.setTransform(SC, 0, 0, SC, 0, 0); octx.globalAlpha = 1; octx.fillStyle = '#000'; octx.fillRect(0, 0, W, H);
   const split = t >= 2.2 && t < 52, full = t >= 52 && t < 65;
   if (split) {
     const A = topScene(t), B = botScene(t);
     renderPass(A, 0, HALF, t); renderPass(B, HALF, HALF, t);
     const band = t >= 42 ? 230 * ease(prog(t, 42.2, 43)) * (1 - ease(prog(t, 48, 48.6))) : 0;
     const tagA = prog(t, 2.6, 3.2) * (1 - prog(t, 51.6, 52));
-    octx.save(); octx.globalAlpha = tagA; halfTag('YOU', 70, false); halfTag('HIM', HALF + 70, true); octx.restore();
-    if (t >= 3) { caption(A.cap, HALF - 90); caption(B.cap, H - 90); }
+    if (!CLEAN) { octx.save(); octx.globalAlpha = tagA; halfTag('YOU', 70, false); halfTag('HIM', HALF + 70, true); octx.restore(); }
+    if (t >= 3 && !CLEAN) { caption(A.cap, HALF - 90); caption(B.cap, H - 90); }
     let punch = 0; if (t >= MONT && t < 42) punch = Math.exp(-((t - MONT) % SEG) * 12); overlay('#fff', 0.1 * punch);
     seam(t, band);
     const ck = clockAt(t);
-    if (t < 42) { if (ck) pill(ck, t >= 3 && t < 4.2 || ringTop(t), prog(t, 2.6, 3.0), 1 + 0.08 * pulse(t, 3, 0.4)); else pill(`DAY ${dayAt(t)}`, dayAt(t) >= 365, 1, 1 + 0.06 * punch); }
+    if (CLEAN) {} else if (t < 42) { if (ck) pill(ck, t >= 3 && t < 4.2 || ringTop(t), prog(t, 2.6, 3.0), 1 + 0.08 * pulse(t, 3, 0.4)); else pill(`DAY ${dayAt(t)}`, dayAt(t) >= 365, 1, 1 + 0.06 * punch); }
     else { const pa = 1 - prog(t, 42.2, 42.5); pill('DAY 365', true, pa);
       const s1 = prog(t, 42.9, 43.3) * (1 - prog(t, 47.6, 48)), s2 = prog(t, 44.6, 45) * (1 - prog(t, 47.6, 48)), s3 = prog(t, 46.3, 46.7) * (1 - prog(t, 47.6, 48));
       text('Same apartment.', W / 2, HALF - 70, 58, 800, '#fff', 1, s1); text('Same 24 hours.', W / 2, HALF, 58, 800, '#fff', 1, s2); text('Different choices.', W / 2, HALF + 70, 58, 800, RED, 1, s3, 'center', REDA(.9)); }

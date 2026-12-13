@@ -22,8 +22,8 @@ function serve() {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   page.on('console', m => console.log('[page]', m.text()));
   page.on('pageerror', e => { console.error('[pageerror]', e.message); process.exitCode = 1; });
-  await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?w=${w}&h=${h}`);
-  await page.waitForFunction(() => window.renderFrame && window.ready);
+  await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?w=${w}&h=${h}${process.env.Q ? '&' + process.env.Q : ''}`);
+  await page.waitForFunction(() => window.renderFrame && window.ready, null, { timeout: 120000 });
   await page.evaluate(() => window.ready);
   const grab = t => page.evaluate(t => { renderFrame(t); return document.getElementById('out').toDataURL('image/jpeg', 0.93); }, t);
   if (stills) {

@@ -8,6 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const qs = new URLSearchParams(location.search);
 const RW = +(qs.get('w') || 1080), RH = +(qs.get('h') || 1920);
 const OUT = document.getElementById('out'); const octx = OUT.getContext('2d');
+const SC = +(qs.get('s') || 1), CLEAN = qs.get('clean') === '1'; OUT.width = 1080 * SC; OUT.height = 1920 * SC;
 const W = 1080, H = 1920;
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
@@ -508,7 +509,7 @@ window.renderFrame = function (t) {
       ch.grey = g;
       ch.root.updateMatrixWorld(true); ch.neck.getWorldPosition(tmp); ch.label.position.set(tmp.x, tmp.y + 0.36 + (t >= 34 && t < 42 ? 0.06 : (t >= 4 && t < 42 || t >= 56 ? LBL_UP[i] : (t >= 42 ? 0.05 : 0.05 + (i % 2) * 0.22))), tmp.z);
       const pop = easeOut(prog(t, 0.5 + i * 0.45, 0.85 + i * 0.45)); let vis = ch.root.visible ? 1 : 0; if (t >= 34 && t < 42) vis = 0; if (t >= 58.2 && t < 63.2) vis *= 1 - prog(t, 58.2, 58.6) + prog(t, 62.8, 63.2); if (t >= 56 && i < 3) vis *= prog(t, 56.5 + i * 0.3, 57 + i * 0.3);
-      ch.label.material.opacity = pop * vis; const sc = (0.6 + 0.4 * pop) * (t >= 34 && t < 42 || (t >= 42 && t < 56) ? 0.3 : 0.24); ch.label.scale.set(sc, sc * 110 / 900, 1);
+      ch.label.material.opacity = CLEAN ? 0 : pop * vis; const sc = (0.6 + 0.4 * pop) * (t >= 34 && t < 42 || (t >= 42 && t < 56) ? 0.3 : 0.24); ch.label.scale.set(sc, sc * 110 / 900, 1);
     });
     // red rim light on discipline
     chars[3].root.updateMatrixWorld(true); chars[3].pelvis.getWorldPosition(tmp); redLight.position.set(tmp.x - 0.4, tmp.y + 0.5, tmp.z + 0.5);
@@ -523,9 +524,9 @@ window.renderFrame = function (t) {
     bloom.strength = 0.5 + 0.7 * pulse(t, 50, 0.9) + 0.5 * pulse(t, 55, 0.8);
     composer.render();
   }
-  octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalAlpha = 1; octx.fillStyle = '#000'; octx.fillRect(0, 0, W, H);
+  octx.setTransform(SC, 0, 0, SC, 0, 0); octx.globalAlpha = 1; octx.fillStyle = '#000'; octx.fillRect(0, 0, W, H);
   if (t < 67) { octx.drawImage(renderer.domElement, 0, 0, W, H); drawSticks(); }
-  header(t, dayAt(t)); if (t >= 63 && t < 67) board(t);
+  if (!CLEAN) { header(t, dayAt(t)); if (t >= 63 && t < 67) board(t); }
   overlay(RED, 0.32 * pulse(t, 22.5, 0.35) + 0.25 * pulse(t, 55, 0.4) + 0.18 * pulse(t, 67.9, 0.3));
   let punch = 0; if (t >= 34 && t < 42) punch = Math.exp(-((t - 34) % 1.3333) * 12);
   overlay('#fff', 0.12 * punch + 0.25 * pulse(t, 50, 0.2) + 0.3 * (pulse(t, 46.2, 0.12) + 0.6 * pulse(t, 46.45, 0.1)) + (t > 51.25 && t < 51.5 ? prog(t, 51.25, 51.5) : 0) + 0.7 * pulse(t, 51.5, 0.25));
