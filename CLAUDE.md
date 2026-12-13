@@ -1,0 +1,73 @@
+# Motivational stickman videos — house format
+
+Always reply to the user **in Russian**. On-screen text in videos is **English**.
+When the user asks for a new video (or "сделай видео", "новый сценарий" etc.), follow this format
+without asking again.
+
+## Video format
+- Vertical **1080×1920**, 30 fps, **70 s**, H.264 (CRF 18) + AAC 192k.
+- Style: **2D stickmen drawn over 3D backgrounds** (three.js, low-poly, ACES tone mapping, bloom, soft shadows).
+  Stickmen: white body, thick dark outline, round head, tapered limbs. Hero has a **red glow**,
+  people who quit turn **grey** and show an excuse tag over their head.
+- Palette: black / white / red `#ff2a3d`. Font: Inter (800–900 weight).
+- Story shape: many start → one by one they quit → one stays (discipline beats motivation).
+  - Hook text at 0–4 s.
+  - Twist / low point around 47–55 s.
+  - Victory at 55–67 s.
+  - Final black card at 67–70 s with a red punch line (e.g. "KEEP CLIMBING.").
+- Timing must match the music grid (120 BPM, bar = 2 s, origin 1 s):
+
+  | Time | Section |
+  |---|---|
+  | 1–13 s | intro |
+  | 13 s | **drop** (silence gap 12.78–13 s) |
+  | 13–43 s | energetic |
+  | 43–51 s | calm |
+  | 51–55 s | build-up |
+  | 55 s | **final drop** (silence gap 54.78–55 s) |
+  | 55–67 s | final section |
+  | 67.6–70 s | fade |
+
+## Project layout / pipeline (copy the newest project as a template: `mountain/`)
+- Each video lives in its own folder with:
+  - `index.html` (importmap three 0.170, seeded `Math.random`, canvas `#out`);
+  - `main.js`, which exposes `window.renderFrame(t)` and `window.ready`;
+  - `render.js`;
+  - `node_modules` symlinked to `../gym-video-3d/node_modules`.
+- `main.js` supports these query flags:
+  - `s=2&clean=1`: 2× resolution, no UI. Use it for covers.
+  - `tt=1`: TikTok safe zones. Keep text out of the bottom ~25 %, the right icon column and the top 150 px.
+- Test stills: `node render.js --stills DIR 1,8,16,... 540 960`, then check a contact sheet.
+- Full render in **4 parallel chunks** (0–17.5, 17.5–35, 35–52.5, 52.5–70), e.g.:
+
+  ```
+  node render.js OUT.mp4 30 T0 T1 1080 1920
+  ```
+
+  Pass extra flags via the env var `Q="tt=1"`. Then join the chunks with the ffmpeg concat demuxer, `-c copy`.
+
+## Audio
+- **Never use copyrighted music.** Use the original tracks:
+  - `same24/music_hard.py`: hard phonk version, the default;
+  - `same24/music.py`: softer "No Days Off".
+  - Usage: `python3 music_hard.py out.wav`.
+- Sound effects are synthesized per video in `sfx.py` (numpy only) and mixed over the music with ducking and a soft limiter. Example: `mountain/sfx.py`.
+  - Usage: `python3 sfx.py music.wav out.wav`.
+  - For an SFX-only track, pass a silent wav, then apply `dynaudnorm`.
+
+## Deliverables for every video
+1. YouTube version: own hard track + SFX.
+2. TikTok versions (rendered with `tt=1`):
+   - SFX only, so the user adds music in the TikTok app;
+   - own hard track + SFX.
+3. A video-only file with no audio.
+4. Cover 1080×1920 (composed with PIL from clean 2× stills).
+5. A TikTok cover variant, with key text inside the centre 3:4 area.
+6. Title + 5 hashtags (`#shorts #discipline #motivation …`). For TikTok, a caption with a question + `#fyp`.
+7. Send the files to the user with SendUserFile.
+
+## Channel branding (keep consistent)
+- Avatar: muscular stickman bust with red glow. See `gym3d/tiktok_avatar_red_v2.jpg`.
+- Channel slogan: **DISCIPLINE > MOTIVATION. Everyone quits. One stays.**
+- YouTube channel banner: `gym3d/youtube_channel_banner_brand.jpg` (2560×1440, safe area 1546×423).
+- Large binaries (`*.mp4`, `*.jpg`, `*.png`, `*.mp3`) are git-ignored. Keep only code in git.
