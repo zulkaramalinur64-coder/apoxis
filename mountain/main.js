@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const qs = new URLSearchParams(location.search);
 const RW = +(qs.get('w') || 1080), RH = +(qs.get('h') || 1920);
 const OUT = document.getElementById('out'); const octx = OUT.getContext('2d');
-const SC = +(qs.get('s') || 1), CLEAN = qs.get('clean') === '1'; OUT.width = 1080 * SC; OUT.height = 1920 * SC;
+const SC = +(qs.get('s') || 1), CLEAN = qs.get('clean') === '1', TT = qs.get('tt') === '1'; OUT.width = 1080 * SC; OUT.height = 1920 * SC;
 const W = 1080, H = 1920;
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
@@ -322,11 +322,11 @@ window.renderFrame = function (t) {
     const h1 = prog(t, 0.5, 0.9) * (1 - prog(t, 3.4, 3.8)); const sc = lerp(1.25, 1, easeOut(prog(t, 0.5, 0.9)));
     octx.save(); octx.translate(W / 2, 900); octx.scale(sc, sc); text('100 started.', 0, 0, 96, 900, '#fff', 2, h1); octx.restore();
     text('Only one would reach the top.', W / 2, 1010, 44, 700, 'rgba(255,255,255,.85)', 1, prog(t, 1.6, 2.0) * (1 - prog(t, 3.4, 3.8)));
-    text('Everyone has a reason', W / 2, 1560, 62, 800, '#fff', 1, prog(t, 48.7, 49.2) * (1 - prog(t, 51.6, 52)));
-    text('to stop.', W / 2, 1645, 62, 800, '#fff', 1, prog(t, 49.3, 49.8) * (1 - prog(t, 51.6, 52)));
-    text('He had one reason', W / 2, 1560, 62, 800, '#fff', 1, prog(t, 52.6, 53.0) * (1 - prog(t, 54.6, 54.95)));
-    text('to keep going.', W / 2, 1645, 70, 900, RED, 2, prog(t, 53.3, 53.7) * (1 - prog(t, 54.6, 54.95)), REDA(1));
-    text('THE TOP IS NEVER CROWDED.', W / 2, 1560, 46, 800, '#fff', 4, prog(t, 63.2, 63.8) * (1 - prog(t, 66.6, 67)));
+    text('Everyone has a reason', W / 2, TT ? 640 : 1560, 62, 800, '#fff', 1, prog(t, 48.7, 49.2) * (1 - prog(t, 51.6, 52)));
+    text('to stop.', W / 2, TT ? 725 : 1645, 62, 800, '#fff', 1, prog(t, 49.3, 49.8) * (1 - prog(t, 51.6, 52)));
+    text('He had one reason', W / 2, TT ? 640 : 1560, 62, 800, '#fff', 1, prog(t, 52.6, 53.0) * (1 - prog(t, 54.6, 54.95)));
+    text('to keep going.', W / 2, TT ? 725 : 1645, 70, 900, RED, 2, prog(t, 53.3, 53.7) * (1 - prog(t, 54.6, 54.95)), REDA(1));
+    text('THE TOP IS NEVER CROWDED.', W / 2, TT ? 1380 : 1560, 46, 800, '#fff', 4, prog(t, 63.2, 63.8) * (1 - prog(t, 66.6, 67)));
   }
   // flashes / transitions
   overlay('#fff', 0.85 * pulse(t, 55, 0.35) + 0.3 * pulse(t, 58.4, 0.4));

@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const qs = new URLSearchParams(location.search);
 const RW = +(qs.get('w') || 1080), RH = +(qs.get('h') || 1920);
 const OUT = document.getElementById('out'); const octx = OUT.getContext('2d');
-const SC = +(qs.get('s') || 1), CLEAN = qs.get('clean') === '1'; OUT.width = 1080 * SC; OUT.height = 1920 * SC;
+const SC = +(qs.get('s') || 1), CLEAN = qs.get('clean') === '1', TT = qs.get('tt') === '1'; OUT.width = 1080 * SC; OUT.height = 1920 * SC;
 const W = 1080, H = 1920, HALF = 960;
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
@@ -279,7 +279,7 @@ function topScene(t) { // YOU
 }
 function botScene(t) { // HIM
   const R = roomB; R.table.visible = true; const ch = him; resetChar(ch); const day = dayAt(t); setItems(R, t < MONT ? 0 : clamp((day - 1) / 340));
-  setBulk(ch, bulkAt(day)); ch.fat = 0; ch.tag = 'HIM'; ch.tagCol = '#ff2a3d';
+  setBulk(ch, bulkAt(day)); ch.fat = 0; ch.tag = TT ? null : 'HIM'; ch.tagCol = '#ff2a3d';
   R.phone.material.emissive.setHex(ringBot(t) ? 0x6a8cff : 0x000000); R.phoneLight.intensity = ringBot(t) ? 1.5 * (0.6 + 0.4 * Math.sin(t * 30)) : 0;
   R.screen.material.color.setHex(0x111111); R.screenLight.intensity = 0;
   let cam = camWide, cap = null, inStreet = false;
@@ -466,8 +466,8 @@ window.renderFrame = function (t) {
     renderPass(A, 0, HALF, t); renderPass(B, HALF, HALF, t);
     const band = t >= 42 ? 230 * ease(prog(t, 42.2, 43)) * (1 - ease(prog(t, 48, 48.6))) : 0;
     const tagA = prog(t, 2.6, 3.2) * (1 - prog(t, 51.6, 52));
-    if (!CLEAN) { octx.save(); octx.globalAlpha = tagA; halfTag('YOU', 70, false); halfTag('HIM', HALF + 70, true); octx.restore(); }
-    if (t >= 3 && !CLEAN) { caption(A.cap, HALF - 90); caption(B.cap, H - 90); }
+    if (!CLEAN) { octx.save(); octx.globalAlpha = tagA; halfTag('YOU', TT ? 190 : 70, false); halfTag('HIM', HALF + 70, true); octx.restore(); }
+    if (t >= 3 && !CLEAN) { caption(A.cap, HALF - 90); caption(B.cap, TT ? HALF + 135 : H - 90); }
     let punch = 0; if (t >= MONT && t < 42) punch = Math.exp(-((t - MONT) % SEG) * 12); overlay('#fff', 0.1 * punch);
     seam(t, band);
     const ck = clockAt(t);
