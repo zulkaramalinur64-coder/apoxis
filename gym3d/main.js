@@ -340,7 +340,7 @@ function sceneDay1(t) {
   egoBar.visible = discBar.visible = false; hypePhone.visible = true; motPhone.visible = false;
   const C = window.CAMX || { cp: [-8.4, 1.35, 3.2], look: [1.5, 2.05, -0.1], fov: 42 }; setFov(C.fov); return { cp: [C.cp[0] + 0.5 * t / 4, C.cp[1], C.cp[2]], look: C.look };
 }
-const MAINCAM = { cp: [-3.7, 2.15, 7.3], look: [0.25, 0.95, -0.55], fov: 42 };
+const MAINCAM = { cp: [-4.9, 2.5, 9.0], look: [0.3, 1.0, 0.35], fov: 38 };
 function setFov(f) { if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } }
 function sceneMain(t) {
   setFov(42); inHemi.intensity = 0.55; inFill.intensity = 0.55;
