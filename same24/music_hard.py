@@ -1,12 +1,14 @@
 """Original HARD track (dark phonk style), 70 s, 120 BPM, A minor.
 Same structure as music.py: intro 1-13, drop 13-43, break 43-51,
 build 51-55, final drop 55-67, outro 67-70.
-usage: python3 music_hard.py out.wav"""
+usage: python3 music_hard.py out.wav [70|30]
+30 s variant: intro 1-5, drop 5-19, break 19-21, build 21-23, final 23-27, outro 27-30."""
 import sys, wave
 import numpy as np
 
 SR = 44100
-DUR = 70.0
+DUR = float(sys.argv[2]) if len(sys.argv) > 2 else 70.0
+MODE30 = DUR < 40
 N = int(SR * DUR)
 rng = np.random.default_rng(3)
 BPM = 120
@@ -73,8 +75,13 @@ def sq(freq, n, harm_max=6000, phase=0.0):
     return out
 
 
+# virtual bars: the 70 s arrangement logic is reused; the 30 s version plays a subset of it
+VBARS = [3, 5, 10, 11, 12, 13, 14, 15, 20, 24, 26, 27, 28, 33] if MODE30 else list(range(34))
+REAL = {vb: i for i, vb in enumerate(VBARS)}
+
+
 def bar_t(b):
-    return T0 + b * BAR
+    return T0 + REAL[b] * BAR
 
 
 def section(b):
@@ -225,7 +232,7 @@ def drum_bar(b, big=False, half=False):
 
 
 # ---------------- arrangement ----------------
-for b in range(34):
+for b in VBARS:
     sec = section(b); t = bar_t(b); ci = b % 4
     if sec == 'intro':
         pad(t, CHORDS[ci], BAR, 0.6 + 0.08 * b, 900 + 150 * b)
@@ -258,11 +265,12 @@ for b in range(34):
         riff(b, 0.7, 2500 + 2500 * (b - 25))
         for k in range(4): kick(t + k * BEAT, 0.5 + 0.3 * (b - 25))
         if b == 25: snare_roll(t, t + 2 * BAR - 0.25); riser(t, t + 2 * BAR - 0.2, 1.0)
+        if MODE30 and b == 26: snare_roll(t, t + BAR - 0.25); riser(t, t + BAR - 0.2, 1.0)
     else:
         pad(t, CHORDS[0], 3.0, 1.0, 1200); bell(t, 69, 1.0); bell(t, 64, 0.8, -0.3)
         b808(t, [(0, 33, 4.5)], 1.0, 4.0)
 
-impact(bar_t(6), 1.1); impact(bar_t(27), 1.25); impact(bar_t(33), 0.9)
+impact(bar_t(10 if MODE30 else 6), 1.1); impact(bar_t(27), 1.25); impact(bar_t(33), 0.9)
 
 # ---------------- sidechain + mix ----------------
 sc = np.ones(N)
@@ -285,9 +293,10 @@ g = np.ones(N)
 def ramp(t0, t1, a, b):
     i0, i1 = int(t0 * SR), int(t1 * SR); g[i0:i1] = np.linspace(a, b, i1 - i0)
 ramp(0, 1.0, 0, 1)
-g[int(12.78 * SR):int(13.0 * SR)] *= 0.03
-g[int(54.78 * SR):int(55.0 * SR)] *= 0.03
-ramp(67.6, 70.0, 1, 0)
+D1, D2 = (5.0, 23.0) if MODE30 else (13.0, 55.0)
+g[int((D1 - 0.22) * SR):int(D1 * SR)] *= 0.03
+g[int((D2 - 0.22) * SR):int(D2 * SR)] *= 0.03
+ramp(DUR - 1.4 if MODE30 else 67.6, DUR, 1, 0)
 mix *= g[:, None]
 
 # master: high-pass below ~30 Hz, glue saturation + soft limit
