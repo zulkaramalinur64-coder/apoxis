@@ -11,7 +11,7 @@ const mode = process.argv[2] || 'video';
 
 (async () => {
   const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
-  const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   await page.goto('file://' + path.join(__dirname, 'scene.html'));
   await page.evaluate(() => window.ready);
 
