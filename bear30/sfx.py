@@ -71,8 +71,8 @@ def tick():
     return bandnoise(n, 2500, 7000) * env(n, 0.0005, 0.03, 6)
 
 # ---- columns slide in ----
-for i in range(4):
-    put(0.0 + i * 0.1, whoosh(0.35, 600, 7000), 0.28, -0.6 + 0.4 * i)
+for i in range(3):
+    put(0.0 + i * 0.1, whoosh(0.35, 600, 7000), 0.28, -0.5 + 0.5 * i)
 
 def roar(dur=1.1, f0=95):
     n = int(dur * SR); t = np.arange(n) / SR
@@ -101,23 +101,20 @@ def fall_whoosh():
     n = int(0.9 * SR); x = bandnoise(n, 300, 4000); return x * np.linspace(0.2, 1, n) ** 2 * np.exp(-np.linspace(0, 1, n))
 
 # bear at the base
-for tt, g in ((0.25, 0.55), (3.3, 0.35), (6.2, 0.3), (9.6, 0.25)):
+for tt, g in ((0.25, 0.55), (3.3, 0.35), (6.2, 0.3)):
     put(tt, roar(1.1, 90), g, -0.1)
 # climbing scrapes (hero steady, others busier until they quit)
 for tt in np.arange(0.4, 22.8, 0.47):
     put(tt, scrape(int(tt * 100)), 0.16 if tt < 19 else 0.24, -0.5)
-for q, pan in ((8.3, 0.6), (13.6, -0.2), (17.0, 0.2)):
-    for tt in np.arange(0.5, min(q, 11.0 if q == 13.6 else 15.5 if q == 17.0 else 7.4), 0.36):
+for q, pan in ((11.1, 0.0), (17.0, 0.5)):
+    for tt in np.arange(0.5, 8.5 if q == 11.1 else 15.5, 0.36):
         put(tt + 0.1 * rng.random(), scrape(int(tt * 77)), 0.07, pan)
-# HYPE: jump, branch snap, fall
-put(7.45, whoosh(0.3, 500, 5000), 0.25, 0.6); put(7.85, bandnoise(int(0.4 * SR), 300, 3000) * env(int(0.4 * SR), 0.01, 0.4, 3), 0.15, 0.6)
-put(8.3, snap(), 0.7, 0.6); put(8.32, fall_whoosh(), 0.35, 0.6)
 # MOTIVATION: bear climbs, shakes, he falls
-put(11.0, roar(0.8, 110), 0.25, -0.2); put(13.25, rustle(0.6), 0.35, -0.2); put(13.3, roar(1.2, 85), 0.6, -0.2); put(13.6, fall_whoosh(), 0.35, -0.2)
+put(8.4, roar(0.8, 110), 0.3, 0.0); put(10.75, rustle(0.6), 0.35, 0.0); put(10.8, roar(1.2, 85), 0.6, 0.0); put(11.1, fall_whoosh(), 0.35, 0.0); put(11.15, snap(), 0.35, 0.0)
 # EGO: taunt, bear shakes, he falls
-put(16.55, rustle(0.6), 0.35, 0.2); put(16.6, roar(1.2, 80), 0.65, 0.2); put(17.0, fall_whoosh(), 0.35, 0.2)
+put(16.55, rustle(0.6), 0.35, 0.5); put(16.6, roar(1.2, 80), 0.65, 0.5); put(17.0, fall_whoosh(), 0.35, 0.5)
 # quit stamps
-for q in (8.3, 13.6, 17.0):
+for q in (11.1, 17.0):
     put(q + 0.45, hit(0.35, 150), 0.25)
 # low point: heartbeat, growls close behind
 for tt in np.arange(19.2, 22.6, 0.75):

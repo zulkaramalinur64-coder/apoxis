@@ -178,10 +178,10 @@ function overlay(c, a, y0 = 0, h = H) { if (a <= 0.002) return; octx.save(); oct
 const noiseCv = document.createElement('canvas'); noiseCv.width = 360; noiseCv.height = 640;
 { const nc = noiseCv.getContext('2d'); const id = nc.createImageData(360, 640); for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; } nc.putImageData(id, 0, 0); }
 
-// ================= THE BEAR — 30 s, four vertical columns, four trees =================
+// ================= THE BEAR — 30 s, three vertical columns, three trees =================
 const DUR = 30, D1 = 5, D2 = 23;
 const HEAD_H = 330, COL_Y = 330, COL_H = 1500, MARG = 10, CGAP = 8;
-const CW = (W - 2 * MARG - 3 * CGAP) / 4;
+const CW = (W - 2 * MARG - 2 * CGAP) / 3;
 const colX = i => MARG + i * (CW + CGAP);
 const TOP = 30;                                   // tree height (m)
 const TRX = 0, CLX = -0.34;                       // trunk x, climber pelvis x
@@ -189,16 +189,15 @@ const PURPLE = '#a65cff';
 
 const PANELS = [
   { name: 'DISCIPLINE', col: '#ff2a3d', hex: 0xff2a3d, glow: 'rgba(255,55,70,0.65)', quitT: 1e9, x: 0 },
-  { name: 'MOTIVATION', col: PURPLE, hex: 0x9a4dff, glow: 'rgba(170,100,255,0.65)', quitT: 13.6, excuse: 'NEED A BREAK', x: 40 },
+  { name: 'MOTIVATION', col: PURPLE, hex: 0x9a4dff, glow: 'rgba(170,100,255,0.65)', quitT: 11.1, excuse: 'NEED A BREAK', x: 40 },
   { name: 'EGO', col: '#ffb020', hex: 0xffa010, glow: 'rgba(255,176,32,0.6)', quitT: 17.0, excuse: 'SHOWED OFF', x: 80 },
-  { name: 'HYPE', col: '#2fa8ff', hex: 0x1e9bff, glow: 'rgba(60,170,255,0.65)', quitT: 8.3, excuse: 'TOO FAST', x: 120 },
 ];
 const [PD, PM, PE, PH_] = PANELS;
 
 // climbed height (m) of each climber
 function heightAt(P, t) {
   if (P === PD) { if (t < 19) return 25 * Math.pow(t / 19, 1.25); return 25 + 5 * Math.pow(prog(t, 19, 22.8), 1.15); }
-  if (P === PM) return 13.2 * Math.pow(Math.min(t, 11) / 11, 0.8);
+  if (P === PM) return 10.5 * Math.pow(Math.min(t, 8.5) / 8.5, 0.8);
   if (P === PE) return 18 * Math.pow(Math.min(t, 15.5) / 15.5, 0.85);
   return 8.6 * Math.pow(Math.min(t, 7.4) / 7.4, 0.75);
 }
@@ -249,7 +248,7 @@ function makeTree(P, pi) {
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(60, SKY1 - SKY0), new THREE.MeshBasicMaterial({ map: skyTex, fog: false })); sky.position.set(0, (SKY0 + SKY1) / 2, -40); g.add(sky);
   const stars = new THREE.Mesh(new THREE.PlaneGeometry(60, SKY1 - SKY0), new THREE.MeshBasicMaterial({ map: starTex, transparent: true, fog: false, depthWrite: false })); stars.position.set(0, (SKY0 + SKY1) / 2, -39.9); g.add(stars);
   const sun = new THREE.Mesh(new THREE.CircleGeometry(2.2, 32), new THREE.MeshBasicMaterial({ color: 0xffd090, fog: false })); sun.position.set(4.5, 36, -39.5); g.add(sun);
-  const moonD = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ color: 0xe8ecff, fog: false })); moonD.position.set(-3.5, 18, -39.5); g.add(moonD);
+  const moonD = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ color: 0xe8ecff, fog: false })); moonD.position.set(2.2, 19, -39.5); g.add(moonD);
   for (const [z, hgt, col, s] of [[-24, 30, '#0d1424', 11], [-14, 24, '#0a0f1a', 23], [-7, 17, '#070a10', 37]]) {
     const t = pineTex(s + pi * 7, col); t.wrapS = THREE.RepeatWrapping; t.repeat.set(2, 1);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(50, hgt), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.position.set(0, hgt / 2 - 0.5, z); g.add(m); }
@@ -270,7 +269,7 @@ function makeTree(P, pi) {
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; leafCluster(TRX + Math.cos(a) * 1.0, 27.4 + (i % 3) * 0.8 + rnd(i) * 0.4, -0.45 + Math.sin(a) * 0.55 - 0.3, 0.6, tree, 2, 100 + i * 3 + pi); }
   leafCluster(TRX, 29.5, -0.5, 0.6, tree, 3, 300 + pi);
   // special branches
-  if (P === PM) branch(TRX, 13.05, 1.3, 1.45, -1, 0.05, tree, branchM, 0.09);
+  if (P === PM) branch(TRX, 10.35, 1.3, 1.45, -1, 0.05, tree, branchM, 0.09);
   if (P === PH_) { P.dry = branch(TRX - 0.1, 10.0, 1.3, 1.2, -1, 0.05, tree, dryM, 0.05); }
   const rim = new THREE.PointLight(P.hex, 5, 5, 1.6); g.add(rim); P.rim = rim;
 }
@@ -280,7 +279,7 @@ PANELS.forEach((P, i) => { const ch = makeChar(i === 0); ch.glowCol = P.glow; ch
 // ---------- bear (2D, our outlined style) ----------
 function bearAt(P, t) {
   const base = { mode: 'stand', x: -0.95, y: 0, ph: t * 1.3, roar: Math.max(pulse(t, 0.25, 0.7), pulse(t, 3.3, 0.6), pulse(t, 6.2, 0.6), pulse(t, 9.6, 0.6)), swipe: Math.sin(t * 5) * 0.5 + 0.5, look: 0.5 };
-  if (P === PM && t > 10.8) { const y = lerp(3.5, 11.4, ease(prog(t, 10.8, 13.3))); return { mode: t > 13.25 && t < 13.75 ? 'shake' : 'climb', x: -0.42, y, ph: y * 1.6, roar: pulse(t, 13.3, 0.5) + (t > 13.6 ? 0.4 : 0), look: 0.6 }; }
+  if (P === PM && t > 8.3) { const y = lerp(1.0, 8.75, ease(prog(t, 8.3, 10.8))); return { mode: t > 10.75 && t < 11.25 ? 'shake' : 'climb', x: -0.42, y, ph: y * 1.6, roar: pulse(t, 10.8, 0.5) + (t > 11.1 ? 0.4 : 0), look: 0.6 }; }
   if (P === PE && t > 14.8) { const y = lerp(10, 15.9, ease(prog(t, 14.8, 16.6))); return { mode: t > 16.55 && t < 17.1 ? 'shake' : 'climb', x: -0.42, y, ph: y * 1.6, roar: pulse(t, 16.6, 0.5) + (t > 17 ? 0.4 : 0), look: 0.6 }; }
   if (P === PD && t > 17.0) { const h = heightAt(P, t); const y = h - lerp(5.5, 1.75, ease(prog(t, 17.0, 22.4))) - 0.2; return { mode: 'climb', x: -0.44, y, ph: y * 1.6, roar: Math.max(pulse(t, 19.2, 0.5), pulse(t, 21.4, 0.5)), look: 0.7 }; }
   return base;
@@ -363,9 +362,9 @@ function place(P, t) {
       if (t > 7.6) { P.tagTxt = 'WATCH THIS!'; P.tagA = prog(t, 7.6, 7.7); } P.camH = 8.9; return; }
   }
   if (P === PM && t < P.quitT) {
-    if (t < 11) { climb(h, phase(h)); P.camH = h; return; }
-    const f = ease(prog(t, 11, 11.6)); applyPose(ch, breathe(mixPose(CLIMB_A, PERCH, f), t)); orient(ch, [lerp(1, 0.35, f), 0, lerp(0.15, 1, f)]);
-    pelvisAt(ch, [P.x + lerp(CLX, -0.62, f), lerp(13.75, 13.3, f), 0.25]); P.tagTxt = 'NEED A BREAK'; P.tagA = prog(t, 11.5, 11.7); P.camH = 12.6; return;
+    if (t < 8.5) { climb(h, phase(h)); P.camH = h; return; }
+    const f = ease(prog(t, 8.5, 9.1)); applyPose(ch, breathe(mixPose(CLIMB_A, PERCH, f), t)); orient(ch, [lerp(1, 0.35, f), 0, lerp(0.15, 1, f)]);
+    pelvisAt(ch, [P.x + lerp(CLX, -0.62, f), lerp(11.05, 10.6, f), 0.25]); P.tagTxt = 'NEED A BREAK'; P.tagA = prog(t, 9.0, 9.2); P.camH = 9.9; return;
   }
   if (P === PE && t < P.quitT) {
     if (t < 15.5) { climb(h, phase(h)); P.camH = h; return; }
@@ -373,10 +372,10 @@ function place(P, t) {
     pelvisAt(ch, [P.x + CLX - 0.1 * f + (t > 16.6 ? Math.sin(t * 50) * 0.04 : 0), 18.55, 0.25]); P.tagTxt = 'COME GET ME!'; P.tagA = prog(t, 15.7, 15.85); P.camH = 17.3; return;
   }
   // falling off the tree, out of frame
-  const startY = P === PH_ ? 9.27 : P === PM ? 13.3 : 18.55, sx = P === PH_ ? -0.95 : P === PM ? -0.62 : CLX - 0.1;
+  const startY = P === PH_ ? 9.27 : P === PM ? 10.6 : 18.55, sx = P === PH_ ? -0.95 : P === PM ? -0.62 : CLX - 0.1;
   const dt = t - P.quitT; ch.grey = clamp((dt - 0.2) / 0.6); applyPose(ch, { ...FLAIL, aL: [2.6, 0.9 + Math.sin(t * 20) * 0.4, 0.6, 0], aR: [2.4, 1.1 + Math.cos(t * 22) * 0.4, 0.4, 0] });
   const r = dt * 3.2; orient(ch, [Math.cos(r), Math.sin(r), 0.6], [-Math.sin(r), Math.cos(r), 0]);
-  pelvisAt(ch, [P.x + sx - 0.4 * dt, startY - 4.9 * dt * dt + 1.0 * dt, 0.35]); P.camH = P === PH_ ? 8.9 : P === PM ? 12.6 : 17.3;
+  pelvisAt(ch, [P.x + sx - 0.4 * dt, startY - 4.9 * dt * dt + 1.0 * dt, 0.35]); P.camH = P === PH_ ? 8.9 : P === PM ? 9.9 : 17.3;
   if (dt > 1.6) P.vis = false;
 }
 
@@ -393,8 +392,8 @@ function colFrame(i, P, t, appear) {
   octx.strokeStyle = col; octx.lineWidth = 3; if (!quit) { octx.shadowColor = P.col; octx.shadowBlur = 16 + 18 * pulse(t, D1, 0.5); }
   octx.beginPath(); octx.roundRect(x0 + 1.5, y0 + 1.5, CW - 3, COL_H - 3, 14); octx.stroke(); octx.shadowBlur = 0;
   octx.fillStyle = col; octx.beginPath(); octx.arc(x0 + 20, y0 + 34, 6, 0, 7); octx.fill();
-  text(P.name, x0 + 33, y0 + 35, P.name.length > 6 ? 25 : 28, 900, col, 2, 1, 'left', quit ? null : P.col);
-  const hm = maxH(P, t); text(`${hm}m`, x0 + 16, y0 + 92, 62, 900, quit ? '#6b6e75' : '#fff', 1, 1, 'left');
+  text(P.name, x0 + 33, y0 + 35, 31, 900, col, 2, 1, 'left', quit ? null : P.col);
+  const hm = maxH(P, t); text(`${hm}m`, x0 + 16, y0 + 94, 70, 900, quit ? '#6b6e75' : '#fff', 1, 1, 'left');
   const bw = CW - 32; octx.fillStyle = 'rgba(255,255,255,.12)'; octx.beginPath(); octx.roundRect(x0 + 16, y0 + 132, bw, 8, 4); octx.fill();
   octx.fillStyle = col; octx.shadowColor = col; octx.shadowBlur = quit ? 0 : 10; octx.beginPath(); octx.roundRect(x0 + 16, y0 + 132, Math.max(8, bw * hm / TOP), 8, 4); octx.fill();
   octx.restore();
@@ -442,7 +441,7 @@ function setupWorld(P, t, full) {
   const gq = clamp((t - P.quitT - 0.2) / 0.6);
   // tree sway when the bear shakes it
   let sway = 0;
-  if (P === PM) sway = 0.012 * Math.sin(t * 38) * (t > 13.25 && t < 13.8 ? 1 : 0);
+  if (P === PM) sway = 0.012 * Math.sin(t * 38) * (t > 10.75 && t < 11.3 ? 1 : 0);
   if (P === PE) sway = 0.012 * Math.sin(t * 38) * (t > 16.55 && t < 17.2 ? 1 : 0);
   if (P === PD) sway = 0.004 * Math.sin(t * 9) * prog(t, 19, 20) * (1 - prog(t, 22.6, 23)) + (full ? 0.006 * Math.sin(t * 30) * pulse(t, 24.2, 0.5) : 0);
   P.tree.rotation.z = sway;
@@ -471,7 +470,7 @@ function renderCol(i, P, t, ox, oy, ww, hh, cam, full = false) {
   else { aura(P, t, 1.3); }
   if (P.tagTxt && !CLEAN && vis) colTag(P, ox, ww);
   if (P === PD && !full) sweat(P, t, prog(t, 19.3, 20.3) * (1 - prog(t, 22.6, 22.8)));
-  if (P === PM) leaves(P, t, 13.3); if (P === PE) leaves(P, t, 16.6);
+  if (P === PM) leaves(P, t, 10.8); if (P === PE) leaves(P, t, 16.6);
   const v = octx.createRadialGradient(ox + ww / 2, oy + hh / 2, hh * 0.2, ox + ww / 2, oy + hh / 2, hh * 0.65); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); octx.fillStyle = v; octx.fillRect(ox, oy, ww, hh);
   octx.restore(); HH = H; OFFY = 0; WW = W; OFFX = 0;
 }
@@ -491,7 +490,7 @@ window.renderFrame = function (t) {
       text('WHO ESCAPES', W / 2, ty, 76, 900, '#fff', 3, a0);
       octx.save(); octx.globalAlpha = a0; octx.font = `900 76px ${FONT}`; octx.letterSpacing = '3px'; const w1 = octx.measureText('THE ').width, w2 = octx.measureText('BEAR?').width; octx.restore();
       const x1 = W / 2 - (w1 + w2) / 2; text('THE', x1, ty + 82, 76, 900, '#fff', 3, a0, 'left'); text('BEAR?', x1 + w1, ty + 82, 76, 900, '#ff2a3d', 3, a0 * (1 + 0.0 * t), 'left', 'rgba(255,42,61,.85)');
-      const caps = [[8.6, 11.0, 'HYPE JUMPED TOO SOON.', '#7fc8ff'], [13.9, 16.6, 'MOTIVATION TOOK A BREAK.', '#c49bff'], [17.2, 19.0, 'EGO HAD TO SHOW OFF.', '#ffc45a'], [19.2, 22.75, 'THE BEAR IS RIGHT BEHIND HIM.', '#ff2a3d']];
+      const caps = [[5.4, 8.3, "DON'T STOP. DON'T LOOK DOWN.", '#fff'], [11.4, 16.6, 'MOTIVATION TOOK A BREAK.', '#c49bff'], [17.2, 19.0, 'EGO HAD TO SHOW OFF.', '#ffc45a'], [19.2, 22.75, 'THE BEAR IS RIGHT BEHIND HIM.', '#ff2a3d']];
       for (const [a, b, s, c] of caps) text(s, W / 2, TT ? 312 : 298, 28, 800, c, 4, prog(t, a, a + 0.2) * (1 - prog(t, b - 0.2, b)), 'center', c === '#ff2a3d' ? 'rgba(255,42,61,.8)' : null);
       text('DISCIPLINE > MOTIVATION', W / 2, 1874, 24, 800, 'rgba(255,255,255,.28)', 8, prog(t, 0.5, 1), 'center');
     }
