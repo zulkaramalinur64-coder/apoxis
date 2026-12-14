@@ -28,6 +28,23 @@ without asking again.
   | 55–67 s | final section |
   | 67.6–70 s | fade |
 
+### Short 30 s variant (user wants to try this next)
+Same style and deliverables, but **30 s** and a faster story (fewer beats, more cuts).
+`music_hard.py` / `sfx.py` are built for 70 s: add a 30 s arrangement on the same 120 BPM grid
+instead of cutting the 70 s track.
+
+| Time | Section |
+|---|---|
+| 0–3 s | hook text |
+| 5 s | **drop** (silence gap 4.78–5 s) |
+| 5–19 s | quitting montage |
+| 19–23 s | low point / build-up |
+| 23 s | **final drop** (silence gap 22.78–23 s) |
+| 23–27 s | victory |
+| 27–30 s | final black card with red punch line, fade out from 29 s |
+
+Render the 30 s variant in 2 parallel chunks (0–15, 15–30) or 4 chunks of 7.5 s.
+
 ## Project layout / pipeline (copy the newest project as a template: `mountain/`)
 - Each video lives in its own folder with:
   - `index.html` (importmap three 0.170, seeded `Math.random`, canvas `#out`);
