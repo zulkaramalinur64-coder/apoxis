@@ -17,13 +17,14 @@ const mode = process.argv[2] || 'video';
 
   const grab = async (t, fmt) => {
     const url = await page.evaluate(([t, fmt]) => {
-      window.render(t);
+      window.frame(t, window.__S||6);
       return document.getElementById('c').toDataURL(fmt, 0.95);
     }, [t, fmt]);
     return Buffer.from(url.split(',')[1], 'base64');
   };
 
   if (mode === 'preview') {
+    await page.evaluate(()=>{window.__S=1});
     const dir = path.join(__dirname, 'preview');
     fs.mkdirSync(dir, { recursive: true });
     for (const t of process.argv.slice(3).map(Number)) {
@@ -35,7 +36,9 @@ const mode = process.argv[2] || 'video';
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const N = FPS * DUR;
-    for (let i = 0; i < N; i++) {
+    const A = +(process.argv[4] ?? 0), B = +(process.argv[5] ?? N);
+    if (process.argv[6]) await page.evaluate(s => { window.__S = s }, +process.argv[6]);
+    for (let i = A; i < B; i++) {
       const buf = await grab(i / FPS, 'image/jpeg');
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
       if (i % 150 === 0) console.log(`frame ${i}/${N}`);
