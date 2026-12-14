@@ -107,6 +107,14 @@ function ttIcon(x,y,s,a=1){
   ctx.restore();
 }
 function icon(kind,x,y,s,a=1){kind==='yt'?ytIcon(x,y,s*1.1,a):ttIcon(x,y,s,a)}
+const AV=new Image();AV.src='img/yt_avatar.png';const BN=new Image();BN.src='img/banner.png';
+function avatar(kind,x,y,r){
+  const acc=kind==='tt'?CYAN:RED;
+  ctx.save();ctx.shadowColor=acc;ctx.shadowBlur=35;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.restore();
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.clip();ctx.drawImage(AV,x-r,y-r,2*r,2*r);ctx.restore();
+  ring(x,y,r+4,acc,5,1);
+  icon(kind,x+r*.74,y+r*.74,r*.6);
+}
 
 /* ---------- background ---------- */
 const DUST=(()=>{const r=rng(7);return Array.from({length:90},()=>({x:r()*W,y:r()*H,v:15+r()*45,s:1+r()*3.2,ph:r()*6.28,red:r()<.3}))})();
@@ -262,9 +270,11 @@ function s2(lt){
   ['ВДОХНОВЛЯТЬ','НЕ СДАВАТЬСЯ','ИДТИ К ЦЕЛИ'].forEach((l,i)=>card(i,l,640+i*190,lt-(2.8+i*1.4)));
   const kb=p(lt,6.6,7.0);
   if(kb>0){
-    ctx.save();ctx.globalAlpha=kb;ctx.fillStyle=RED;ctx.shadowColor=RED;ctx.shadowBlur=20;const lw=500*eOutExpo(kb);ctx.fillRect(W/2-lw/2,1250,lw,4);ctx.restore();
-    maskRise('DISCIPLINE',W/2,1335,{size:100,color:RED,glow:25},kb);
-    maskRise('> MOTIVATION.',W/2,1440,{size:72},p(lt,6.8,7.2));
+    const bw=900,bh=bw*282/1067,bx=W/2-bw/2,by=1390-bh/2,e=eOutExpo(kb);
+    ctx.save();ctx.translate(0,(1-e)*60);ctx.globalAlpha=kb;
+    ctx.shadowColor=RED;ctx.shadowBlur=50;rrect(bx,by,bw,bh,24);ctx.fillStyle='#000';ctx.fill();ctx.shadowBlur=0;
+    ctx.save();rrect(bx,by,bw,bh,24);ctx.clip();ctx.beginPath();ctx.rect(bx,by,bw*eOutExpo(p(lt,6.65,7.2)),bh);ctx.clip();ctx.drawImage(BN,bx,by,bw,bh);ctx.restore();
+    rrect(bx,by,bw,bh,24);ctx.strokeStyle='rgba(255,34,56,.7)';ctx.lineWidth=3;ctx.stroke();ctx.restore();
   }
 }
 
@@ -280,9 +290,9 @@ function accCard(x,lt,kind){
   rrect(x,y,w,h,40);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2;ctx.stroke();
   ctx.save();rrect(x,y,w,h,40);ctx.clip();ctx.fillStyle=acc;ctx.fillRect(x,y,w,8);ctx.restore();
   const cx=x+w/2;
-  icon(kind,cx,y+120,130);
-  txt(kind==='tt'?'TikTok':'YouTube',cx,y+240,{size:54,weight:800});
-  txt(kind==='tt'?'@blipkrick':'@FlipCrickk',cx,y+300,{font:F_L,weight:700,size:36,color:GREY,ls:2});
+  avatar(kind,cx,y+125,82);
+  txt(kind==='tt'?'FlopBob':'Flip Shrots',cx,y+250,{size:46,weight:800});
+  txt(kind==='tt'?'TIKTOK · @blipkrick':'YOUTUBE · @FlipCrickk',cx,y+305,{font:F_L,weight:700,size:28,color:GREY,ls:1});
   ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+40,y+350,w-80,2);
   const st=kind==='tt'?[[3,'ПОДПИСЧИКА'],[74,'ЛАЙКА']]:[[6,'ПОДПИСЧИКОВ'],[3,'ВИДЕО']];
   const ck=eOutCubic(p(lt,.6,1.7));
@@ -406,9 +416,9 @@ function subRow(y,kind,name,handle,lt,a0,tap){
   const l=lt-a0;if(l<=0)return;const k=eOutExpo(p(l,0,.5));
   ctx.save();ctx.globalAlpha=clamp(l*3);ctx.translate((1-k)*(kind==='tt'?-700:700),0);
   rrect(110,y-95,860,190,40);ctx.fillStyle='rgba(255,255,255,.06)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2;ctx.stroke();
-  icon(kind,200,y,kind==='yt'?92:100);
-  txt(name,275,y-26,{size:48,weight:800,align:'left'});
-  txt(handle,275,y+32,{font:F_L,weight:700,size:34,color:GREY,align:'left',ls:2});
+  avatar(kind,192,y,58);
+  txt(name,275,y-26,{size:46,weight:800,align:'left'});
+  txt(handle,275,y+32,{font:F_L,weight:700,size:30,color:GREY,align:'left',ls:1});
   const d=lt-tap,done=d>=0;
   const press=d>-.08&&d<.18?1-.12*Math.sin(Math.PI*p(d,-.08,.18)):1;
   ctx.save();ctx.translate(805,y);ctx.scale(press,press);
@@ -443,8 +453,8 @@ function s5(lt){
     ctx.save();ctx.globalAlpha=1-ob;scaleAt(W/2,900,1-.1*ob);
     stagger('ПОДПИШИСЬ',W/2,380,{size:120,glow:20,glowColor:'rgba(255,34,56,.6)'},lt-2.4,{gap:.04});
     txt('НА ОБА АККАУНТА',W/2,485,{font:F_L,weight:700,size:44,ls:12,color:GREY,alpha:p(lt,2.8,3.2)});
-    subRow(660,'tt','TikTok','@blipkrick',lt,2.7,3.9);
-    subRow(890,'yt','YouTube','@FlipCrickk',lt,2.85,5.0);
+    subRow(660,'tt','FlopBob','TikTok · @blipkrick',lt,2.7,3.9);
+    subRow(890,'yt','Flip Shrots','YouTube · @FlipCrickk',lt,2.85,5.0);
     cursor(lt);
     maskRise('ТВОЯ ПОДПИСКА',W/2,1120,{size:82},p(lt,5.8,6.2));
     const kp=p(lt,6.1,6.45);
@@ -497,6 +507,7 @@ function render(t){
 }
 window.render=render;
 window.ready=(async()=>{
+  await AV.decode();await BN.decode();
   const specs=['900 100px Montserrat','800 100px Montserrat','700 100px Oswald','900 100px Unbounded'];
   for(const s of specs)await document.fonts.load(s,'АБВЁЙ abc 0123');
   await document.fonts.ready;render(0);return true;
