@@ -23,7 +23,9 @@ const mode = process.argv[2] || 'video';
     return Buffer.from(url.split(',')[1], 'base64');
   };
 
-  if (mode === 'preview') {
+  if (mode === 'events') {
+    fs.writeFileSync(path.join(__dirname, 'out', 'events.json'), JSON.stringify(await page.evaluate(() => window.EVENTS()), null, 1));
+  } else if (mode === 'preview') {
     await page.evaluate(()=>{window.__S=1});
     const dir = path.join(__dirname, 'preview');
     fs.mkdirSync(dir, { recursive: true });
