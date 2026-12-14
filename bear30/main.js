@@ -305,7 +305,7 @@ function taper(p0, p1, w0, w1) {   // capsule-like tapered polygon in screen spa
 function drawBear(B, grey = 0, z = 0.35) {
   const p = (x, y) => sw(x, y, z); const H0 = p(B.x, B.y), U = p(B.x, B.y + 1); const k = Math.abs(U.y - H0.y) || 1; const ol = Math.max(3, 0.02 * k);
   const g = c => mixHex(c, '#6e7279', grey);
-  const FUR = g('#7a4a28'), FURD = g('#57331b'), FURL = g('#a8774a'), MUZ = g('#c49a6c'), INNER = g('#3a2215'), PAD = g('#2a1a12'), CLAW = g('#efe8d8');
+  const FUR = g('#5f3c22'), FURD = g('#3e2514'), FURL = g('#8a5d37'), MUZ = g('#7d5534'), INNER = g('#3a2215'), PAD = g('#2a1a12'), CLAW = g('#efe8d8');
   const t = performanceT, shk = B.mode === 'shake' ? Math.sin(t * 42) * 0.05 : 0;
   let Hp, S, C, dir, fn, ff, en, ef, kn, kf, hn, hf;
   if (B.mode === 'stand') {
@@ -327,7 +327,7 @@ function drawBear(B, grey = 0, z = 0.35) {
   const circ = (c, rx, ry = rx, rot = 0, n = 24) => { const a = []; for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2, X = Math.cos(an) * rx, Y = Math.sin(an) * ry; a.push([c.x + X * Math.cos(rot) - Y * Math.sin(rot), c.y + X * Math.sin(rot) + Y * Math.cos(rot)]); } return a; };
   const paw = (c, col, to) => { const a = Math.atan2(to.y - c.y, to.x - c.x); add(circ(c, M(0.11), M(0.085), a), col);
     for (let i = -1.5; i <= 1.5; i++) { const b = { x: c.x + Math.cos(a) * M(0.08) + Math.cos(a + Math.PI / 2) * i * M(0.045), y: c.y + Math.sin(a) * M(0.08) + Math.sin(a + Math.PI / 2) * i * M(0.045) };
-      const tip = { x: b.x + Math.cos(a + 0.25) * M(0.085), y: b.y + Math.sin(a + 0.25) * M(0.085) };
+      const tip = { x: b.x + Math.cos(a + 0.35) * M(0.13), y: b.y + Math.sin(a + 0.35) * M(0.13) };
       add([[b.x + Math.cos(a + Math.PI / 2) * M(0.016), b.y + Math.sin(a + Math.PI / 2) * M(0.016)], [tip.x, tip.y], [b.x - Math.cos(a + Math.PI / 2) * M(0.016), b.y - Math.sin(a + Math.PI / 2) * M(0.016)]], CLAW); } };
   const trunkDir = B.mode === 'stand' ? p(S[0] + 2, S[1] + 0.3) : p(B.x + 2, B.y + 1.1);
   // far limbs
@@ -339,47 +339,65 @@ function drawBear(B, grey = 0, z = 0.35) {
   // near limbs
   add(taper(P.Hp, P.kn, M(0.3), M(0.22)), FUR); add(taper(P.kn, P.hn, M(0.22), M(0.17)), FUR); add(circ(P.hn, M(0.13), M(0.085), 0.3), FUR);
   add(taper(P.S, P.en, M(0.25), M(0.19)), FUR); add(taper(P.en, P.fn, M(0.19), M(0.16)), FUR); paw(P.fn, FUR, trunkDir);
-  // head
-  const r = M(0.29), hd = P.C;
-  const earC = sgn => sgn > 0 ? { x: hd.x - dx * r * 0.62 - nx * r * 0.62, y: hd.y - dy * r * 0.62 - ny * r * 0.62 } : { x: hd.x - dx * r * 0.9 - nx * r * 0.05, y: hd.y - dy * r * 0.9 - ny * r * 0.05 };
-  add(circ(earC(1), r * 0.34), FUR); add(circ(earC(-1), r * 0.34), FUR);
-  add(circ(hd, r * 1.02, r * 0.95, Math.atan2(dy, dx)), FUR);
-  const mz = { x: hd.x + dx * r * 0.78, y: hd.y + dy * r * 0.78 }; add(circ(mz, r * 0.56, r * 0.42, Math.atan2(dy, dx)), MUZ);
+  // fur tufts along the back (away from trunk)
+  const tufts = (A, Bp, n, sz, col) => { const vx = Bp.x - A.x, vy = Bp.y - A.y, L = Math.hypot(vx, vy) || 1; let px = -vy / L, py = vx / L; if (px > 0) { px = -px; py = -py; }
+    for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, c = { x: A.x + vx * u, y: A.y + vy * u }, w = sz * (0.8 + 0.4 * rnd(i * 7 + n)), b0 = { x: c.x - vx / L * w * 0.6, y: c.y - vy / L * w * 0.6 }, b1 = { x: c.x + vx / L * w * 0.6, y: c.y + vy / L * w * 0.6 };
+      add([[b0.x, b0.y], [c.x + px * w * 1.1 - vx / L * w * 0.5, c.y + py * w * 1.1 - vy / L * w * 0.5], [b1.x, b1.y]], col); } };
+  { const bw = M(0.31); const sh = (pt, k2) => { const vx = P.S.x - P.Hp.x, vy = P.S.y - P.Hp.y, L = Math.hypot(vx, vy); let px = -vy / L, py = vx / L; if (px > 0) { px = -px; py = -py; } return { x: pt.x + px * bw * k2, y: pt.y + py * bw * k2 }; };
+    tufts(sh(P.Hp, 0.85), sh(P.S, 0.95), 6, M(0.07), FUR); tufts(sh(P.S, 0.9), { x: P.C.x, y: P.C.y }, 3, M(0.06), FUR); }
+  // head in profile: local frame f (snout) / u (top of head, away from trunk)
+  const r = M(0.3), hd = P.C; const fx = dx, fy = dy; let ux = -fy, uy = fx; if (ux > 0) { ux = -ux; uy = -uy; }
+  const L2 = (X, Y) => [hd.x + (fx * X + ux * Y) * r, hd.y + (fy * X + uy * Y) * r];
+  const LP = (X, Y) => { const q = L2(X, Y); return { x: q[0], y: q[1] }; };
+  const ro = clamp(B.roar || 0), ja = -ro * 0.62, hx = 0.05, hy = -0.22;
+  const rotJ = (X, Y) => { const c = Math.cos(ja), s2 = Math.sin(ja), X0 = X - hx, Y0 = Y - hy; return L2(hx + X0 * c - Y0 * s2, hy + X0 * s2 + Y0 * c); };
+  const earA = LP(-0.5, 0.78); add(circ(earA, r * 0.27), FUR);
+  const lowJaw = [[0.05, -0.2], [1.05, -0.2], [1.12, -0.3], [0.95, -0.42], [0.45, -0.55], [-0.15, -0.6]];
+  add(lowJaw.map(q => rotJ(q[0], q[1])), FURD);
+  const skull = [[-0.95, 0.05], [-0.85, 0.5], [-0.5, 0.82], [0.05, 0.82], [0.4, 0.62], [0.8, 0.5], [1.2, 0.44], [1.42, 0.34], [1.5, 0.16], [1.42, -0.02], [1.2, -0.12], [0.7, -0.16], [0.1, -0.22], [-0.4, -0.55], [-0.85, -0.45]];
+  add(skull.map(q => L2(q[0], q[1])), FUR);
+  // cheek tufts
+  add([L2(-0.45, -0.5), L2(-0.75, -0.78), L2(-0.62, -0.42)], FUR); add([L2(-0.2, -0.45), L2(-0.4, -0.8), L2(-0.35, -0.4)], FUR);
   // draw: outlines then fills (one merged silhouette)
   octx.save(); octx.lineJoin = 'round'; octx.lineCap = 'round';
   octx.fillStyle = DARK; octx.strokeStyle = DARK; octx.lineWidth = ol * 2;
   for (const s2 of shapes) { poly(s2.pts); octx.fill(); octx.stroke(); }
+  // mouth interior (between upper lip and rotated lower jaw)
+  if (ro > 0.05) {
+    const inner = [L2(1.3, -0.08), L2(0.7, -0.14), L2(0.12, -0.2), rotJ(0.12, -0.24), rotJ(0.7, -0.24), rotJ(1.05, -0.22)];
+    poly(inner); octx.fillStyle = g('#2a0406'); octx.fill(); octx.lineWidth = ol; octx.strokeStyle = DARK; octx.stroke();
+    poly([L2(0.25, -0.2), rotJ(0.3, -0.26), rotJ(0.8, -0.26), L2(0.9, -0.16)]); octx.fillStyle = g('#7a1018'); octx.globalAlpha = 0.7; octx.fill(); octx.globalAlpha = 1;
+    const tg = [rotJ(0.2, -0.24), rotJ(0.55, -0.15), rotJ(0.85, -0.2), rotJ(0.75, -0.28), rotJ(0.3, -0.3)]; poly(tg); octx.fillStyle = g('#c2475a'); octx.fill();
+  }
   for (const s2 of shapes) { poly(s2.pts); octx.fillStyle = s2.col; octx.fill(); if (s2.col === CLAW) { octx.lineWidth = Math.max(1, ol * 0.5); octx.strokeStyle = DARK; octx.stroke(); } }
   // belly + fur strokes (detail)
   const mid = { x: (P.Hp.x + P.S.x) / 2, y: (P.Hp.y + P.S.y) / 2 }; const bdir = Math.atan2(P.S.y - P.Hp.y, P.S.x - P.Hp.x);
   const bel = { x: mid.x + Math.cos(bdir - Math.PI / 2) * M(-0.12), y: mid.y + Math.sin(bdir - Math.PI / 2) * M(-0.12) };
-  octx.save(); poly(shapes.find(q => q.col === FUR && q.pts.length > 18).pts); octx.clip(); octx.fillStyle = FURL; octx.globalAlpha = 0.55; poly(circ(bel, M(0.42), M(0.16), bdir)); octx.fill(); octx.restore();
-  octx.strokeStyle = g('#4a2a16'); octx.lineWidth = Math.max(1.5, ol * 0.55);
-  for (let i = 0; i < 9; i++) { const u = 0.15 + 0.75 * rnd(i + 3), v = (rnd(i + 11) - 0.5) * 0.5; const q = { x: P.Hp.x + (P.S.x - P.Hp.x) * u + Math.cos(bdir + Math.PI / 2) * M(v), y: P.Hp.y + (P.S.y - P.Hp.y) * u + Math.sin(bdir + Math.PI / 2) * M(v) };
+  octx.save(); poly(shapes.find(q => q.col === FUR && q.pts.length > 18).pts); octx.clip(); octx.fillStyle = FURL; octx.globalAlpha = 0.45; poly(circ(bel, M(0.42), M(0.16), bdir)); octx.fill(); octx.restore();
+  octx.strokeStyle = g('#2e1a0d'); octx.lineWidth = Math.max(1.5, ol * 0.55);
+  for (let i = 0; i < 12; i++) { const u = 0.12 + 0.8 * rnd(i + 3), v = (rnd(i + 11) - 0.5) * 0.5; const q = { x: P.Hp.x + (P.S.x - P.Hp.x) * u + Math.cos(bdir + Math.PI / 2) * M(v), y: P.Hp.y + (P.S.y - P.Hp.y) * u + Math.sin(bdir + Math.PI / 2) * M(v) };
     octx.beginPath(); octx.moveTo(q.x, q.y); octx.quadraticCurveTo(q.x + Math.cos(bdir + 2.6) * M(0.05), q.y + Math.sin(bdir + 2.6) * M(0.05), q.x + Math.cos(bdir + 3.0) * M(0.1), q.y + Math.sin(bdir + 3.0) * M(0.1)); octx.stroke(); }
-  // inner ears
-  octx.fillStyle = INNER; for (const sg of [1, -1]) { const e = earC(sg), vx = e.x - hd.x, vy = e.y - hd.y, L = Math.hypot(vx, vy); octx.beginPath(); octx.arc(e.x + vx / L * r * 0.1, e.y + vy / L * r * 0.1, r * 0.15, 0, 7); octx.fill(); }
-  // nose, eye, brow
-  const tip = { x: hd.x + dx * r * 1.22, y: hd.y + dy * r * 1.22 };
-  octx.fillStyle = PAD; octx.beginPath(); octx.ellipse(tip.x, tip.y, r * 0.2, r * 0.14, Math.atan2(dy, dx) + Math.PI / 2, 0, 7); octx.fill();
-  octx.fillStyle = 'rgba(255,255,255,.55)'; octx.beginPath(); octx.arc(tip.x - nx * r * 0.06 - dx * r * 0.04, tip.y - ny * r * 0.06 - dy * r * 0.04, r * 0.05, 0, 7); octx.fill();
-  const ey = { x: hd.x + dx * r * 0.25 + nx * r * 0.36, y: hd.y + dy * r * 0.25 + ny * r * 0.36 };
-  octx.fillStyle = grey > 0.5 ? '#bbb' : '#fff3e0'; octx.beginPath(); octx.arc(ey.x, ey.y, r * 0.15, 0, 7); octx.fill();
-  octx.fillStyle = DARK; octx.beginPath(); octx.arc(ey.x + dx * r * 0.04, ey.y + dy * r * 0.04, r * 0.09, 0, 7); octx.fill();
-  octx.fillStyle = '#fff'; octx.beginPath(); octx.arc(ey.x + dx * r * 0.06 - nx * r * 0.03, ey.y + dy * r * 0.06 - ny * r * 0.03, r * 0.03, 0, 7); octx.fill();
-  // mouth / roar
-  const ro = clamp(B.roar || 0), jb = { x: mz.x - nx * r * 0.18, y: mz.y - ny * r * 0.18 }, ang = Math.atan2(dy, dx);
-  if (ro < 0.08) { octx.lineWidth = Math.max(2, r * 0.07); octx.beginPath(); octx.moveTo(jb.x - dx * r * 0.25, jb.y - dy * r * 0.25); octx.quadraticCurveTo(jb.x, jb.y - ny * r * 0.05, tip.x - nx * r * 0.18, tip.y - ny * r * 0.18); octx.stroke(); }
-  else { octx.save(); octx.translate(jb.x, jb.y); octx.rotate(ang); const sy = (nx * Math.cos(ang) + ny * Math.sin(ang)) < 0 ? 1 : -1; octx.scale(1, sy * -1);
-    const o = r * 0.75 * ro; const jaw = [[-r * 0.3, 0], [r * 0.62, -r * 0.02], [r * 0.5, o], [-r * 0.22, o * 0.55]];
-    poly(jaw); octx.fillStyle = DARK; octx.fill(); octx.lineWidth = ol * 1.5; octx.strokeStyle = DARK; octx.stroke();
-    poly([[-r * 0.2, r * 0.04], [r * 0.52, r * 0.02], [r * 0.42, o * 0.86], [-r * 0.14, o * 0.5]]); octx.fillStyle = g('#6d0f16'); octx.fill();
-    octx.fillStyle = g('#d0566a'); octx.beginPath(); octx.ellipse(r * 0.12, o * 0.68, r * 0.2, Math.max(1, o * 0.18), 0, 0, 7); octx.fill();
-    octx.fillStyle = '#fff6ea'; for (const tx of [-0.1, 0.12, 0.34]) { octx.beginPath(); octx.moveTo(r * tx, r * 0.03); octx.lineTo(r * (tx + 0.09), r * 0.03); octx.lineTo(r * (tx + 0.045), r * 0.03 + Math.min(o * 0.4, r * 0.16)); octx.fill(); }
-    for (const tx of [-0.02, 0.22]) { octx.beginPath(); octx.moveTo(r * tx, o * 0.62 + r * 0.02); octx.lineTo(r * (tx + 0.09), o * 0.66 + r * 0.02); octx.lineTo(r * (tx + 0.045), o * 0.62 - Math.min(o * 0.3, r * 0.13)); octx.fill(); }
-    octx.restore(); }
+  // head details
+  octx.fillStyle = INNER; { const e = LP(-0.55, 0.84); octx.beginPath(); octx.arc(e.x, e.y, r * 0.13, 0, 7); octx.fill(); }
+  poly([L2(0.55, 0.35), L2(1.15, 0.3), L2(1.35, 0.12), L2(1.2, -0.06), L2(0.7, -0.08), L2(0.45, 0.05)]); octx.fillStyle = MUZ; octx.fill();   // muzzle
+  octx.strokeStyle = g('#2e1a0d'); octx.lineWidth = Math.max(1.5, r * 0.05);
+  for (const wx of [0.72, 0.86, 1.0]) { octx.beginPath(); const a1 = LP(wx - 0.05, 0.5), a2 = LP(wx + 0.03, 0.4), a3 = LP(wx, 0.3); octx.moveTo(a1.x, a1.y); octx.quadraticCurveTo(a2.x, a2.y, a3.x, a3.y); octx.stroke(); }   // snarl wrinkles
+  { const nz = LP(1.38, 0.2); octx.fillStyle = PAD; octx.beginPath(); octx.ellipse(nz.x, nz.y, r * 0.17, r * 0.12, Math.atan2(fy, fx), 0, 7); octx.fill();
+    const hl = LP(1.36, 0.27); octx.fillStyle = 'rgba(255,255,255,.45)'; octx.beginPath(); octx.arc(hl.x, hl.y, r * 0.04, 0, 7); octx.fill(); }
+  // eye: glowing amber, angry brow
+  { const e = LP(0.3, 0.42), ea = Math.atan2(fy, fx); octx.save(); octx.shadowColor = grey > 0.5 ? 'rgba(0,0,0,0)' : 'rgba(255,190,40,0.9)'; octx.shadowBlur = r * 0.5;
+    octx.fillStyle = grey > 0.5 ? '#9a9a9a' : '#ffc21f'; octx.beginPath(); octx.ellipse(e.x, e.y, r * 0.15, r * 0.085, ea, 0, 7); octx.fill(); octx.restore();
+    octx.fillStyle = DARK; octx.beginPath(); octx.ellipse(e.x + fx * r * 0.02, e.y + fy * r * 0.02, r * 0.03, r * 0.075, ea, 0, 7); octx.fill();
+    octx.strokeStyle = DARK; octx.lineWidth = Math.max(2.5, r * 0.1); const b1 = LP(0.08, 0.6), b2 = LP(0.5, 0.48); octx.beginPath(); octx.moveTo(b1.x, b1.y); octx.lineTo(b2.x, b2.y); octx.stroke(); }
+  // teeth: fangs always peek out (snarl); more when the jaw opens
+  const tooth = (bx, by, len, down, jaw) => { const P0 = jaw ? rotJ : L2, w = 0.055; const a = P0(bx - w, by), b2 = P0(bx + w, by), c = P0(bx, by + (down ? -len : len));
+    octx.beginPath(); octx.moveTo(a[0], a[1]); octx.lineTo(c[0], c[1]); octx.lineTo(b2[0], b2[1]); octx.closePath(); octx.fillStyle = '#f4ecd8'; octx.fill(); octx.lineWidth = Math.max(1, ol * 0.45); octx.strokeStyle = DARK; octx.stroke(); };
+  tooth(1.12, -0.1, 0.2 + 0.08 * ro, true, false); tooth(0.62, -0.15, 0.16 + 0.06 * ro, true, false);
+  if (ro > 0.05) { for (const tx of [0.8, 0.95, 0.42]) tooth(tx, -0.13, 0.08, true, false); tooth(0.95, -0.24, 0.17, false, true); tooth(0.5, -0.24, 0.13, false, true); for (const tx of [0.7, 0.82]) tooth(tx, -0.24, 0.07, false, true);
+    octx.strokeStyle = g('#d0566a'); octx.lineWidth = Math.max(1.5, r * 0.05); const g1 = L2(1.25, -0.1), g2 = L2(0.2, -0.2); octx.beginPath(); octx.moveTo(g1[0], g1[1]); octx.lineTo(g2[0], g2[1]); octx.stroke(); }
   octx.restore();
-  return { mouth: { x: jb.x + dx * r * 0.15 + nx * -r * 0.2, y: jb.y + dy * r * 0.15 + ny * -r * 0.2 } };
+  const mo = rotJ(0.75, -0.1), mu = L2(0.75, -0.1);
+  return { mouth: { x: (mo[0] + mu[0]) / 2, y: (mo[1] + mu[1]) / 2 } };
 }
 let performanceT = 0;
 
