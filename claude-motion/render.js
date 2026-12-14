@@ -26,12 +26,13 @@ const fs = require('fs');
 
   const out = args[0] || path.join(__dirname, 'claude-motion.mp4');
   const fps = Number(args[1] || 30);
+  const sub = Number(args[2] || 1); // sub-frames per output frame (motion blur)
   const duration = await page.evaluate(() => window.DURATION);
-  const frames = Math.round(duration * fps);
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
+  const frames = Math.round(duration * fps * sub);
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps * sub), '-c:v', 'mjpeg', '-i', '-', ...(sub > 1 ? ['-vf', `tmix=frames=${sub},framestep=${sub}`, '-r', String(fps)] : []),
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let i = 0; i < frames; i++) {
-    await page.evaluate(t => window.render(t), i / fps);
+    await page.evaluate(t => window.render(t), i / (fps * sub));
     const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
     if (i % 60 === 0) process.stdout.write(`frame ${i}/${frames}\n`);
