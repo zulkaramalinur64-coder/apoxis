@@ -43,6 +43,15 @@ instead of cutting the 70 s track.
 | 23–27 s | victory |
 | 27–30 s | final black card with red punch line, fade out from 29 s |
 
+Template for 30 s: `pushups30/`. It uses a **stacked-panel layout**, which the user likes:
+- a header with the DAY pill and captions;
+- 3 horizontal "windows", each with its own colour, neon lights and glow (red = hero; purple and blue = others);
+- a STREAK counter in each window and a red QUIT stamp when someone gives up.
+
+At the final drop the hero panel goes full screen. Keep the house style: white outlined stickmen and our fonts. Never copy other creators' UI.
+
+`music_hard.py out.wav 30` builds the 30 s track.
+
 Render the 30 s variant in 2 parallel chunks (0–15, 15–30) or 4 chunks of 7.5 s.
 
 ## Project layout / pipeline (copy the newest project as a template: `mountain/`)
