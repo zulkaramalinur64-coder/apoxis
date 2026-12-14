@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>What if: Opus 5.6 — fan concept</title>
+<style>
+  @font-face { font-family:'Instrument Serif'; src:url(fonts/InstrumentSerif-Regular.ttf); font-style:normal; }
+  @font-face { font-family:'Instrument Serif'; src:url(fonts/InstrumentSerif-Italic.ttf); font-style:italic; }
+  :root { --clay:#D97757; --clay2:#E8A285; --ivory:#F0EEE6; --ink:#141413; --dark:#0E0D0C; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { background:#000; overflow:hidden; }
+  #stage { position:relative; width:1920px; height:1080px; overflow:hidden; background:var(--dark);
+    font-family:'Inter Display','Inter',sans-serif; transform-origin:0 0; }
+  .scene { position:absolute; inset:0; display:none; overflow:hidden; }
+  .serif { font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; }
+  .mono { font-family:'JetBrains Mono',monospace; }
+  .ltr { display:inline-block; white-space:pre; }
+  .mask { display:inline-block; overflow:hidden; vertical-align:top; padding:0 .03em .14em; margin:0 -.03em -.14em; }
+  .center { position:absolute; left:0; width:1920px; text-align:center; white-space:nowrap; }
+
+  #hud { position:absolute; inset:0; pointer-events:none; mix-blend-mode:difference; z-index:50; }
+  #hud .c { position:absolute; width:34px; height:34px; border-color:rgba(255,255,255,.55); border-style:solid; border-width:0; }
+  #hud .t { position:absolute; font-family:'JetBrains Mono'; font-size:17px; letter-spacing:.14em; color:rgba(255,255,255,.62); }
+  #badge { position:absolute; left:108px; top:58px; z-index:51; font-family:'JetBrains Mono'; font-size:17px; letter-spacing:.14em; color:#F0EEE6;
+    padding:7px 14px; border:1.5px solid rgba(240,238,230,.6); border-radius:8px; background:rgba(14,13,12,.55); }
+
+  /* S1 */
+  #q1 { top:430px; font-size:200px; color:var(--ivory); line-height:1; }
+  #q1sub { top:385px; font-family:'JetBrains Mono'; font-size:24px; letter-spacing:.5em; color:#8a8378; text-transform:uppercase; }
+
+  /* S2 counter */
+  #s2 { background:radial-gradient(ellipse at 50% 55%, #1d1410, #0E0D0C 60%); }
+  #opusLbl { top:250px; font-size:120px; color:var(--ivory); }
+  #num { position:absolute; top:360px; left:0; width:1920px; height:420px; display:flex; justify-content:center; align-items:flex-start;
+    font-size:420px; font-weight:900; letter-spacing:-.05em; line-height:420px; color:var(--ivory); }
+  #numMain { display:inline-block; }
+  #digWin { display:inline-block; height:420px; overflow:hidden; vertical-align:top; }
+  #digList div { height:420px; }
+  #ring { position:absolute; left:960px; top:575px; border-radius:50%; border:4px solid var(--clay); }
+  #flash2 { position:absolute; inset:0; background:radial-gradient(circle at 50% 55%, #FFF1E8, rgba(217,119,87,.7) 30%, transparent 70%); opacity:0; }
+
+  /* S3 questions */
+  .qd { position:absolute; inset:0; display:none; overflow:hidden; }
+  .qd .w { position:absolute; left:0; width:1920px; top:420px; text-align:center; font-weight:800; font-size:200px; letter-spacing:-.05em; line-height:1; white-space:nowrap; }
+  .qd .qm { font-family:'Instrument Serif'; font-style:italic; font-weight:400; color:var(--clay); letter-spacing:0; }
+
+  /* S4 particles */
+  #s4 { background:radial-gradient(ellipse at 50% 48%, #24170f 0%, #0E0D0C 55%); }
+  #fx { position:absolute; left:0; top:0; }
+  #cap4 { top:860px; font-size:88px; color:var(--ivory); }
+  #flash4 { position:absolute; inset:0; background:radial-gradient(circle at 50% 48%, #FFF3EA 0%, rgba(232,162,133,.8) 25%, rgba(217,119,87,0) 65%); opacity:0; }
+
+  /* S5 logo */
+  #s5 { background:#000; }
+  #circ { position:absolute; border-radius:50%; background:var(--clay); }
+  #lock { position:absolute; top:400px; white-space:nowrap; line-height:1; color:var(--ivory); }
+  #lockA { font-size:180px; font-weight:600; letter-spacing:-.045em; }
+  #lockB { font-size:200px; margin-left:34px; }
+  #pill { position:absolute; top:330px; font-family:'JetBrains Mono'; font-size:22px; letter-spacing:.22em; color:var(--ivory);
+    border:2px solid rgba(240,238,230,.8); border-radius:30px; padding:9px 20px 9px 24px; }
+  #tag5 { top:690px; font-size:84px; color:rgba(240,238,230,.92); }
+  #sweep { position:absolute; top:300px; height:560px; width:260px; background:linear-gradient(90deg, transparent, rgba(255,240,230,.25), transparent); transform:skewX(-18deg); mix-blend-mode:screen; }
+
+  /* S6 disclaimer */
+  #s6 { background:var(--dark); }
+  #d1 { top:420px; font-size:64px; color:var(--ivory); }
+  #d2 { top:530px; font-family:'Inter'; font-size:30px; color:#8f897e; line-height:1.6; white-space:normal; }
+
+  #black { position:absolute; inset:0; background:#000; opacity:0; z-index:60; pointer-events:none; }
+  #grain { position:absolute; left:0; top:0; z-index:55; pointer-events:none; mix-blend-mode:overlay; opacity:.16; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="s1" class="scene">
+    <div id="q1sub" class="center">Fan concept</div>
+    <div id="q1" class="center serif"></div>
+  </div>
+  <div id="s2" class="scene">
+    <div id="opusLbl" class="center serif"></div>
+    <div id="ring"></div>
+    <div id="num"><span id="numMain">1.</span><span id="digWin"><div id="digList"></div></span></div>
+    <div id="flash2"></div>
+  </div>
+  <div id="s3" class="scene"></div>
+  <div id="s4" class="scene">
+    <canvas id="fx" width="1920" height="1080"></canvas>
+    <div id="cap4" class="center serif"></div>
+    <div id="flash4"></div>
+  </div>
+  <div id="s5" class="scene">
+    <div id="circ"></div>
+    <div id="spark5" style="position:absolute"></div>
+    <div id="lock"><span id="lockA"></span><span id="lockB" class="serif"></span></div>
+    <div id="pill">CONCEPT</div>
+    <div id="tag5" class="center serif"></div>
+    <div id="sweep"></div>
+  </div>
+  <div id="s6" class="scene">
+    <div id="d1" class="center serif">This was a fan-made concept.</div>
+    <div id="d2" class="center">Not an official Anthropic announcement — Claude Opus 5.6 has not been released.<br>Made for fun, with Claude.</div>
+  </div>
+
+  <div id="hud">
+    <div class="c" style="left:56px;top:56px;border-left-width:2px;border-top-width:2px"></div>
+    <div class="c" style="right:56px;top:56px;border-right-width:2px;border-top-width:2px"></div>
+    <div class="c" style="left:56px;bottom:56px;border-left-width:2px;border-bottom-width:2px"></div>
+    <div class="c" style="right:56px;bottom:56px;border-right-width:2px;border-bottom-width:2px"></div>
+    <div class="t" id="tc" style="right:108px;top:64px">00:00:00</div>
+    <div class="t" style="left:108px;bottom:64px">WHAT IF — OPUS 5.6</div>
+    <div class="t" style="right:108px;bottom:64px">NOT AN OFFICIAL ANNOUNCEMENT</div>
+  </div>
+  <div id="badge">FAN CONCEPT · NOT OFFICIAL</div>
+  <canvas id="grain" width="960" height="540" style="width:1920px;height:1080px"></canvas>
+  <div id="black"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const P=(t,a,b)=>clamp((t-a)/(b-a));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const eOutExpo=x=>x>=1?1:1-Math.pow(2,-10*x);
+const eInExpo=x=>x<=0?0:Math.pow(2,10*x-10);
+const eInOut=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eInOutQuint=x=>x<.5?16*x**5:1-Math.pow(-2*x+2,5)/2;
+const eOutCubic=x=>1-Math.pow(1-x,3);
+const eOutBack=(x,s=1.70158)=>{const c3=s+1;return 1+c3*Math.pow(x-1,3)+s*Math.pow(x-1,2);};
+const bump=(t,a,b)=>{const x=P(t,a,b);return Math.sin(Math.PI*x);};
+const css=(el,o)=>{for(const k in o) el.style[k]=o[k];};
+const show=(el,on)=>{const v=on?'block':'none'; if(el.style.display!==v) el.style.display=v; return on;};
+function letters(el,txt){ el.innerHTML=[...txt].map(c=>`<span class="mask"><span class="ltr">${c===' '?'&nbsp;':c}</span></span>`).join(''); return [...el.querySelectorAll('.ltr')]; }
+function rise(ls,t,t0,st=.035,dur=.6,ease=eOutExpo,blur=0){ ls.forEach((l,i)=>{const k=ease(P(t,t0+i*st,t0+i*st+dur)); l.style.transform=`translateY(${(1-k)*115}%)`; if(blur) l.style.filter=k<1?`blur(${(1-k)*blur}px)`:'none';}); }
+function fadeLetters(ls,t,t0,st=.04,dur=.7,blur=14){ ls.forEach((l,i)=>{const k=eOutCubic(P(t,t0+i*st,t0+i*st+dur)); l.style.opacity=k; l.style.filter=k<1?`blur(${(1-k)*blur}px)`:'none'; l.style.transform=`translateY(${(1-k)*18}px)`;}); }
+
+// ---------- spark ----------
+const RAYS=[]; { const Ls=[1,.74,.93,.68,.98,.8,.9,.7,1,.77,.95,.72];
+  for(let k=0;k<12;k++) RAYS.push({a:k/12*Math.PI*2+(k%2?.06:-.04), L:Ls[k]}); }
+function makeSpark(host,size,color){
+  const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('width',size); svg.setAttribute('height',size); svg.setAttribute('viewBox','-100 -100 200 200'); svg.style.overflow='visible';
+  const g=document.createElementNS(ns,'g'); svg.appendChild(g);
+  const ps=RAYS.map(()=>{const p=document.createElementNS(ns,'path'); p.setAttribute('fill',color); g.appendChild(p); return p;});
+  host.appendChild(svg);
+  return { set(grow,rot=0){ g.setAttribute('transform',`rotate(${rot})`);
+    ps.forEach((p,i)=>{ const r=RAYS[i], k=typeof grow==='function'?grow(i):grow, Lr=r.L*92*k;
+      if(Lr<.5){p.setAttribute('d','');return;}
+      const ca=Math.cos(r.a), sa=Math.sin(r.a), nx=-sa, ny=ca, w0=7.5, w1=3.2, r0=4;
+      const bx=ca*r0, by=sa*r0, tx=ca*Lr, ty=sa*Lr;
+      p.setAttribute('d',`M${bx+nx*w0} ${by+ny*w0} L${tx+nx*w1} ${ty+ny*w1} A${w1} ${w1} 0 0 0 ${tx-nx*w1} ${ty-ny*w1} L${bx-nx*w0} ${by-ny*w0} Z`); }); } };
+}
+
+// ---------- S1 ----------
+const q1=letters($('q1'),'What if…');
+const q1sub=[...$('q1sub').textContent]; $('q1sub').innerHTML=q1sub.map(c=>`<span class="ltr">${c===' '?'&nbsp;':c}</span>`).join('');
+const q1subL=[...$('q1sub').querySelectorAll('.ltr')];
+
+// ---------- S2 counter ----------
+const opusL=letters($('opusLbl'),'Claude Opus');
+const VERS=['1.0','2.0','3.0','3.5','4.0','4.5','5.0','5.5'];
+const VT0=3.6, VST=.19; // version ticks
+$('digList').innerHTML='<div>5</div><div style="color:#D97757">6</div>';
+const NUM_SNAP=5.5;
+
+// ---------- S3 questions ----------
+const QS=[
+  {w:'Deeper thinking', bg:'#F0EEE6', fg:'#141413', t:7.0},
+  {w:'Longer focus',    bg:'#141413', fg:'#F0EEE6', t:7.75},
+  {w:'Sharper code',    bg:'#D97757', fg:'#141413', t:8.5},
+];
+const qEls=QS.map(d=>{ const el=document.createElement('div'); el.className='qd'; el.style.background=d.bg;
+  const w=document.createElement('div'); w.className='w'; w.style.color=d.fg; el.appendChild(w);
+  w.innerHTML=`<span class="m"></span><span class="mask"><span class="ltr qm" style="${d.bg==='#D97757'?'color:#F0EEE6':''}">?</span></span>`;
+  const ls=letters(w.querySelector('.m'),d.w); ls.push(w.querySelector('.qm'));
+  $('s3').appendChild(el); return {el,w,ls,d}; });
+
+// ---------- S4 particles ----------
+const A4=9.25, C4=10.55, F4=11.55, X4=12.15, E4=12.6; // start, converge, flash, explode, end
+const fx=$('fx'), cx=fx.getContext('2d');
+let seed=4242; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+function sprite(c0,c1,size=64){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2); gr.addColorStop(0,c0); gr.addColorStop(.22,c1); gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr; g.fillRect(0,0,size,size); return c;}
+const SPR=[sprite('rgba(255,214,190,1)','rgba(217,119,87,.55)'), sprite('rgba(255,250,240,1)','rgba(240,238,230,.35)')];
+const N=1400, PT=[];
+for(let i=0;i<N;i++){
+  const k=i%12, ray=RAYS[k], u=Math.pow(rnd(),.8), Lr=ray.L*300;
+  const d=14+u*Lr, w=(1-u)*16+2, off=(rnd()*2-1)*w;
+  PT.push({ R:180+Math.pow(rnd(),.6)*620, a:rnd()*Math.PI*2, h:(rnd()*2-1)*(60+rnd()*160), w:.35+rnd()*.6, ph:rnd()*6.28,
+    tx:Math.cos(ray.a)*d-Math.sin(ray.a)*off, ty:Math.sin(ray.a)*d+Math.cos(ray.a)*off, dl:rnd()*.4+u*.2, c:rnd()<.72?0:1, s:.6+rnd()*1.4 });
+}
+const NODES=[]; for(let i=0;i<90;i++) NODES.push(Math.floor(i*N/90)+3);
+function galaxy(p,t){
+  const tt=t-A4+2, a=p.a+p.w*tt*.55;
+  const x=Math.cos(a)*p.R, z=Math.sin(a)*p.R, y=p.h+Math.sin(tt*1.3+p.ph)*18;
+  const yaw=tt*.2, pitch=.42;
+  const x1=x*Math.cos(yaw)-z*Math.sin(yaw), z1=x*Math.sin(yaw)+z*Math.cos(yaw);
+  const y1=y*Math.cos(pitch)-z1*Math.sin(pitch), z2=y*Math.sin(pitch)+z1*Math.cos(pitch);
+  const f=1100/(1300-380*eInOut(P(t,A4,C4+.3))+z2);
+  return {x:960+x1*f, y:520+y1*f, s:f};
+}
+function drawParticles(t){
+  cx.clearRect(0,0,1920,1080); cx.globalCompositeOperation='lighter';
+  const rot=(t-F4)*5*Math.PI/180, cr=Math.cos(rot), sr=Math.sin(rot);
+  const exp=eInExpo(P(t,X4,E4)), fin=eOutCubic(P(t,A4,A4+.6));
+  const pos=new Array(N);
+  for(let i=0;i<N;i++){
+    const p=PT[i], g=galaxy(p,t), m=eInOutQuint(P(t,C4+p.dl,C4+.85+p.dl*.25));
+    let x=lerp(g.x,960+p.tx*cr-p.ty*sr,m), y=lerp(g.y,520+p.tx*sr+p.ty*cr,m);
+    const sw=Math.sin(Math.PI*m)*70; x+=Math.cos(p.ph+t*2)*sw; y+=Math.sin(p.ph+t*2)*sw;
+    if(exp>0){ x+=(x-960)*exp*2.4; y+=(y-520)*exp*2.4; }
+    const sz=lerp(g.s*7,6.5,m)*p.s*(1+exp*2);
+    const al=clamp(lerp(clamp((g.s-.5)*1.4,.15,1),1,m))*fin*(1-exp);
+    pos[i]={x,y,al,m}; if(al<.01) continue;
+    cx.globalAlpha=al; cx.drawImage(SPR[p.c],x-sz,y-sz,sz*2,sz*2);
+  }
+  cx.lineWidth=1.3; cx.strokeStyle='#E8A285';
+  for(let a=0;a<NODES.length;a++){ const Aa=pos[NODES[a]];
+    for(let b=a+1;b<Math.min(a+6,NODES.length);b++){ const B=pos[NODES[b]];
+      const d=Math.hypot(Aa.x-B.x,Aa.y-B.y); if(d>340) continue;
+      const al=(1-d/340)*.6*(1-Math.max(Aa.m,B.m))*Math.min(Aa.al,B.al); if(al<.01) continue;
+      cx.globalAlpha=al; cx.beginPath(); cx.moveTo(Aa.x,Aa.y); cx.lineTo(B.x,B.y); cx.stroke();
+      const ph=((t*.9+a*.137+b*.31)%1); cx.globalAlpha=Math.min(1,al*2); cx.drawImage(SPR[1],lerp(Aa.x,B.x,ph)-7,lerp(Aa.y,B.y,ph)-7,14,14);
+    } }
+  const cg=P(t,C4+.5,F4)*(1-exp); if(cg>0){ cx.globalAlpha=cg*.5; cx.drawImage(SPR[0],960-280,520-280,560,560); }
+  cx.globalAlpha=1; cx.globalCompositeOperation='source-over';
+}
+const cap4=letters($('cap4'),'Imagined, one step ahead.');
+
+// ---------- S5 ----------
+const T5=12.6;
+const sp5=makeSpark($('spark5'),300,'#F0EEE6');
+const lockA=letters($('lockA'),'Claude'), lockB=letters($('lockB'),'Opus 5.6');
+const tag5=letters($('tag5'),'What if.');
+
+// ---------- grain ----------
+const gctx=$('grain').getContext('2d'), GR=[];
+for(let f=0;f<6;f++){ const im=gctx.createImageData(960,540); for(let i=0;i<im.data.length;i+=4){const v=128+(rnd()-.5)*255; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255;} GR.push(im); }
+
+const L={};
+function measure(){
+  const lk=$('lock'), S=300*.92*.6, gap=50, tot=S+gap+lk.offsetWidth;
+  L.sx=960-tot/2+S/2; lk.style.left=(960-tot/2+S+gap)+'px';
+  const pill=$('pill'); pill.style.left=(960-pill.offsetWidth/2)+'px';
+}
+
+const DURATION=21;
+const HITS=[[NUM_SNAP,18],[7.0,8],[7.75,8],[8.5,8],[A4,12],[F4,18],[T5,18]];
+function render(t){
+  let sh=0; for(const [h,a] of HITS){ const d=t-h; if(d>=0&&d<.4) sh+=Math.exp(-d*13)*a; }
+  $('stage').style.transform=(window.__render?'':`scale(${window.__fit||1}) `)+`translate(${(Math.sin(t*91)*sh).toFixed(2)}px,${(Math.cos(t*77)*sh).toFixed(2)}px)`;
+  $('tc').textContent=`00:00:${String(Math.floor(t)).padStart(2,'0')}:${String(Math.floor(t*30)%30).padStart(2,'0')}`;
+  $('hud').style.opacity=P(t,.3,1.0);
+  $('badge').style.opacity=P(t,.1,.6);
+  gctx.putImageData(GR[Math.floor(t*24)%6],0,0);
+
+  // S1 0-3.5
+  if(show($('s1'), t<3.55)){
+    q1subL.forEach((l,i)=>{const k=eOutCubic(P(t,.4+i*.035,1.0+i*.035)); l.style.opacity=k; l.style.filter=k<1?`blur(${(1-k)*10}px)`:'none';});
+    rise(q1,t,1.0,.06,1.0,eOutExpo,12);
+    const out=eInExpo(P(t,3.0,3.55));
+    css($('s1'),{transform:`scale(${1+out*.4})`, filter:out>0?`blur(${out*24}px)`:'none', opacity:1-out});
+  }
+
+  // S2 3.5-7.0 version counter
+  if(show($('s2'), t>=3.5 && t<7.0)){
+    const inn=eOutExpo(P(t,3.5,3.9));
+    rise(opusL,t,3.55,.03,.7);
+    let vi=Math.min(VERS.length-1, Math.max(0,Math.floor((t-VT0)/VST)));
+    const main=VERS[vi].slice(0,2), last=VERS[vi].slice(2);
+    $('numMain').textContent=main;
+    const holding = t>=VT0+(VERS.length-1)*VST;
+    const snap=eOutBack(P(t,NUM_SNAP,NUM_SNAP+.35),2.2);
+    $('digList').firstElementChild.textContent=last;
+    $('digList').style.transform=`translateY(${-snap*420}px)`;
+    // tension: shake + glitch before the snap
+    const tens=P(t,VT0+(VERS.length-1)*VST,NUM_SNAP)*(t<NUM_SNAP?1:0);
+    const jx=tens*(Math.sin(t*173)*6), gl=tens>0?tens*10:Math.max(0,1-(t-NUM_SNAP)*4)*14*(t>=NUM_SNAP?1:0);
+    css($('num'),{transform:`translateX(${jx}px) scale(${lerp(.9,1,inn)*(1+.06*bump(t,NUM_SNAP,NUM_SNAP+.3))})`, opacity:inn,
+      textShadow: gl>0.3?`${gl}px 0 rgba(255,60,60,.55), ${-gl}px 0 rgba(60,200,255,.55)`:'none'});
+    // ring shockwave
+    const rp=P(t,NUM_SNAP,NUM_SNAP+.8), rr=60+900*eOutExpo(rp);
+    css($('ring'),{width:2*rr+'px',height:2*rr+'px',marginLeft:-rr+'px',marginTop:-rr+'px',opacity:rp>0&&rp<1?(1-rp):0,borderWidth:(2+10*(1-rp))+'px'});
+    $('flash2').style.opacity=t>=NUM_SNAP?.8*Math.exp(-(t-NUM_SNAP)*5):0;
+    const out=eInExpo(P(t,6.6,7.0));
+    css($('s2'),{transform:`scale(${1+out*.5})`, filter:out>0?`blur(${out*20}px)`:'none'});
+  }
+
+  // S3 7.0-9.25 questions
+  if(show($('s3'), t>=7.0 && t<A4)){
+    qEls.forEach((o,i)=>{
+      const end=i<QS.length-1?QS[i+1].t:A4;
+      if(!show(o.el, t>=o.d.t && t<end)) return;
+      const lt=t-o.d.t;
+      rise(o.ls,t,o.d.t,.025,.45,eOutExpo);
+      o.w.style.transform=`scale(${lerp(1.15,1,eOutExpo(P(lt,0,.45)))*(1-.04*lt)})`;
+      const out=i===QS.length-1?eInExpo(P(t,A4-.3,A4)):0;
+      o.el.style.filter=out>0?`blur(${out*18}px)`:'none';
+    });
+  }
+
+  // S4 particles
+  if(show($('s4'), t>=A4 && t<E4+.05)){
+    drawParticles(t);
+    fadeLetters(cap4,t,F4+.15,.03,.6,16); $('cap4').style.opacity=1-P(t,X4-.1,X4+.2);
+    $('flash4').style.opacity=t>=F4-.05?.85*Math.exp(-Math.max(0,t-F4)*5)*P(t,F4-.05,F4):0;
+    const zi=eOutExpo(P(t,A4,A4+.6)), zo=eInExpo(P(t,X4,E4));
+    css($('s4'),{transform:`scale(${lerp(1.25,1,zi)*(1+zo*.6)})`, filter:zo>0?`blur(${zo*14}px)`:'none', opacity:1-zo*.6});
+  }
+
+  // S5 logo 12.6-17.3
+  if(show($('s5'), t>=T5 && t<17.6)){
+    const r=1300*eOutExpo(P(t,T5,T5+.85));
+    css($('circ'),{left:(960-r)+'px',top:(540-r)+'px',width:2*r+'px',height:2*r+'px'});
+    const li=eOutExpo(P(t,T5+.3,T5+1.25));
+    sp5.set(i=>eOutExpo(P(t,T5+.25+((i*5)%12)*.025,T5+.95+((i*5)%12)*.025)), -90*(1-li)+(t-T5)*4);
+    css($('spark5'),{left:(L.sx-150)+'px',top:(482-150)+'px',transform:`scale(${.6*lerp(.6,1,li)})`});
+    rise(lockA,t,T5+.5,.05,.85,eOutExpo,8);
+    rise(lockB,t,T5+.85,.05,.85,eOutExpo,8);
+    const pq=eOutBack(P(t,T5+1.5,T5+1.85),2.5); css($('pill'),{transform:`scale(${pq})`, opacity:clamp(pq)});
+    fadeLetters(tag5,t,T5+1.9,.05,.8,12);
+    const sw=P(t,T5+2.4,T5+3.6); css($('sweep'),{left:lerp(-400,2200,eInOut(sw))+'px', opacity:sw>0&&sw<1?1:0});
+    const out=eInOut(P(t,17.0,17.6));
+    css($('s5'),{transform:`scale(${(1+.03*P(t,T5,17))*(1-out*.04)})`, opacity:1-out});
+  }
+
+  // S6 disclaimer 17.4-21
+  if(show($('s6'), t>=17.4)){
+    const k=eOutCubic(P(t,17.6,18.3)), k2=eOutCubic(P(t,18.0,18.7));
+    css($('d1'),{opacity:k, transform:`translateY(${(1-k)*20}px)`, filter:k<1?`blur(${(1-k)*10}px)`:'none'});
+    css($('d2'),{opacity:k2, transform:`translateY(${(1-k2)*20}px)`});
+  }
+  $('black').style.opacity=eInOut(P(t,20.3,21));
+}
+
+window.render=render; window.DURATION=DURATION; window.__render=location.search.includes('render');
+function fit(){ window.__fit=Math.min(innerWidth/1920,innerHeight/1080); }
+addEventListener('resize',fit); fit();
+Promise.all([document.fonts.load('200px "Instrument Serif"'),document.fonts.load('italic 200px "Instrument Serif"'),document.fonts.load('900 100px "Inter Display"'),document.fonts.load('20px "JetBrains Mono"')]).then(()=>document.fonts.ready).then(()=>{
+  $('s5').style.display='block'; measure(); $('s5').style.display='none';
+  render(0); window.ready=true;
+  if(!window.__render){ const t0=performance.now(); const loop=()=>{render(((performance.now()-t0)/1000)%DURATION); requestAnimationFrame(loop);}; loop(); }
+});
+</script>
+</body>
+</html>

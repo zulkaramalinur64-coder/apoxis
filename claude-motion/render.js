@@ -10,7 +10,7 @@ const fs = require('fs');
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   page.on('pageerror', e => console.error('PAGE ERROR', e.message));
-  await page.goto('file://' + path.join(__dirname, 'index.html') + '?render');
+  await page.goto('file://' + path.join(__dirname, process.env.PAGE || 'index.html') + '?render');
   await page.waitForFunction(() => window.ready === true);
 
   if (args[0] === '--stills') {
