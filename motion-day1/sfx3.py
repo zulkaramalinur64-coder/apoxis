@@ -128,8 +128,17 @@ for e in EV:
         add(riser(.8), t0-.1, .3); add(boom(), t0, .5)
     elif ty.startswith('tr:'):
         k = ty[3:]
-        if k in ('zoom', 'zoom-out'): add(riser(.45), t0-.45, .3); add(boom(), t0, .5)
-        else: w = whoosh(.5); add(w, t0-.42, .35, -.3); add(w, t0-.4, .35, .3)
+        if k in ('zoom', 'zoom-out', 'letter1', 'letter-plus', 'cellzoom'):
+            add(riser(.55), t0-.55, .35); add(boom(), t0, .6); add(thump(), t0-.35, .4)
+        elif k in ('tiles', 'blinds', 'blinds-h'):
+            for i in range(14): add(tick(), t0-.35+i*.04, .14, ((i%5)-2)/3)
+            add(whoosh(.5), t0-.4, .3); add(thump(), t0+.1, .35)
+        elif k in ('iris', 'iris2'):
+            add(whoosh(.6), t0-.5, .35); add(boom(), t0-.05, .45)
+        elif k == 'shutter':
+            add(click(), t0-.25, .6); add(thump(), t0-.2, .6); add(click(), t0+.25, .5)
+        else:
+            w = whoosh(.5); add(w, t0-.42, .38, -.3); add(w, t0-.4, .38, .3); add(thump(), t0, .3)
     if e.get('check'): add(click(), e['check'], .5); add(pop(1300), e['check']+.03, .3); add(sparkle(), e['check']+.06, .25)
     if e.get('fill'): add(whoosh(.3), e['fill']-.15, .25)
 
