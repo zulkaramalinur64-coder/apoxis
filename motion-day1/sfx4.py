@@ -134,6 +134,14 @@ for e in EV:
         add(tick(), t0, .25); add(pop(1500), t0+.02, .2)
     elif ty == 'pop':
         add(pop(1000), t0, .3)
+    elif ty == 'riser':
+        add(riser(.5), t0, .25)
+    elif ty == 'swell':
+        add(riser(.9), t0-.4, .25); add(sparkle(), t0+.5, .25)
+    elif ty == 'smash':
+        add(thump(), t0, .7); add(boom(), t0, .35); add(pop(500), t0+.12, .3); add(whoosh(.3), t0+.12, .3)
+    elif ty == 'step':
+        add(bloop(900), t0, .35); add(tick(), t0, .1)
     elif ty == 'text':
         add(whoosh(.22), t0-.12, .14); add(tick(), t0+.02, .06)
 # master: glue + fade out
