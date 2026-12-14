@@ -82,15 +82,14 @@ Render the 30 s variant in 2 parallel chunks (0–15, 15–30) or 4 chunks of 7.
   - For an SFX-only track, pass a silent wav, then apply `dynaudnorm`.
 
 ## Deliverables for every video
-1. YouTube version: own hard track + SFX.
-2. TikTok versions (rendered with `tt=1`):
-   - SFX only, so the user adds music in the TikTok app;
-   - own hard track + SFX.
-3. A video-only file with no audio.
-4. Cover 1080×1920 (composed with PIL from clean 2× stills).
-5. A TikTok cover variant, with key text inside the centre 3:4 area.
-6. Title + 5 hashtags (`#shorts #discipline #motivation …`). For TikTok, a caption with a question + `#fyp`.
-7. Send the files to the user with SendUserFile.
+The user wants **only ONE video file**: rendered with `tt=1`, **SFX only** (no music track).
+Do not send the other versions (YouTube hard / no-sound / TikTok hard) unless asked; render only the `tt` pass.
+1. One video: `tt=1`, SFX only (`sfx.py` with the silent wav, then `dynaudnorm`).
+2. One cover 1080×1920 (composed with PIL from clean 2× stills), with all key text and characters inside the centre 3:4 area (y 240–1680), so it fits both the YouTube and the TikTok cover crop.
+3. Title + 5 hashtags (`#shorts #discipline #motivation …`). For TikTok, a caption with a question + `#fyp`.
+4. Send the files to the user with SendUserFile.
+
+Muscular heroes must look like real bodybuilders (traps, round delts, pecs, abs, V-taper with a real waist), never a triangle/wedge torso. See `laugh30/base.js` `drawSticks` torso.
 
 ## Channel branding (keep consistent)
 - Avatar: muscular stickman bust with red glow. See `gym3d/tiktok_avatar_red_v2.jpg`.
