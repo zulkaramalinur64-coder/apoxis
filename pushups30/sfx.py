@@ -66,17 +66,13 @@ def lowpass(x, fc):
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); X *= 1 / (1 + (f / fc) ** 4)
     return np.fft.irfft(X, len(x))
 
-# ---- hook: three soft ticks under the text ----
 def tick():
     n = int(0.05 * SR)
     return bandnoise(n, 2500, 7000) * env(n, 0.0005, 0.03, 6)
-for tt in (0.2, 0.9, 1.6):
-    put(tt, tick(), 0.5)
-put(1.6, hit(0.6, 70), 0.35)
 
 # ---- panels slide in ----
 for i in range(3):
-    put(2.75 + i * 0.15, whoosh(0.35, 600, 7000), 0.3, 0.6 - 0.6 * i)
+    put(0.0 + i * 0.12, whoosh(0.35, 600, 7000), 0.3, 0.6 - 0.6 * i)
 
 # ---- push-up rep thuds (hero), quieter for others, until 22.78 ----
 def thud(f0=95):
@@ -86,9 +82,9 @@ def reps(rate_fn, t0, t1, gain, pan):
     t = t0
     while t < t1:
         r = rate_fn(t); put(t + r / 2, thud(), gain, pan); t += r
-reps(lambda t: 1.45 if t < 19 else 1.45 + 1.75 * min(1, (t - 19) / 2), 3.3, 21.6, 0.28, -0.1)
-reps(lambda t: 1.2, 3.4, 12.8, 0.12, 0.3)
-reps(lambda t: 0.85, 3.5, 7.6, 0.12, -0.4)
+reps(lambda t: 1.45 if t < 19 else 1.45 + 1.75 * min(1, (t - 19) / 2), 0.5, 21.6, 0.28, -0.1)
+reps(lambda t: 1.2, 0.6, 12.8, 0.12, 0.3)
+reps(lambda t: 0.85, 0.7, 7.6, 0.12, -0.4)
 
 # ---- day counter ticks during the fast montage ----
 for tt in np.arange(5.0, 19.0, 1 / 6):

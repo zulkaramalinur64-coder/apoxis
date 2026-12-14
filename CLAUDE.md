@@ -11,7 +11,7 @@ without asking again.
   people who quit turn **grey** and show an excuse tag over their head.
 - Palette: black / white / red `#ff2a3d`. Font: Inter (800–900 weight).
 - Story shape: many start → one by one they quit → one stays (discipline beats motivation).
-  - Hook text at 0–4 s.
+  - **NO intro text card / black title screen at the start** (the user dislikes it). Start with action from frame 1; a small header caption is fine.
   - Twist / low point around 47–55 s.
   - Victory at 55–67 s.
   - Final black card at 67–70 s with a red punch line (e.g. "KEEP CLIMBING.").
@@ -19,7 +19,7 @@ without asking again.
 
   | Time | Section |
   |---|---|
-  | 1–13 s | intro |
+  | 1–13 s | intro (action already on screen, no title card) |
   | 13 s | **drop** (silence gap 12.78–13 s) |
   | 13–43 s | energetic |
   | 43–51 s | calm |
@@ -35,7 +35,7 @@ instead of cutting the 70 s track.
 
 | Time | Section |
 |---|---|
-| 0–3 s | hook text |
+| 0–5 s | action from frame 1 (panels slide in at 0–0.5 s), no title card |
 | 5 s | **drop** (silence gap 4.78–5 s) |
 | 5–19 s | quitting montage |
 | 19–23 s | low point / build-up |

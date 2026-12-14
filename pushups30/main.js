@@ -329,20 +329,20 @@ const panelCam = P => ({ cp: [P.x + 0.12, 0.66, 3.0], look: [P.x + 0.28, 0.38, 0
 window.renderFrame = function (t) {
   octx.setTransform(SC, 0, 0, SC, 0, 0); octx.globalAlpha = 1; octx.fillStyle = '#000'; octx.fillRect(0, 0, W, H);
   PANELS.forEach(P => place(P, t));
-  if (t >= 2.6 && t < D2) {
+  if (t < D2) {
     // header glow
     const hg = octx.createLinearGradient(0, 0, 0, HEAD_H); hg.addColorStop(0, '#000'); hg.addColorStop(1, '#120709'); octx.fillStyle = hg; octx.fillRect(0, 0, W, HEAD_H);
-    PANELS.forEach((P, i) => { const ap = easeOut(prog(t, 2.8 + i * 0.15, 3.3 + i * 0.15)); if (ap <= 0) return;
+    PANELS.forEach((P, i) => { const ap = easeOut(prog(t, i * 0.12, 0.4 + i * 0.12)); if (ap <= 0) return;
       const off = lerp(W, 0, ap); octx.save(); octx.translate(off, 0); renderPanel(i, P, t, panelY(i), PH, panelCam(P)); octx.restore(); });
-    PANELS.forEach((P, i) => { const ap = prog(t, 3.1 + i * 0.15, 3.5 + i * 0.15); if (ap > 0 && !CLEAN) panelFrame(i, P, t, ap); });
+    PANELS.forEach((P, i) => { const ap = prog(t, 0.2 + i * 0.12, 0.55 + i * 0.12); if (ap > 0 && !CLEAN) panelFrame(i, P, t, ap); });
     // quit flash on that panel
     PANELS.forEach((P, i) => { const f = 0.6 * pulse(t, P.quitT, 0.18); if (f > 0.01) overlay('#fff', f, panelY(i), PH); });
     if (!CLEAN) {
-      const day = dayAt(t), pa = prog(t, 3.2, 3.6); const pop = t > D1 ? 1 + 0.05 * Math.exp(-((t * 6) % 1) * 5) : 1;
+      const day = dayAt(t), pa = prog(t, 0.3, 0.6); const pop = t > D1 ? 1 + 0.05 * Math.exp(-((t * 6) % 1) * 5) : 1;
       dayPill(`DAY ${day}`, 190, false, pa, pop * (1 + 0.15 * pulse(t, D1, 0.35)));
-      const caps = [[3.4, 7.5, '100 PUSH-UPS. EVERY DAY.', '#fff'], [7.9, 11.8, 'DAY 7. HYPE IS GONE.', '#7fc8ff'], [13.1, 17.6, 'DAY 63. MOTIVATION LEFT.', '#c49bff'], [19.2, 22.7, 'NOBODY IS WATCHING.', '#ff2a3d']];
+      const caps = [[0.5, 7.5, '100 PUSH-UPS. EVERY DAY.', '#fff'], [7.9, 11.8, 'DAY 7. HYPE IS GONE.', '#7fc8ff'], [13.1, 17.6, 'DAY 63. MOTIVATION LEFT.', '#c49bff'], [19.2, 22.7, 'NOBODY IS WATCHING.', '#ff2a3d']];
       for (const [a, b, s, c] of caps) text(s, W / 2, 272, 34, 800, c, 5, prog(t, a, a + 0.25) * (1 - prog(t, b - 0.25, b)), 'center', c === '#ff2a3d' ? 'rgba(255,42,61,.8)' : null);
-      text('DISCIPLINE > MOTIVATION', W / 2, 1870, 24, 800, 'rgba(255,255,255,.28)', 8, prog(t, 3.5, 4), 'center');
+      text('DISCIPLINE > MOTIVATION', W / 2, 1870, 24, 800, 'rgba(255,255,255,.28)', 8, prog(t, 0.5, 1), 'center');
     }
     overlay('#fff', 0.35 * pulse(t, D1, 0.25));
   }
@@ -359,12 +359,6 @@ window.renderFrame = function (t) {
     }
     overlay('#fff', 0.9 * pulse(t, D2, 0.3));
   }
-  // hook
-  if (t < 3.0) { const a = 1 - prog(t, 2.6, 3.0); overlay('#000', a);
-    text('3 people.', W / 2, 800, 84, 800, '#f2f2f2', 1, prog(t, 0.2, 0.45) * a);
-    text('1 goal:', W / 2, 900, 84, 800, '#f2f2f2', 1, prog(t, 0.9, 1.15) * a);
-    const sc = lerp(1.3, 1, easeOut(prog(t, 1.6, 1.9))); octx.save(); octx.translate(W / 2, 1030); octx.scale(sc, sc);
-    text('100 PUSH-UPS A DAY.', 0, 0, 92, 900, '#ff2a3d', 2, prog(t, 1.6, 1.65) * a, 'center', 'rgba(255,42,61,1)'); octx.restore(); }
   // final card
   if (t >= 27) { overlay('#000', 1); const a1 = easeOut(prog(t, 27.1, 27.5));
     text('Motivation starts it.', W / 2, 860 - 20 * (1 - a1), 64, 700, '#f2f2f2', 1, a1);
