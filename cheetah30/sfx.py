@@ -131,40 +131,70 @@ def stamp():
 
 D1, D2 = 5.0, 23.0
 PAN = {'EGO': -0.45, 'MOTIVATION': 0.0, 'ADRENALINE': 0.45}
-CATCH = {'EGO': 13.5, 'MOTIVATION': 18.3, 'ADRENALINE': 8.7}
+END = {'EGO': 8.3, 'MOTIVATION': 14.7, 'ADRENALINE': 23.8}     # runner footsteps stop
+CEND = {'EGO': 8.6, 'MOTIVATION': 15.0, 'ADRENALINE': 24.45}   # cheetah gallop stops
+
+def rotor(dur, f=17.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    chop = (0.5 + 0.5 * np.sin(2 * np.pi * f * t)) ** 6
+    return lowpass(bandnoise(n, 40, 2500), 900) * (0.25 + chop) + 0.3 * np.sin(2 * np.pi * 55 * t) * chop
+
+def squish():
+    n = int(0.35 * SR); t = np.arange(n) / SR
+    return bandpass(bandnoise(n, 150, 2000), 200, 1200) * env(n, 0.005, 0.15, 2) * (1 + 0.5 * np.sin(2 * np.pi * 30 * t))
+
+def scrape(dur=0.7):
+    n = int(dur * SR); return bandpass(bandnoise(n, 300, 6000), 800, 5000) * np.sin(np.linspace(0, np.pi, n)) ** 0.5
+
+def crunch(seed=0):
+    r = np.random.default_rng(seed); out = np.zeros(int(0.5 * SR))
+    for k in range(6):
+        c = hit(0.12, 150 + 200 * r.random()) * 0.6; o = int(r.random() * 0.35 * SR); out[o:o + len(c)] += c[:len(out) - o]
+    return out
+
 # wind / savanna bed
 n = int(23 * SR); put(0, lowpass(bandnoise(n, 100, 3000), 1500) * (0.6 + 0.4 * np.sin(np.linspace(0, 9, n)) ** 2), 0.05)
 for name, pan in PAN.items():
-    ct = CATCH[name]
-    # runner footsteps (faster for adrenaline after the drop)
     t = 0.12
-    while t < ct:
-        rate = 0.27 if (name == 'ADRENALINE' and 5 < t < 7.2) else (0.42 if (name == 'MOTIVATION' and t > 16) else 0.31)
+    while t < END[name]:
+        rate = 0.27 if (name == 'ADRENALINE' and (5 < t < 7.2 or t > 23)) else 0.31
+        if name != 'EGO' and 8.25 < t < 8.85: t += rate; continue
+        if name == 'ADRENALINE' and 14.6 < t < 15.4: t += rate; continue
         put(t, step(0.9), 0.12, pan); t += rate
-    # cheetah gallop: 4 paw thuds per stride (~2 strides/s)
     t = 0.05
-    while t < ct - 0.3:
-        for o in (0, 0.06, 0.2, 0.25): put(t + o, paw(), 0.07, pan - 0.15)
+    while t < CEND[name]:
+        for o in (0, 0.06, 0.2, 0.25): put(t + o, paw(), 0.07 if name != 'ADRENALINE' or t < 23 else 0.1, pan - 0.15)
         t += 0.51
-    put(ct - 0.32, growl(0.6, 75, int(ct)), 0.5, pan); put(ct - 0.32, whoosh(0.3, 300, 4000), 0.3, pan)
-    put(ct, hit(0.5, 70), 0.55, pan); put(ct + 0.02, lowpass(bandnoise(int(0.9 * SR), 100, 4000), 1500) * env(int(0.9 * SR), 0.01, 0.4, 2), 0.25, pan)
-    put(ct + 0.45, stamp(), 0.5, pan)
-# taunt + sighs
-put(11.7, laugh(220, 4, 0.18, 2), 0.22, -0.45)
-put(16.1, breath(1.4, 4), 0.25, 0.0); put(7.5, breath(2.0, 5), 0.3, 0.45); put(8.1, breath(2.0, 6), 0.3, 0.45)
-# whooshes on adrenaline burst
-put(5.0, whoosh(0.6, 400, 7000), 0.25, 0.45)
+# EGO: taunt, falls onto the spikes
+put(7.5, laugh(220, 4, 0.18, 2), 0.25, -0.45)
+put(8.3, whoosh(0.3, 300, 3000), 0.2, -0.45)
+put(8.55, hit(0.4, 90), 0.6, -0.45); put(8.55, clank(1400) * 0.4, 0.35, -0.45); put(8.57, squish(), 0.4, -0.45); put(8.62, breath(2.2, 3), 0.3, -0.45)
+put(8.55, growl(0.6, 70, 1) * 0.6, 0.25, -0.5); put(9.0, stamp(), 0.5, -0.45)
+# jumps over the spikes (motivation + adrenaline + their cheetahs)
+for pan in (0.0, 0.45):
+    put(8.25, whoosh(0.4, 300, 3500), 0.22, pan); put(8.85, step(1.4), 0.25, pan)
+    put(8.6, whoosh(0.45, 200, 2500), 0.18, pan - 0.15); put(9.2, paw(), 0.15, pan - 0.15)
+# MOTIVATION: "just jump it", smacks the log, gets eaten
+put(13.95, breath(1.2, 4), 0.25, 0.0)
+put(14.7, whoosh(0.3, 300, 3500), 0.22, 0.0)
+put(14.95, hit(0.45, 110), 0.65, 0.0); put(14.96, lowpass(bandnoise(int(0.25 * SR), 80, 900), 500) * env(int(0.25 * SR), 0.002, 0.1, 3), 0.5, 0.0)
+put(15.35, hit(0.35, 70), 0.45, 0.0)
+put(15.0, growl(0.9, 70, 5), 0.6, 0.0); put(15.25, crunch(1), 0.55, 0.0); put(15.5, crunch(2), 0.45, 0.0)
+put(15.3, lowpass(bandnoise(int(1.2 * SR), 100, 4000), 1500) * env(int(1.2 * SR), 0.01, 0.5, 2), 0.3, 0.0)
+put(15.5, whoosh(0.5, 500, 5000), 0.2, 0.1); put(15.75, stamp(), 0.5, 0.0)
+put(17.1, growl(0.35, 90, 8) * 0.8, 0.35, 0.0)  # burp
+# ADRENALINE: slides under the log, his cheetah leaps it
+put(14.6, scrape(0.8), 0.3, 0.45); put(15.4, whoosh(0.5, 200, 2500), 0.2, 0.3); put(15.8, paw(), 0.2, 0.3)
 # low point
 for tt in np.arange(19.3, 22.7, 0.8): put(tt, hit(0.35, 48), 0.45); put(tt + 0.19, hit(0.35, 48), 0.3)
-put(19.2, growl(1.4, 60, 9), 0.25, 0.3)
+put(19.2, growl(1.4, 60, 9), 0.25, 0.3); put(21.5, breath(2.0, 6), 0.3, 0.45); put(22.2, breath(2.0, 7), 0.3, 0.45)
 n = int(1.8 * SR); put(21.0, bandnoise(n, 200, 6000) * np.linspace(0, 1, n) ** 2, 0.15)
-# final: steady footsteps, cheetah slows and pants
-for tt in np.arange(23.05, 27.0, 0.33): put(tt, step(1.0), 0.2 if tt < 25 else 0.2 * max(0, 1 - (tt - 25) / 1.5), 0.1)
-t = 23.0
-while t < 25.0:
-    for o in (0, 0.06, 0.2, 0.25): put(t + o, paw(), 0.09 * max(0.1, 1 - (t - 24.1) / 1.2) if t > 24.1 else 0.09, -0.15)
-    t += 0.55 + max(0, t - 24.1) * 0.3
-put(24.7, pant(2.3), 0.12, -0.1); put(25.0, growl(0.5, 55, 3) * 0.5, 0.15, -0.1)
+# helicopter: arrives with the final drop, lifts off, fades away
+r = rotor(4.0); n = len(r); g = np.minimum(1, np.linspace(0, 4, n) / 0.5) * np.clip(1 - (np.linspace(0, 4, n) - 2.6) / 1.4, 0, 1)
+put(23.0, r * g, 0.35, 0.2)
+put(23.85, whoosh(0.3, 300, 3500), 0.25, 0.2); put(24.05, clank(1100) * 0.4, 0.4, 0.2); put(24.05, hit(0.25, 140), 0.35, 0.2)
+put(24.45, growl(0.7, 65, 11), 0.6, -0.1); put(24.45, whoosh(0.5, 200, 3000), 0.25, -0.1); put(25.05, hit(0.4, 60), 0.45, -0.1)
+put(25.7, pant(1.4), 0.12, -0.1)
 # drops / card
 put(5.0, hit(1.0, 48), 0.7); put(5.0, whoosh(0.5, 200, 8000)[::-1], 0.2)
 put(23.0, hit(1.3, 45), 0.85); put(23.0, whoosh(0.6, 200, 8000)[::-1], 0.25)
