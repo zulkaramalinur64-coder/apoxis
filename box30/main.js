@@ -638,7 +638,7 @@ window.renderFrame = function (t) {
     if (low) rainOverlay(t, 0.35);
     hero.glowK = 0.4 + 0.45 * fin;
     drawSticks([hero, ...bullies], null, t);
-    drawTrash(t); drawRope(t); impactFx(t); finalFx(t); burst(t);
+    drawTrash(t); drawRope(t); impactFx(t); if (!CLEAN) finalFx(t); burst(t);
     sweat(t, low * (t < 21.2 ? 1 : 0.6) + (loc === 'gym' && t < 19 ? 0.4 : 0));
     if (fin) sparks(t, 1.0 * prog(t, FINAL_HIT, FINAL_HIT + 0.2));
     // vignette
@@ -665,9 +665,11 @@ window.renderFrame = function (t) {
       bigCaption([['SAME STREET.', '#fff', 88], ['DIFFERENT', RED, 92], ['MAN.', RED, 92]], 24.6, 26.95, t, 470);
       if (!TT) text('EVERYONE QUITS. ONE STAYS.', W / 2, 1870, 24, 800, 'rgba(255,255,255,.28)', 8, prog(t, 0.5, 1), 'center');
     }
+    if (!CLEAN) {
     overlay('#fff', 0.35 * pulse(t, D1, 0.25) + 0.6 * pulse(t, D2, 0.25));
     for (const S of SHOTS.slice(2)) overlay('#fff', 0.22 * pulse(t, S.t0, 0.12));
     overlay('#ff2a3d', 0.35 * pulse(t, FINAL_HIT, 0.2)); overlay('#fff', 0.5 * pulse(t, FINAL_HIT, 0.06));
+    }
   }
   // final card
   if (t >= 27) { overlay('#000', 1); const a1 = easeOut(prog(t, 27.1, 27.5));
