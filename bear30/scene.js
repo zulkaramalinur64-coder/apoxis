@@ -1,0 +1,352 @@
+
+// ================= THE BEAR — 30 s, four vertical columns, four trees =================
+const DUR = 30, D1 = 5, D2 = 23;
+const HEAD_H = 330, COL_Y = 330, COL_H = 1500, MARG = 10, CGAP = 8;
+const CW = (W - 2 * MARG - 3 * CGAP) / 4;
+const colX = i => MARG + i * (CW + CGAP);
+const TOP = 30;                                   // tree height (m)
+const TRX = 0, CLX = -0.34;                       // trunk x, climber pelvis x
+const PURPLE = '#a65cff';
+
+const PANELS = [
+  { name: 'DISCIPLINE', col: '#ff2a3d', hex: 0xff2a3d, glow: 'rgba(255,55,70,0.65)', quitT: 1e9, x: 0 },
+  { name: 'MOTIVATION', col: PURPLE, hex: 0x9a4dff, glow: 'rgba(170,100,255,0.65)', quitT: 13.6, excuse: 'NEED A BREAK', x: 40 },
+  { name: 'EGO', col: '#ffb020', hex: 0xffa010, glow: 'rgba(255,176,32,0.6)', quitT: 17.0, excuse: 'SHOWED OFF', x: 80 },
+  { name: 'HYPE', col: '#2fa8ff', hex: 0x1e9bff, glow: 'rgba(60,170,255,0.65)', quitT: 8.3, excuse: 'TOO FAST', x: 120 },
+];
+const [PD, PM, PE, PH_] = PANELS;
+
+// climbed height (m) of each climber
+function heightAt(P, t) {
+  if (P === PD) { if (t < 19) return 25 * Math.pow(t / 19, 1.25); return 25 + 5 * Math.pow(prog(t, 19, 22.8), 1.15); }
+  if (P === PM) return 13.2 * Math.pow(Math.min(t, 11) / 11, 0.8);
+  if (P === PE) return 18 * Math.pow(Math.min(t, 15.5) / 15.5, 0.85);
+  return 8.6 * Math.pow(Math.min(t, 7.4) / 7.4, 0.75);
+}
+const maxH = (P, t) => Math.round(heightAt(P, Math.min(t, P.quitT)) + (P === PH_ && t > 7.6 ? 0.6 : 0));
+
+// ---------- poses ----------
+const ARM_UP = [2.75, 0.12, 0.25, 0], ARM_LOW = [1.25, 0.12, 1.35, 0], LEG_HI = [1.45, -1.95, 0.16], LEG_LO = [0.35, -0.5, 0.16];
+const CLIMB_A = { lean: 0.12, head: -0.35, aL: ARM_UP, aR: ARM_LOW, L: LEG_LO, R: LEG_HI };
+const CLIMB_B = { lean: 0.12, head: -0.35, aL: ARM_LOW, aR: ARM_UP, L: LEG_HI, R: LEG_LO };
+const HANG = { lean: 0.02, head: -0.25, aL: [3.0, 0.15, 0.05, 0], aR: [3.05, 0.15, 0.05, 0], L: [0.25, -0.35, 0.12], R: [-0.1, -0.2, 0.12] };
+const FLAIL = { lean: -0.1, head: 0.3, aL: [2.6, 0.9, 0.6, 0], aR: [2.4, 1.1, 0.4, 0], L: [0.9, -1.2, 0.3], R: [0.2, -0.5, 0.3] };
+const PERCH = { lean: 0.08, head: 0.25, py: 0, L: [1.4, -1.3, 0.15], R: [1.35, -1.1, 0.18], aL: [0.4, 0.2, 0.5, 0], aR: [0.5, 0.25, 0.6, 0] };
+const TAUNT = { lean: -0.08, head: 0.4, L: [0.35, -0.6, 0.2], R: [0.05, -0.25, 0.2], aR: [0.25, 2.7, 0, 0.3], aL: [0.6, 1.4, 0.7, 0] };
+const TOPV = { lean: -0.05, head: -0.3, L: [0.1, 0, 0.16], R: [-0.08, 0, 0.16], aL: [0.25, 2.6, 0, 0.2], aR: [0.25, 2.6, 0, 0.2] };
+
+// ---------- textures ----------
+const barkTex = canvasTex(256, 1024, (g, w, h) => { g.fillStyle = '#3b2a1f'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) { const x = Math.random() * w, y = Math.random() * h, l = 30 + Math.random() * 120, v = Math.random() < 0.5 ? 'rgba(20,12,8,.55)' : 'rgba(110,84,62,.35)'; g.strokeStyle = v; g.lineWidth = 2 + Math.random() * 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 10, y + l); g.stroke(); } });
+barkTex.wrapS = barkTex.wrapT = THREE.RepeatWrapping; barkTex.repeat.set(2, 8);
+const SKY0 = -10, SKY1 = 60;
+const skyTex = canvasTex(64, 1024, (g, w, h) => {
+  const yy = m => h - (m - SKY0) / (SKY1 - SKY0) * h; const gr = g.createLinearGradient(0, h, 0, 0);
+  const st = [[-10, '#06080c'], [4, '#0b1322'], [14, '#111a3a'], [22, '#2a1d4d'], [28, '#6e2440'], [33, '#d8553a'], [37, '#ff9a4a'], [44, '#ffc98a'], [60, '#8fb6e0']];
+  for (const [m, c] of st) gr.addColorStop(clamp((m - SKY0) / (SKY1 - SKY0)), c); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const starTex = canvasTex(512, 1024, (g, w, h) => { for (let i = 0; i < 700; i++) { const y = Math.random() * h * 0.62 + h * 0.3; const a = Math.random() * 0.9 * (1 - clamp((h * 0.55 - y) / (h * 0.25)) * 0.9); g.fillStyle = `rgba(255,255,255,${a})`; const r = Math.random() < 0.08 ? 2.2 : 1.1; g.fillRect(Math.random() * w, y, r, r); } });
+const pineTex = (seed, col) => canvasTex(1024, 512, (g, w, h) => { g.fillStyle = col; let x = -20, k = 0;
+  while (x < w + 40) { const tw = 40 + 60 * rnd(seed + k), th = h * (0.45 + 0.5 * rnd(seed + k + 50)); g.beginPath(); g.moveTo(x, h); const tiers = 6;
+    for (let i = 0; i < tiers; i++) { const yb = h - th * i / tiers, yt = h - th * (i + 1.4) / tiers, ww = tw * (1 - i / tiers * 0.8); g.lineTo(x - ww / 2, yb); g.lineTo(x, yt); g.lineTo(x + ww / 2, yb); }
+    g.lineTo(x, h); g.fill(); g.fillRect(x - 3, h - th * 0.2, 6, th * 0.2); x += tw * 0.55; k++; } });
+
+const leafM = std(0x1d4a26, 0.9, 0, { flatShading: true }), leafM2 = std(0x2b5e2e, 0.9, 0, { flatShading: true });
+const trunkM = std(0xffffff, 0.95, 0, { map: barkTex, flatShading: true });
+const branchM = std(0x3a2a1e, 0.9, 0, { flatShading: true }), dryM = std(0x6b5a4a, 0.95, 0, { flatShading: true });
+
+const hemi = new THREE.HemisphereLight(0x9fb0d8, 0x141a12, 0.55); scene.add(hemi);
+const moon = new THREE.DirectionalLight(0xb0c4ff, 1.3); moon.castShadow = true; moon.shadow.mapSize.set(1024, 2048);
+Object.assign(moon.shadow.camera, { left: -3, right: 3, top: 6, bottom: -6, near: 0.5, far: 40 }); moon.shadow.bias = -0.0008; scene.add(moon, moon.target);
+const sunL = new THREE.DirectionalLight(0xffa060, 0); scene.add(sunL, sunL.target);
+
+function leafCluster(x, y, z, r, g, n = 3, seed = 0) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * (0.6 + 0.4 * rnd(seed + i)), 0), i % 2 ? leafM : leafM2);
+  m.position.set(x + (rnd(seed + i + 10) - 0.5) * r * 1.4, y + (rnd(seed + i + 20) - 0.5) * r, z + (rnd(seed + i + 30) - 0.5) * r * 0.8); m.rotation.set(rnd(seed + i) * 3, rnd(seed + i + 1) * 3, 0); m.castShadow = m.receiveShadow = true; g.add(m); } }
+function branch(x0, y0, len, ang, side, z, g, mat = branchM, r = 0.06) {
+  const b = new THREE.Group(); b.position.set(x0, y0, z); b.rotation.z = side * -ang; g.add(b);
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.45, r, len, 5), mat); c.position.y = len / 2; c.castShadow = true; b.add(c); return b; }
+
+function makeTree(P, pi) {
+  const g = new THREE.Group(); g.position.x = P.x; scene.add(g); P.g = g;
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(60, SKY1 - SKY0), new THREE.MeshBasicMaterial({ map: skyTex, fog: false })); sky.position.set(0, (SKY0 + SKY1) / 2, -40); g.add(sky);
+  const stars = new THREE.Mesh(new THREE.PlaneGeometry(60, SKY1 - SKY0), new THREE.MeshBasicMaterial({ map: starTex, transparent: true, fog: false, depthWrite: false })); stars.position.set(0, (SKY0 + SKY1) / 2, -39.9); g.add(stars);
+  const sun = new THREE.Mesh(new THREE.CircleGeometry(2.2, 32), new THREE.MeshBasicMaterial({ color: 0xffd090, fog: false })); sun.position.set(4.5, 36, -39.5); g.add(sun);
+  const moonD = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ color: 0xe8ecff, fog: false })); moonD.position.set(-3.5, 18, -39.5); g.add(moonD);
+  for (const [z, hgt, col, s] of [[-24, 30, '#0d1424', 11], [-14, 24, '#0a0f1a', 23], [-7, 17, '#070a10', 37]]) {
+    const t = pineTex(s + pi * 7, col); t.wrapS = THREE.RepeatWrapping; t.repeat.set(2, 1);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(50, hgt), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.position.set(0, hgt / 2 - 0.5, z); g.add(m); }
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), std(0x18241a, 1)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+  for (let i = 0; i < 6; i++) leafCluster(-2.5 + i * 1.1 + rnd(i + pi) * 0.5, 0.25, -1.2 - rnd(i + 3) * 1.5, 0.45, g, 3, i * 5 + pi);
+  // trunk (tilted group so the tree can sway)
+  const tree = new THREE.Group(); g.add(tree); P.tree = tree;
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.3, TOP - 0.3, 7), trunkM); tr.position.set(TRX, (TOP - 0.3) / 2, -0.05); tr.castShadow = tr.receiveShadow = true; tree.add(tr);
+  for (let i = 0; i < 5; i++) { const r = branch(TRX, 0.05, 0.7, 1.35, i % 2 ? 1 : -1, -0.2 + i * 0.1, tree, branchM, 0.09); r.rotation.y = i * 1.3; }
+  // side branches with leaves (kept off the climbing side's front)
+  for (let y = 2.4, k = 0; y < 27; y += 1.55, k++) {
+    const side = k % 2 ? 1 : -1, z = side > 0 ? -0.15 : -0.45, len = 0.9 + 0.6 * rnd(k + pi * 3), ang = 0.85 + 0.3 * rnd(k + 9);
+    branch(TRX, y, len, ang, side, z, tree);
+    const ex = TRX + side * Math.sin(ang) * len, ey = y + Math.cos(ang) * len; leafCluster(ex, ey, z - 0.1, 0.42 + 0.15 * rnd(k), tree, 3, k * 11 + pi);
+    if (k % 3 === 1) leafCluster(TRX + 0.1, y + 0.6, -0.85, 0.5, tree, 2, k * 13 + pi);
+  }
+  // canopy
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; leafCluster(TRX + Math.cos(a) * 1.0, 27.4 + (i % 3) * 0.8 + rnd(i) * 0.4, -0.45 + Math.sin(a) * 0.55 - 0.3, 0.6, tree, 2, 100 + i * 3 + pi); }
+  leafCluster(TRX, 29.5, -0.5, 0.6, tree, 3, 300 + pi);
+  // special branches
+  if (P === PM) branch(TRX, 13.05, 1.3, 1.45, -1, 0.05, tree, branchM, 0.09);
+  if (P === PH_) { P.dry = branch(TRX - 0.1, 10.0, 1.3, 1.2, -1, 0.05, tree, dryM, 0.05); }
+  const rim = new THREE.PointLight(P.hex, 5, 5, 1.6); g.add(rim); P.rim = rim;
+}
+PANELS.forEach(makeTree);
+PANELS.forEach((P, i) => { const ch = makeChar(i === 0); ch.glowCol = P.glow; ch.glowK = 0.45; P.ch = ch; });
+
+// ---------- bear (2D, our outlined style) ----------
+function bearAt(P, t) {
+  const base = { mode: 'stand', x: -0.95, y: 0, ph: t * 1.3, roar: Math.max(pulse(t, 0.25, 0.7), pulse(t, 3.3, 0.6), pulse(t, 6.2, 0.6), pulse(t, 9.6, 0.6)), swipe: Math.sin(t * 5) * 0.5 + 0.5, look: 0.5 };
+  if (P === PM && t > 10.8) { const y = lerp(3.5, 11.4, ease(prog(t, 10.8, 13.3))); return { mode: t > 13.25 && t < 13.75 ? 'shake' : 'climb', x: -0.42, y, ph: y * 1.6, roar: pulse(t, 13.3, 0.5) + (t > 13.6 ? 0.4 : 0), look: 0.6 }; }
+  if (P === PE && t > 14.8) { const y = lerp(10, 15.9, ease(prog(t, 14.8, 16.6))); return { mode: t > 16.55 && t < 17.1 ? 'shake' : 'climb', x: -0.42, y, ph: y * 1.6, roar: pulse(t, 16.6, 0.5) + (t > 17 ? 0.4 : 0), look: 0.6 }; }
+  if (P === PD && t > 17.0) { const h = heightAt(P, t); const y = h - lerp(5.5, 1.75, ease(prog(t, 17.0, 22.4))) - 0.2; return { mode: 'climb', x: -0.44, y, ph: y * 1.6, roar: Math.max(pulse(t, 19.2, 0.5), pulse(t, 21.4, 0.5)), look: 0.7 }; }
+  return base;
+}
+function taper(p0, p1, w0, w1) {   // capsule-like tapered polygon in screen space
+  const dx = p1.x - p0.x, dy = p1.y - p0.y, len = Math.hypot(dx, dy) || 1e-3, nx = -dy / len, ny = dx / len, ang = Math.atan2(ny, nx); const pts = [];
+  for (let i = 0; i <= 8; i++) { const a = ang - Math.PI * i / 8; pts.push([p1.x + Math.cos(a) * w1 / 2, p1.y + Math.sin(a) * w1 / 2]); }
+  for (let i = 0; i <= 8; i++) { const a = ang + Math.PI - Math.PI * i / 8; pts.push([p0.x + Math.cos(a) * w0 / 2, p0.y + Math.sin(a) * w0 / 2]); }
+  return pts;
+}
+function drawBear(B, grey = 0, z = 0.35) {
+  const p = (x, y) => sw(x, y, z); const H0 = p(B.x, B.y), U = p(B.x, B.y + 1); const k = Math.abs(U.y - H0.y) || 1; const ol = Math.max(3, 0.022 * k);
+  const fur = mixHex('#7a4e2c', '#6e7279', grey), furD = mixHex('#4a2e1b', '#55585e', grey), muzzle = mixHex('#a7825e', '#8a8d93', grey);
+  let Hp, S, Hd, fn, ff, en, ef, hn, hf, kn, kf, dir;
+  const sh = B.mode === 'shake' ? Math.sin(B.ph * 0 + performanceT * 40) * 0.06 : 0;
+  if (B.mode === 'stand') {
+    Hp = [B.x, 0.78]; S = [B.x + 0.34, 1.68]; Hd = [S[0] + 0.26, S[1] + 0.26]; dir = [0.85, 0.5];
+    const sw1 = B.swipe; fn = [S[0] + 0.62, S[1] + 0.25 + 0.25 * sw1]; ff = [S[0] + 0.45, S[1] + 0.5 - 0.2 * sw1];
+    en = [S[0] + 0.25, S[1] - 0.12]; ef = [S[0] + 0.12, S[1] + 0.05];
+    kn = [Hp[0] + 0.18, 0.42]; kf = [Hp[0] - 0.05, 0.4]; hn = [Hp[0] + 0.12, 0.02]; hf = [Hp[0] - 0.2, 0.02];
+  } else {
+    const s = Math.sin(B.ph * Math.PI * 2);
+    Hp = [B.x + sh, B.y]; S = [B.x + 0.06 + sh, B.y + 0.95]; Hd = [S[0] + 0.14, S[1] + 0.34]; dir = [0.45, 0.9];
+    fn = [B.x + 0.33, S[1] + 0.28 + 0.22 * s]; ff = [B.x + 0.3, S[1] + 0.28 - 0.22 * s];
+    en = [B.x - 0.12, S[1] + 0.02 + 0.1 * s]; ef = [B.x - 0.08, S[1] + 0.05 - 0.1 * s];
+    kn = [B.x + 0.26, B.y - 0.08 - 0.12 * s]; kf = [B.x + 0.22, B.y - 0.04 + 0.12 * s]; hn = [B.x + 0.33, B.y - 0.5 - 0.12 * s]; hf = [B.x + 0.3, B.y - 0.45 + 0.12 * s];
+    if (B.mode === 'shake') { fn = [B.x + 0.33, S[1] + 0.1 + sh * 2]; ff = [B.x + 0.3, S[1] + 0.35 - sh * 2]; }
+  }
+  const P2 = a => p(a[0], a[1]); const sc = {}; for (const [n, v] of Object.entries({ Hp, S, Hd, fn, ff, en, ef, hn, hf, kn, kf })) sc[n] = P2(v);
+  const shapes = []; const add = (pts, col) => shapes.push({ pts, col });
+  const W_ = m => m * k;
+  // far limbs, body, near limbs
+  add(taper(sc.S, sc.ef, W_(0.2), W_(0.17)), furD); add(taper(sc.ef, sc.ff, W_(0.17), W_(0.16)), furD);
+  add(taper(sc.Hp, sc.kf, W_(0.26), W_(0.2)), furD); add(taper(sc.kf, sc.hf, W_(0.2), W_(0.17)), furD);
+  add(taper(sc.Hp, sc.S, W_(0.64), W_(0.54)), fur);
+  add(taper(sc.Hp, sc.kn, W_(0.28), W_(0.21)), fur); add(taper(sc.kn, sc.hn, W_(0.21), W_(0.18)), fur);
+  add(taper(sc.S, sc.en, W_(0.22), W_(0.18)), fur); add(taper(sc.en, sc.fn, W_(0.18), W_(0.17)), fur);
+  // head: ears, skull, snout
+  const hd = sc.Hd, r = W_(0.3), dx = dir[0], dy = -dir[1];
+  const circ = (c, rr) => { const a = []; for (let i = 0; i < 20; i++) { const an = i / 20 * Math.PI * 2; a.push([c.x + Math.cos(an) * rr, c.y + Math.sin(an) * rr]); } return a; };
+  const ear = s2 => ({ x: hd.x - dx * r * 0.35 + s2 * -dy * r * 0.75, y: hd.y - dy * r * 0.35 + s2 * dx * r * 0.75 });
+  add(circ(ear(-1), r * 0.36), fur); add(circ(ear(1), r * 0.36), fur); add(circ(hd, r), fur);
+  const sn = { x: hd.x + dx * r * 0.85, y: hd.y + dy * r * 0.85 }; add(circ(sn, r * 0.52), muzzle);
+  octx.save(); octx.lineJoin = 'round';
+  octx.fillStyle = DARK; octx.strokeStyle = DARK; octx.lineWidth = ol * 2;
+  for (const s2 of shapes) { poly(s2.pts); octx.fill(); octx.stroke(); }
+  for (const s2 of shapes) { poly(s2.pts); octx.fillStyle = s2.col; octx.fill(); }
+  // claws
+  octx.fillStyle = '#e9e4da'; for (const c of [sc.fn, sc.ff]) for (let i = -1; i <= 1; i++) { octx.beginPath(); octx.arc(c.x + dx * W_(0.09) + i * -dy * W_(0.05), c.y + dy * W_(0.09) + i * dx * W_(0.05), Math.max(1.5, W_(0.022)), 0, 7); octx.fill(); }
+  // nose, eye, brow
+  const tip = { x: hd.x + dx * r * 1.3, y: hd.y + dy * r * 1.3 }; octx.fillStyle = DARK; octx.beginPath(); octx.ellipse(tip.x, tip.y, r * 0.2, r * 0.15, Math.atan2(dy, dx), 0, 7); octx.fill();
+  const ey = { x: hd.x + dx * r * 0.2 - dy * r * 0.35, y: hd.y + dy * r * 0.2 + dx * r * 0.35 };
+  octx.fillStyle = grey > 0.5 ? '#ddd' : '#ffe9d0'; octx.beginPath(); octx.arc(ey.x, ey.y, r * 0.17, 0, 7); octx.fill(); octx.fillStyle = DARK; octx.beginPath(); octx.arc(ey.x + dx * r * 0.05, ey.y + dy * r * 0.05, r * 0.09, 0, 7); octx.fill();
+  octx.strokeStyle = DARK; octx.lineWidth = Math.max(2, r * 0.12); octx.lineCap = 'round'; octx.beginPath(); octx.moveTo(ey.x - dx * r * 0.25 - dy * r * 0.18, ey.y - dy * r * 0.25 + dx * r * 0.18); octx.lineTo(ey.x + dx * r * 0.25 - dy * r * 0.3, ey.y + dy * r * 0.25 + dx * r * 0.3); octx.stroke();
+  // roar: open jaw
+  const ro = clamp(B.roar || 0); if (ro > 0.05) { const jb = { x: sn.x + dy * r * 0.15, y: sn.y - dx * r * 0.15 };
+    octx.save(); octx.translate(jb.x, jb.y); octx.rotate(Math.atan2(dy, dx)); octx.beginPath(); octx.moveTo(-r * 0.4, 0); octx.lineTo(r * 0.75, -r * 0.05); octx.lineTo(r * 0.55, r * 0.55 * ro); octx.lineTo(-r * 0.3, r * 0.3 * ro); octx.closePath();
+    octx.fillStyle = DARK; octx.fill(); octx.lineWidth = ol; octx.stroke(); octx.fillStyle = '#7a1018'; octx.beginPath(); octx.moveTo(-r * 0.25, r * 0.05); octx.lineTo(r * 0.6, r * 0.02); octx.lineTo(r * 0.45, r * 0.42 * ro); octx.lineTo(-r * 0.18, r * 0.22 * ro); octx.closePath(); octx.fill();
+    octx.fillStyle = '#fff'; for (const tx of [0.1, 0.35, 0.55]) { octx.beginPath(); octx.moveTo(r * tx, r * 0.03); octx.lineTo(r * (tx + 0.07), r * 0.03); octx.lineTo(r * (tx + 0.035), r * 0.14); octx.fill(); } octx.restore(); }
+  octx.restore();
+  return sc;
+}
+let performanceT = 0;
+
+// ---------- climbers ----------
+function place(P, t) {
+  const ch = P.ch; ch.tag = null; ch.grey = 0; ch.root.visible = true; P.vis = true; ch.root.quaternion.identity(); P.camH = null; P.fall = null; P.tagTxt = null;
+  setBulk(ch, P === PD ? 0.2 + 0.4 * prog(t, 0, 22) : 0.12);
+  const h = heightAt(P, t), climb = (hh, ph) => { applyPose(ch, mixPose(CLIMB_A, CLIMB_B, 0.5 + 0.5 * Math.sin(ph))); orient(ch, [1, 0, 0.15]); pelvisAt(ch, [P.x + CLX, hh + 0.55, 0.25]); };
+  const phase = hh => hh / 0.62 * Math.PI;
+  if (P === PD) {
+    const low = prog(t, 19, 20) * (1 - prog(t, 22.6, 22.8));
+    climb(h, phase(h)); if (low > 0) { ch.neck.rotation.z += Math.sin(t * 45) * 0.05 * low; }
+    P.camH = h; return;
+  }
+  if (P === PH_) {
+    if (t < 7.4) { climb(h, phase(h)); P.camH = h; return; }
+    if (t < 8.3) { const j = ease(prog(t, 7.4, 7.8)), sag = 0.18 * ease(prog(t, 7.8, 8.3)) + Math.sin(t * 30) * 0.02 * prog(t, 7.9, 8.3);
+      applyPose(ch, mixPose(CLIMB_A, HANG, j)); orient(ch, [lerp(1, 0.3, j), 0, lerp(0.15, 1, j)]); pelvisAt(ch, [P.x + lerp(CLX, -0.95, j), lerp(h + 0.55, 9.45, j) + 0.35 * Math.sin(j * Math.PI) - sag, 0.25]);
+      if (t > 7.6) { P.tagTxt = 'WATCH THIS!'; P.tagA = prog(t, 7.6, 7.7); } P.camH = 8.9; return; }
+  }
+  if (P === PM && t < P.quitT) {
+    if (t < 11) { climb(h, phase(h)); P.camH = h; return; }
+    const f = ease(prog(t, 11, 11.6)); applyPose(ch, breathe(mixPose(CLIMB_A, PERCH, f), t)); orient(ch, [lerp(1, 0.35, f), 0, lerp(0.15, 1, f)]);
+    pelvisAt(ch, [P.x + lerp(CLX, -0.62, f), lerp(13.75, 13.3, f), 0.25]); P.tagTxt = 'NEED A BREAK'; P.tagA = prog(t, 11.5, 11.7); P.camH = 12.6; return;
+  }
+  if (P === PE && t < P.quitT) {
+    if (t < 15.5) { climb(h, phase(h)); P.camH = h; return; }
+    const f = ease(prog(t, 15.5, 15.9)); const tp = { ...TAUNT, aL: [0.6, 1.4 + 0.5 * Math.sin(t * 16), 0.7, 0] }; applyPose(ch, mixPose(CLIMB_A, tp, f)); orient(ch, [lerp(1, 0.25, f), 0, lerp(0.15, 1, f)]);
+    pelvisAt(ch, [P.x + CLX - 0.1 * f + (t > 16.6 ? Math.sin(t * 50) * 0.04 : 0), 18.55, 0.25]); P.tagTxt = 'COME GET ME!'; P.tagA = prog(t, 15.7, 15.85); P.camH = 17.3; return;
+  }
+  // falling off the tree, out of frame
+  const startY = P === PH_ ? 9.27 : P === PM ? 13.3 : 18.55, sx = P === PH_ ? -0.95 : P === PM ? -0.62 : CLX - 0.1;
+  const dt = t - P.quitT; ch.grey = clamp((dt - 0.2) / 0.6); applyPose(ch, { ...FLAIL, aL: [2.6, 0.9 + Math.sin(t * 20) * 0.4, 0.6, 0], aR: [2.4, 1.1 + Math.cos(t * 22) * 0.4, 0.4, 0] });
+  const r = dt * 3.2; orient(ch, [Math.cos(r), Math.sin(r), 0.6], [-Math.sin(r), Math.cos(r), 0]);
+  pelvisAt(ch, [P.x + sx - 0.4 * dt, startY - 4.9 * dt * dt + 1.0 * dt, 0.35]); P.camH = P === PH_ ? 8.9 : P === PM ? 12.6 : 17.3;
+  if (dt > 1.6) P.vis = false;
+}
+
+// ---------- 2D overlays ----------
+const camYOf = P => Math.max(P.camH + 0.35, 2.6);
+function colFrame(i, P, t, appear) {
+  const x0 = colX(i), y0 = COL_Y, quit = t >= P.quitT + 0.2, gq = clamp((t - P.quitT - 0.2) / 0.6);
+  if (quit) { octx.save(); octx.beginPath(); octx.rect(x0, y0, CW, COL_H); octx.clip();
+    octx.globalCompositeOperation = 'saturation'; octx.globalAlpha = gq; octx.fillStyle = '#808080'; octx.fillRect(x0, y0, CW, COL_H);
+    octx.globalCompositeOperation = 'source-over'; octx.globalAlpha = 0.42 * gq; octx.fillStyle = '#000'; octx.fillRect(x0, y0, CW, COL_H); octx.restore(); }
+  const col = quit ? mixHex(P.col, '#5c5f66', gq) : P.col;
+  octx.save(); octx.globalAlpha = appear;
+  const hg = octx.createLinearGradient(0, y0, 0, y0 + 190); hg.addColorStop(0, 'rgba(0,0,0,.75)'); hg.addColorStop(1, 'rgba(0,0,0,0)'); octx.fillStyle = hg; octx.fillRect(x0, y0, CW, 190);
+  octx.strokeStyle = col; octx.lineWidth = 3; if (!quit) { octx.shadowColor = P.col; octx.shadowBlur = 16 + 18 * pulse(t, D1, 0.5); }
+  octx.beginPath(); octx.roundRect(x0 + 1.5, y0 + 1.5, CW - 3, COL_H - 3, 14); octx.stroke(); octx.shadowBlur = 0;
+  octx.fillStyle = col; octx.beginPath(); octx.arc(x0 + 20, y0 + 34, 6, 0, 7); octx.fill();
+  text(P.name, x0 + 33, y0 + 35, P.name.length > 6 ? 25 : 28, 900, col, 2, 1, 'left', quit ? null : P.col);
+  const hm = maxH(P, t); text(`${hm}m`, x0 + 16, y0 + 92, 62, 900, quit ? '#6b6e75' : '#fff', 1, 1, 'left');
+  const bw = CW - 32; octx.fillStyle = 'rgba(255,255,255,.12)'; octx.beginPath(); octx.roundRect(x0 + 16, y0 + 132, bw, 8, 4); octx.fill();
+  octx.fillStyle = col; octx.shadowColor = col; octx.shadowBlur = quit ? 0 : 10; octx.beginPath(); octx.roundRect(x0 + 16, y0 + 132, Math.max(8, bw * hm / TOP), 8, 4); octx.fill();
+  octx.restore();
+  if (t >= P.quitT) {
+    const sa = prog(t, P.quitT + 0.45, P.quitT + 0.62), ss = lerp(1.8, 1, easeOut(sa));
+    octx.save(); octx.globalAlpha = sa; octx.translate(x0 + CW / 2, y0 + COL_H * 0.45); octx.rotate(-0.16); octx.scale(ss, ss);
+    octx.strokeStyle = '#ff2a3d'; octx.lineWidth = 5; octx.beginPath(); octx.roundRect(-82, -30, 164, 60, 9); octx.stroke();
+    octx.font = `900 40px ${FONT}`; octx.letterSpacing = '5px'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = '#ff2a3d'; octx.fillText('QUIT', 3, 3); octx.restore();
+    text(P.excuse, x0 + CW / 2, y0 + COL_H * 0.45 + 62, 21, 800, '#cfd2d8', 3, prog(t, P.quitT + 0.7, P.quitT + 0.9));
+  }
+}
+function aura(P, t, k = 1) {
+  const p = scr(P.ch.pelvis); octx.save(); octx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 16; i++) { const ph = (t * (0.35 + rnd(i) * 0.4) + rnd(i + 9)) % 1; const x = p.x + (rnd(i + 3) - 0.5) * 200, y = p.y + 40 - ph * 220;
+    octx.globalAlpha = k * Math.sin(ph * Math.PI) * 0.7; octx.fillStyle = P.col; octx.shadowColor = P.col; octx.shadowBlur = 10; octx.beginPath(); octx.arc(x, y, 2 + 2 * rnd(i + 5), 0, 7); octx.fill(); }
+  octx.restore();
+}
+function sweat(P, t, k) {
+  if (k <= 0) return; const hd = scr(P.ch.neck, 0, 0.17, 0); octx.save();
+  for (let i = 0; i < 4; i++) { const ph = (t * 1.3 + i / 4) % 1; octx.globalAlpha = k * (1 - ph); octx.fillStyle = '#bfe3ff';
+    octx.beginPath(); octx.ellipse(hd.x + (rnd(i) - 0.5) * 40, hd.y - 6 + ph * 60, 3.5, 6, 0, 0, 7); octx.fill(); }
+  octx.restore();
+}
+function leaves(P, t, t0) { const dt = t - t0; if (dt < 0 || dt > 1.6) return; octx.save();
+  for (let i = 0; i < 14; i++) { const x = CLX + (rnd(i + t0) - 0.5) * 1.4 + Math.sin(dt * 4 + i) * 0.15, y = camYOf(P) + 2.6 - dt * (1.2 + rnd(i + 2)) * 1.4; const p = sw(x, y, 0.5);
+    octx.globalAlpha = 1 - dt / 1.6; octx.fillStyle = i % 2 ? '#2f5a33' : '#3e6b3a'; octx.beginPath(); octx.ellipse(p.x, p.y, 7, 4, dt * 6 + i, 0, 7); octx.fill(); } octx.restore(); }
+function pill(label, y, red, alpha = 1, scale = 1, w = 300) {
+  if (alpha <= 0) return; octx.save(); octx.globalAlpha = alpha; octx.translate(W / 2, y); octx.scale(scale, scale);
+  octx.fillStyle = 'rgba(6,6,8,.92)'; octx.strokeStyle = red ? 'rgba(255,42,61,.95)' : 'rgba(255,255,255,.6)'; octx.lineWidth = 3; if (red) { octx.shadowColor = 'rgba(255,42,61,.9)'; octx.shadowBlur = 30; }
+  octx.beginPath(); octx.roundRect(-w / 2, -50, w, 100, 50); octx.fill(); octx.stroke(); octx.shadowBlur = 0;
+  octx.font = `800 62px ${FONT}`; octx.letterSpacing = '3px'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = red ? '#ff2a3d' : '#fff'; octx.fillText(label, 2, 4); octx.restore();
+}
+
+function colTag(P, ox, ww) {
+  const hd = scr(P.ch.neck, 0, 0.17, 0); octx.save(); octx.globalAlpha = P.tagA; octx.font = `800 21px ${FONT}`; octx.letterSpacing = '2px';
+  const tw = octx.measureText(P.tagTxt).width + 24; const x = clamp(hd.x, ox + 8 + tw / 2, ox + ww - 8 - tw / 2), y = hd.y - 62;
+  octx.fillStyle = 'rgba(8,8,10,.88)'; octx.strokeStyle = P.col; octx.lineWidth = 2.5; octx.beginPath(); octx.roundRect(x - tw / 2, y - 19, tw, 38, 19); octx.fill(); octx.stroke();
+  octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(P.tagTxt, x + 1, y + 1); octx.restore();
+}
+// ---------- render ----------
+let curSz = '';
+function ensureSize2(ww, hh) { const key = ww + 'x' + hh; if (curSz === key) return; curSz = key; const pw = Math.round(RW * ww / W), ph = Math.round(RH * hh / H); renderer.setSize(pw, ph, false); composer.setSize(pw, ph); camera.aspect = ww / hh; camera.updateProjectionMatrix(); }
+let GX = 0; const sw = (x, y, z) => scrW(GX + x, y, z);
+function setupWorld(P, t, full) {
+  const gq = clamp((t - P.quitT - 0.2) / 0.6);
+  // tree sway when the bear shakes it
+  let sway = 0;
+  if (P === PM) sway = 0.012 * Math.sin(t * 38) * (t > 13.25 && t < 13.8 ? 1 : 0);
+  if (P === PE) sway = 0.012 * Math.sin(t * 38) * (t > 16.55 && t < 17.2 ? 1 : 0);
+  if (P === PD) sway = 0.004 * Math.sin(t * 9) * prog(t, 19, 20) * (1 - prog(t, 22.6, 23)) + (full ? 0.006 * Math.sin(t * 30) * pulse(t, 24.2, 0.5) : 0);
+  P.tree.rotation.z = sway;
+  if (P.dry) { const s = t > 8.3 ? t - 8.3 : 0; const bend = 0.25 * ease(prog(t, 7.8, 8.3)); P.dry.rotation.z = 1.2 - bend - s * 3; P.dry.position.set(TRX - 0.1 - s * 0.5, 10.0 - 4.9 * s * s, 0.05); P.dry.visible = s < 1.5; }
+  const cy = full ? 30 : camYOf(P); P.rim.position.set(CLX + 0.8, cy + 0.4, 1.6); P.rim.intensity = (t >= P.quitT ? lerp(5, 0.4, gq) : 5);
+  const up = clamp(cy / TOP); sunL.intensity = 1.6 * Math.pow(up, 2) + (full ? 0.6 : 0); sunL.position.set(P.x + 6, cy + 3, -4); sunL.target.position.set(P.x, cy, 0);
+  moon.intensity = lerp(1.3, 0.7, up); moon.position.set(P.x - 5, cy + 7, 8); moon.target.position.set(P.x, cy - 1, 0);
+  hemi.intensity = lerp(0.5, 0.75, up) + (full ? 0.5 : 0);
+  scene.background.setHex(0x05060a); scene.fog.color.set(new THREE.Color(0x0c1020).lerp(new THREE.Color(0x6a3030), up * 0.6)); scene.fog.density = 0.018;
+}
+function renderCol(i, P, t, ox, oy, ww, hh, cam, full = false) {
+  PANELS.forEach(Q => { Q.g.visible = Q === P; Q.ch.root.visible = Q === P && Q.vis; }); GX = P.x;
+  const vis = P.vis;
+  setupWorld(P, t, full);
+  ensureSize2(ww, hh); camera.fov = cam.fov; camera.updateProjectionMatrix();
+  const shk = 0.04 * pulse(t, D1, 0.3) + 0.08 * pulse(t, D2, 0.4) + (P.quitT < 99 ? 0.12 * pulse(t, P.quitT, 0.3) : 0) + (P === PD ? 0.02 * prog(t, 19, 20) * (1 - prog(t, 22.6, 23)) : 0);
+  const kk = Math.floor(t * 60); camera.position.set(cam.cp[0] + (rnd(kk + i) - 0.5) * shk, cam.cp[1] + (rnd(kk + 3 + i) - 0.5) * shk, cam.cp[2]); camera.lookAt(...cam.look);
+  bloom.strength = full ? 0.6 : 0.5;
+  composer.render();
+  octx.drawImage(renderer.domElement, ox, oy, ww, hh);
+  octx.save(); octx.beginPath(); octx.roundRect(ox, oy, ww, hh, full ? 0 : 14); octx.clip(); HH = hh; OFFY = oy; WW = ww; OFFX = ox;
+  performanceT = t;
+  const B = full ? null : bearAt(P, t);
+  if (!full) { const bg = t > P.quitT + 0.2 ? clamp((t - P.quitT - 0.2) / 0.6) : 0; P.ch.root.visible = vis; if (vis && t < P.quitT) aura(P, t, i === 0 ? 0.9 + 0.6 * prog(t, 19, 20) : 0.6);
+    const bearAbove = B.mode !== 'stand'; if (bearAbove) drawSticks([P.ch], null, t); drawBear(B, bg, 0.35); if (!bearAbove) drawSticks([P.ch], null, t); }
+  else { aura(P, t, 1.3); }
+  if (P.tagTxt && !CLEAN && vis) colTag(P, ox, ww);
+  if (P === PD && !full) sweat(P, t, prog(t, 19.3, 20.3) * (1 - prog(t, 22.6, 22.8)));
+  if (P === PM) leaves(P, t, 13.3); if (P === PE) leaves(P, t, 16.6);
+  const v = octx.createRadialGradient(ox + ww / 2, oy + hh / 2, hh * 0.2, ox + ww / 2, oy + hh / 2, hh * 0.65); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); octx.fillStyle = v; octx.fillRect(ox, oy, ww, hh);
+  octx.restore(); HH = H; OFFY = 0; WW = W; OFFX = 0;
+}
+const colCam = P => { const cy = camYOf(P); return { cp: [P.x + CLX + 0.12, cy, 19], look: [P.x + CLX + 0.12, cy, 0], fov: 24 }; };
+
+window.renderFrame = function (t) {
+  octx.setTransform(SC, 0, 0, SC, 0, 0); octx.globalAlpha = 1; octx.fillStyle = '#000'; octx.fillRect(0, 0, W, H);
+  PANELS.forEach(P => place(P, t));
+  if (t < D2) {
+    const hg = octx.createLinearGradient(0, 0, 0, HEAD_H); hg.addColorStop(0, '#000'); hg.addColorStop(1, '#0e0709'); octx.fillStyle = hg; octx.fillRect(0, 0, W, HEAD_H);
+    PANELS.forEach((P, i) => { const ap = easeOut(prog(t, i * 0.1, 0.4 + i * 0.1)); if (ap <= 0) return;
+      octx.save(); octx.translate(0, lerp(H, 0, ap)); renderCol(i, P, t, colX(i), COL_Y, CW, COL_H, colCam(P)); octx.restore(); });
+    PANELS.forEach((P, i) => { const ap = prog(t, 0.2 + i * 0.1, 0.55 + i * 0.1); if (ap > 0 && !CLEAN) colFrame(i, P, t, ap); });
+    PANELS.forEach((P, i) => { const f = 0.5 * pulse(t, P.quitT, 0.18); if (f > 0.01) { octx.save(); octx.globalAlpha = f; octx.fillStyle = '#fff'; octx.fillRect(colX(i), COL_Y, CW, COL_H); octx.restore(); } });
+    if (!CLEAN) {
+      const ty = TT ? 175 : 118, a0 = prog(t, 0.15, 0.45);
+      text('WHO ESCAPES', W / 2, ty, 76, 900, '#fff', 3, a0);
+      octx.save(); octx.globalAlpha = a0; octx.font = `900 76px ${FONT}`; octx.letterSpacing = '3px'; const w1 = octx.measureText('THE ').width, w2 = octx.measureText('BEAR?').width; octx.restore();
+      const x1 = W / 2 - (w1 + w2) / 2; text('THE', x1, ty + 82, 76, 900, '#fff', 3, a0, 'left'); text('BEAR?', x1 + w1, ty + 82, 76, 900, '#ff2a3d', 3, a0 * (1 + 0.0 * t), 'left', 'rgba(255,42,61,.85)');
+      const caps = [[8.6, 11.0, 'HYPE JUMPED TOO SOON.', '#7fc8ff'], [13.9, 16.6, 'MOTIVATION TOOK A BREAK.', '#c49bff'], [17.2, 19.0, 'EGO HAD TO SHOW OFF.', '#ffc45a'], [19.2, 22.75, 'THE BEAR IS RIGHT BEHIND HIM.', '#ff2a3d']];
+      for (const [a, b, s, c] of caps) text(s, W / 2, TT ? 312 : 298, 28, 800, c, 4, prog(t, a, a + 0.2) * (1 - prog(t, b - 0.2, b)), 'center', c === '#ff2a3d' ? 'rgba(255,42,61,.8)' : null);
+      text('DISCIPLINE > MOTIVATION', W / 2, 1874, 24, 800, 'rgba(255,255,255,.28)', 8, prog(t, 0.5, 1), 'center');
+    }
+    overlay('#fff', 0.3 * pulse(t, D1, 0.25));
+  }
+  if (t >= D2 && t < 27) {
+    const P = PD, ch = P.ch; const f = ease(prog(t, D2, D2 + 3.8));
+    const v = ease(prog(t, D2 + 0.15, D2 + 0.7));
+    applyPose(ch, breathe(mixPose(CLIMB_A, mixPose(TOPV, FLEX, ease(prog(t, 25.0, 25.5))), v), t)); orient(ch, [lerp(1, 0.25, v), 0, lerp(0.15, 1, v)]); setBulk(ch, 0.6); ch.glowK = 0.7; ch.grey = 0; ch.tag = null; ch.root.visible = true;
+    pelvisAt(ch, [P.x + lerp(CLX, -0.05, v), lerp(30.0, 30.55, v), 0.3]);
+    const cam = { cp: [P.x + lerp(-1.2, -0.7, f), lerp(31.6, 31.3, f), lerp(10.5, 9.0, f)], look: [P.x - 0.2, lerp(30.6, 30.4, f), 0], fov: 38 };
+    renderCol(0, P, t, 0, 0, W, H, cam, true);
+    // bear below the canopy, slipping down
+    octx.save(); HH = H; OFFY = 0; WW = W; OFFX = 0; GX = P.x;
+    const by = 27.6 - 2.4 * ease(prog(t, 24.0, 26.4)) - 0.1 * Math.sin(t * 9) * prog(t, 23.5, 24);
+    drawBear({ mode: t > 24.0 ? 'shake' : 'climb', x: -0.45, y: by, ph: by * 1.6, roar: pulse(t, 23.3, 0.6) + 0.5 * pulse(t, 25.6, 0.5), look: 0.7 }, 0, 0.45);
+    // claw scratches while sliding
+    if (t > 24.0 && t < 26.6) { const p = sw(-0.12, by + 1.4, 0.4); octx.strokeStyle = 'rgba(255,230,200,.5)'; octx.lineWidth = 3; for (let i = 0; i < 3; i++) { octx.beginPath(); octx.moveTo(p.x + i * 10, p.y); octx.lineTo(p.x + i * 10, p.y - 60 * prog(t, 24.0, 26.4) - 10); octx.stroke(); } }
+    drawSticks([ch], null, t); ch.glowK = 0.45;
+    octx.restore();
+    if (!CLEAN) {
+      pill('30m', TT ? 330 : 300, true, prog(t, D2 + 0.15, D2 + 0.35), lerp(1.4, 1, easeOut(prog(t, D2 + 0.15, D2 + 0.5))));
+      text('SAFE.', W / 2, TT ? 430 : 400, 34, 800, 'rgba(255,255,255,.9)', 12, prog(t, D2 + 0.6, D2 + 0.9));
+      text('He never looked down.', W / 2, 1330, 56, 800, '#fff', 1, prog(t, 24.6, 25.0) * (1 - prog(t, 26.6, 26.95)));
+    }
+    overlay('#ffd9b0', 0.8 * pulse(t, D2, 0.3));
+  }
+  if (t >= 27) { overlay('#000', 1); const a1 = easeOut(prog(t, 27.1, 27.5));
+    text("The bear doesn't care", W / 2, 800 - 20 * (1 - a1), 60, 700, '#f2f2f2', 1, a1);
+    text('how you feel.', W / 2, 880 - 20 * (1 - a1), 60, 700, '#f2f2f2', 1, a1);
+    const a2 = prog(t, 27.9, 28.0); if (a2 > 0) { const s2 = lerp(1.35, 1, easeOut(prog(t, 27.9, 28.25))); octx.save(); octx.translate(W / 2, 1040); octx.scale(s2, s2); octx.globalAlpha = a2;
+      octx.font = `900 104px ${FONT}`; octx.letterSpacing = '2px'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.shadowColor = 'rgba(255,42,61,1)'; octx.shadowBlur = 40 + 30 * pulse(t, 27.9, 0.6); octx.fillStyle = '#ff2a3d'; octx.fillText('KEEP', 1, 0); octx.fillText('CLIMBING.', 1, 112); octx.restore(); }
+    overlay('#ff2a3d', 0.2 * pulse(t, 27.9, 0.3)); overlay('#000', prog(t, 29.2, 30)); }
+  overlay('#000', Math.max(t < 0.1 ? 1 - t / 0.1 : 0, Math.max(0, 1 - Math.abs(t - 27) / 0.15)));
+  octx.save(); octx.globalAlpha = 0.05; octx.globalCompositeOperation = 'overlay'; const kk = Math.floor(t * 24); octx.drawImage(noiseCv, -rnd(kk) * 300, -rnd(kk + 1) * 500, W * 1.5, H * 1.5); octx.restore();
+};
+window.ready = document.fonts.load('800 40px Inter').then(() => document.fonts.load('900 40px Inter')).then(() => true);
