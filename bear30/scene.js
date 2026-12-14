@@ -9,20 +9,20 @@ const TRX = 0, CLX = -0.34;                       // trunk x, climber pelvis x
 const PURPLE = '#a65cff';
 
 const PANELS = [
-  { name: 'DISCIPLINE', col: '#ff2a3d', hex: 0xff2a3d, glow: 'rgba(255,55,70,0.65)', quitT: 1e9, x: 0 },
-  { name: 'MOTIVATION', col: PURPLE, hex: 0x9a4dff, glow: 'rgba(170,100,255,0.65)', quitT: 11.1, excuse: 'NEED A BREAK', x: 40 },
-  { name: 'EGO', col: '#ffb020', hex: 0xffa010, glow: 'rgba(255,176,32,0.6)', quitT: 17.0, excuse: 'SHOWED OFF', x: 80 },
+  { name: 'MOTIVATION', col: '#ff2a3d', hex: 0xff2a3d, glow: 'rgba(255,55,70,0.65)', quitT: 1e9, x: 0 },
+  { name: 'EGO', col: '#ffb020', hex: 0xffa010, glow: 'rgba(255,176,32,0.6)', quitT: 11.4, stamp: 'EATEN', excuse: 'LOOKED DOWN', x: 40 },
+  { name: 'DISCIPLINE', col: '#2fa8ff', hex: 0x1e9bff, glow: 'rgba(60,170,255,0.65)', quitT: 18.4, stamp: 'BROKEN', excuse: 'TOO SLOW', x: 80 },
 ];
-const [PD, PM, PE, PH_] = PANELS;
+const [PD, PM, PE, PH_] = PANELS;     // PD = hero (wins), PM = eaten, PE = thrown
 
-// climbed height (m) of each climber
 function heightAt(P, t) {
-  if (P === PD) { if (t < 19) return 25 * Math.pow(t / 19, 1.25); return 25 + 5 * Math.pow(prog(t, 19, 22.8), 1.15); }
-  if (P === PM) return 10.5 * Math.pow(Math.min(t, 8.5) / 8.5, 0.8);
-  if (P === PE) return 18 * Math.pow(Math.min(t, 15.5) / 15.5, 0.85);
-  return 8.6 * Math.pow(Math.min(t, 7.4) / 7.4, 0.75);
+  if (P === PD) { if (t < 19) return 25 * Math.pow(t / 19, 1.2); return 25 + 5 * Math.pow(prog(t, 19, 22.8), 1.15); }
+  if (P === PM) return 14 * Math.pow(Math.min(t, 10) / 10, 0.85);
+  return 16 * Math.min(t, 16.4) / 16.4;
 }
-const maxH = (P, t) => Math.round(heightAt(P, Math.min(t, P.quitT)) + (P === PH_ && t > 7.6 ? 0.6 : 0));
+const maxH = (P, t) => Math.round(heightAt(P, Math.min(t, P.quitT)));
+const THROW = 16.8, LAND = 18.4, EATT = 11.4;
+function throwPos(t) { const dt = t - THROW; return { x: CLX + 0.22 * dt, y: Math.max(0.18, 16.55 + 1.2 * dt - 7.0 * dt * dt) }; }
 
 // ---------- poses ----------
 const ARM_UP = [2.75, 0.12, 0.25, 0], ARM_LOW = [1.25, 0.12, 1.35, 0], LEG_HI = [1.45, -1.95, 0.16], LEG_LO = [0.35, -0.5, 0.16];
@@ -69,7 +69,7 @@ function makeTree(P, pi) {
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(60, SKY1 - SKY0), new THREE.MeshBasicMaterial({ map: skyTex, fog: false })); sky.position.set(0, (SKY0 + SKY1) / 2, -40); g.add(sky);
   const stars = new THREE.Mesh(new THREE.PlaneGeometry(60, SKY1 - SKY0), new THREE.MeshBasicMaterial({ map: starTex, transparent: true, fog: false, depthWrite: false })); stars.position.set(0, (SKY0 + SKY1) / 2, -39.9); g.add(stars);
   const sun = new THREE.Mesh(new THREE.CircleGeometry(2.2, 32), new THREE.MeshBasicMaterial({ color: 0xffd090, fog: false })); sun.position.set(4.5, 36, -39.5); g.add(sun);
-  const moonD = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ color: 0xe8ecff, fog: false })); moonD.position.set(2.2, 19, -39.5); g.add(moonD);
+  const moonD = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ color: 0xe8ecff, fog: false })); moonD.position.set(2.2, 19, -39.5); moonD.visible = false; g.add(moonD);
   for (const [z, hgt, col, s] of [[-24, 30, '#0d1424', 11], [-14, 24, '#0a0f1a', 23], [-7, 17, '#070a10', 37]]) {
     const t = pineTex(s + pi * 7, col); t.wrapS = THREE.RepeatWrapping; t.repeat.set(2, 1);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(50, hgt), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.position.set(0, hgt / 2 - 0.5, z); g.add(m); }
@@ -90,7 +90,6 @@ function makeTree(P, pi) {
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; leafCluster(TRX + Math.cos(a) * 1.0, 27.4 + (i % 3) * 0.8 + rnd(i) * 0.4, -0.45 + Math.sin(a) * 0.55 - 0.3, 0.6, tree, 2, 100 + i * 3 + pi); }
   leafCluster(TRX, 29.5, -0.5, 0.6, tree, 3, 300 + pi);
   // special branches
-  if (P === PM) branch(TRX, 10.35, 1.3, 1.45, -1, 0.05, tree, branchM, 0.09);
   if (P === PH_) { P.dry = branch(TRX - 0.1, 10.0, 1.3, 1.2, -1, 0.05, tree, dryM, 0.05); }
   const rim = new THREE.PointLight(P.hex, 5, 5, 1.6); g.add(rim); P.rim = rim;
 }
@@ -99,11 +98,21 @@ PANELS.forEach((P, i) => { const ch = makeChar(i === 0); ch.glowCol = P.glow; ch
 
 // ---------- bear (2D, our outlined style) ----------
 function bearAt(P, t) {
-  const base = { mode: 'stand', x: -0.95, y: 0, ph: t * 1.3, roar: Math.max(pulse(t, 0.25, 0.7), pulse(t, 3.3, 0.6), pulse(t, 6.2, 0.6), pulse(t, 9.6, 0.6)), swipe: Math.sin(t * 5) * 0.5 + 0.5, look: 0.5 };
-  if (P === PM && t > 8.3) { const y = lerp(1.0, 8.75, ease(prog(t, 8.3, 10.8))); return { mode: t > 10.75 && t < 11.25 ? 'shake' : 'climb', x: -0.42, y, ph: y * 1.6, roar: pulse(t, 10.8, 0.5) + (t > 11.1 ? 0.4 : 0), look: 0.6 }; }
-  if (P === PE && t > 14.8) { const y = lerp(10, 15.9, ease(prog(t, 14.8, 16.6))); return { mode: t > 16.55 && t < 17.1 ? 'shake' : 'climb', x: -0.42, y, ph: y * 1.6, roar: pulse(t, 16.6, 0.5) + (t > 17 ? 0.4 : 0), look: 0.6 }; }
-  if (P === PD && t > 17.0) { const h = heightAt(P, t); const y = h - lerp(5.5, 1.75, ease(prog(t, 17.0, 22.4))) - 0.2; return { mode: 'climb', x: -0.44, y, ph: y * 1.6, roar: Math.max(pulse(t, 19.2, 0.5), pulse(t, 21.4, 0.5)), look: 0.7 }; }
-  return base;
+  const roarBase = Math.max(pulse(t, 0.2, 0.7), pulse(t, 3.3, 0.6), pulse(t, 6.2, 0.6), pulse(t, 9.6, 0.6));
+  if (t < 1.0) return { mode: 'stand', x: -0.95, y: 0, ph: t * 1.3, roar: roarBase, swipe: Math.sin(t * 5) * 0.5 + 0.5, look: 0.5 };
+  const bx = lerp(-0.8, -0.44, prog(t, 1.0, 1.5));
+  const h = heightAt(P, t);
+  if (P === PD) { const gap = t < 19 ? lerp(4.2, 3.0, prog(t, 4, 18)) : lerp(3.0, 1.45, ease(prog(t, 19, 22.4)));
+    const y = Math.max(0.6, h - gap); return { mode: 'climb', x: bx, y, ph: y * 1.6, roar: Math.max(roarBase, pulse(t, 19.2, 0.5), pulse(t, 21.4, 0.5)), look: 0.7 }; }
+  if (P === PM) {
+    if (t < 10) { const y = Math.max(0.6, h - lerp(4.6, 2.8, prog(t, 2, 10))); return { mode: 'climb', x: bx, y, ph: y * 1.6, roar: roarBase, look: 0.6 }; }
+    const y = lerp(11.2, 12.15, ease(prog(t, 10, 10.9)));
+    const open = t < EATT ? ease(prog(t, 10.5, 11.0)) * 1.25 : (t < 13 ? 0.35 + 0.35 * Math.abs(Math.sin((t - EATT) * 9)) : 0.15);
+    return { mode: 'climb', x: bx, y, ph: 7.3, roar: open, look: t < EATT ? 1.0 : 0.6, chew: t > EATT };
+  }
+  // PE: closes in, grabs, throws
+  if (t < 16.4) { const y = Math.max(0.6, h - lerp(5.5, 1.35, ease(prog(t, 6, 16.4)))); return { mode: 'climb', x: bx, y, ph: y * 1.6, roar: Math.max(roarBase, pulse(t, 14.5, 0.5)), look: 0.7 }; }
+  return { mode: t < THROW + 0.2 ? 'shake' : 'climb', x: bx, y: 15.05, ph: 24, roar: Math.max(pulse(t, 16.4, 0.5), 0.6 * pulse(t, THROW, 0.6)), look: 0.4 };
 }
 function taper(p0, p1, w0, w1) {   // capsule-like tapered polygon in screen space
   const dx = p1.x - p0.x, dy = p1.y - p0.y, len = Math.hypot(dx, dy) || 1e-3, nx = -dy / len, ny = dx / len, ang = Math.atan2(ny, nx); const pts = [];
@@ -161,43 +170,55 @@ function drawBear(B, grey = 0, z = 0.35) {
     octx.fillStyle = DARK; octx.fill(); octx.lineWidth = ol; octx.stroke(); octx.fillStyle = '#7a1018'; octx.beginPath(); octx.moveTo(-r * 0.25, r * 0.05); octx.lineTo(r * 0.6, r * 0.02); octx.lineTo(r * 0.45, r * 0.42 * ro); octx.lineTo(-r * 0.18, r * 0.22 * ro); octx.closePath(); octx.fill();
     octx.fillStyle = '#fff'; for (const tx of [0.1, 0.35, 0.55]) { octx.beginPath(); octx.moveTo(r * tx, r * 0.03); octx.lineTo(r * (tx + 0.07), r * 0.03); octx.lineTo(r * (tx + 0.035), r * 0.14); octx.fill(); } octx.restore(); }
   octx.restore();
-  return sc;
+  sc.mouth = { x: sn.x + dx * r * 0.3, y: sn.y + dy * r * 0.3 }; return sc;
 }
 let performanceT = 0;
 
 // ---------- climbers ----------
+const BROKEN = { lean: 0.1, head: 0.7, L: [0.5, 1.5, 0.25], R: [-0.7, -0.3, 0.45], aL: [2.2, 0.4, -1.7, 0], aR: [0.3, 1.3, 2.5, 0] };
 function place(P, t) {
-  const ch = P.ch; ch.tag = null; ch.grey = 0; ch.root.visible = true; P.vis = true; ch.root.quaternion.identity(); P.camH = null; P.fall = null; P.tagTxt = null;
+  const ch = P.ch; ch.tag = null; ch.grey = 0; ch.root.visible = true; P.vis = true; ch.root.quaternion.identity(); P.camH = null; P.tagTxt = null;
   setBulk(ch, P === PD ? 0.2 + 0.4 * prog(t, 0, 22) : 0.12);
   const h = heightAt(P, t), climb = (hh, ph) => { applyPose(ch, mixPose(CLIMB_A, CLIMB_B, 0.5 + 0.5 * Math.sin(ph))); orient(ch, [1, 0, 0.15]); pelvisAt(ch, [P.x + CLX, hh + 0.55, 0.25]); };
   const phase = hh => hh / 0.62 * Math.PI;
-  if (P === PD) {
-    const low = prog(t, 19, 20) * (1 - prog(t, 22.6, 22.8));
-    climb(h, phase(h)); if (low > 0) { ch.neck.rotation.z += Math.sin(t * 45) * 0.05 * low; }
-    P.camH = h; return;
+  if (P === PD) { const low = prog(t, 19, 20) * (1 - prog(t, 22.6, 22.8)); climb(h, phase(h)); if (low > 0) ch.neck.rotation.z += Math.sin(t * 45) * 0.05 * low; P.camH = h; return; }
+  if (P === PM) {
+    if (t < 10) { climb(h, phase(h)); P.camH = h; return; }
+    if (t < 11.0) { const f = ease(prog(t, 10, 10.4)); const tp = { ...TAUNT, aL: [0.6, 1.4 + 0.5 * Math.sin(t * 16), 0.7, 0] }; applyPose(ch, mixPose(CLIMB_A, tp, f)); orient(ch, [lerp(1, 0.25, f), 0, lerp(0.15, 1, f)]);
+      pelvisAt(ch, [P.x + CLX - 0.1 * f, 14.55, 0.25]); P.tagTxt = 'COME GET ME!'; P.tagA = prog(t, 10.2, 10.35); P.camH = 13.4; return; }
+    // slips, drops straight into the jaws
+    const dt = t - 11.0; applyPose(ch, FLAIL); const r = dt * 2.5; orient(ch, [Math.cos(r), Math.sin(r), 0.6], [-Math.sin(r), Math.cos(r), 0]);
+    pelvisAt(ch, [P.x + CLX - 0.05, 14.55 - 5.2 * dt * dt, 0.4]); P.camH = 13.4; if (t >= EATT) P.vis = false; return;
   }
-  if (P === PH_) {
-    if (t < 7.4) { climb(h, phase(h)); P.camH = h; return; }
-    if (t < 8.3) { const j = ease(prog(t, 7.4, 7.8)), sag = 0.18 * ease(prog(t, 7.8, 8.3)) + Math.sin(t * 30) * 0.02 * prog(t, 7.9, 8.3);
-      applyPose(ch, mixPose(CLIMB_A, HANG, j)); orient(ch, [lerp(1, 0.3, j), 0, lerp(0.15, 1, j)]); pelvisAt(ch, [P.x + lerp(CLX, -0.95, j), lerp(h + 0.55, 9.45, j) + 0.35 * Math.sin(j * Math.PI) - sag, 0.25]);
-      if (t > 7.6) { P.tagTxt = 'WATCH THIS!'; P.tagA = prog(t, 7.6, 7.7); } P.camH = 8.9; return; }
-  }
-  if (P === PM && t < P.quitT) {
-    if (t < 8.5) { climb(h, phase(h)); P.camH = h; return; }
-    const f = ease(prog(t, 8.5, 9.1)); applyPose(ch, breathe(mixPose(CLIMB_A, PERCH, f), t)); orient(ch, [lerp(1, 0.35, f), 0, lerp(0.15, 1, f)]);
-    pelvisAt(ch, [P.x + lerp(CLX, -0.62, f), lerp(11.05, 10.6, f), 0.25]); P.tagTxt = 'NEED A BREAK'; P.tagA = prog(t, 9.0, 9.2); P.camH = 9.9; return;
-  }
-  if (P === PE && t < P.quitT) {
-    if (t < 15.5) { climb(h, phase(h)); P.camH = h; return; }
-    const f = ease(prog(t, 15.5, 15.9)); const tp = { ...TAUNT, aL: [0.6, 1.4 + 0.5 * Math.sin(t * 16), 0.7, 0] }; applyPose(ch, mixPose(CLIMB_A, tp, f)); orient(ch, [lerp(1, 0.25, f), 0, lerp(0.15, 1, f)]);
-    pelvisAt(ch, [P.x + CLX - 0.1 * f + (t > 16.6 ? Math.sin(t * 50) * 0.04 : 0), 18.55, 0.25]); P.tagTxt = 'COME GET ME!'; P.tagA = prog(t, 15.7, 15.85); P.camH = 17.3; return;
-  }
-  // falling off the tree, out of frame
-  const startY = P === PH_ ? 9.27 : P === PM ? 10.6 : 18.55, sx = P === PH_ ? -0.95 : P === PM ? -0.62 : CLX - 0.1;
-  const dt = t - P.quitT; ch.grey = clamp((dt - 0.2) / 0.6); applyPose(ch, { ...FLAIL, aL: [2.6, 0.9 + Math.sin(t * 20) * 0.4, 0.6, 0], aR: [2.4, 1.1 + Math.cos(t * 22) * 0.4, 0.4, 0] });
-  const r = dt * 3.2; orient(ch, [Math.cos(r), Math.sin(r), 0.6], [-Math.sin(r), Math.cos(r), 0]);
-  pelvisAt(ch, [P.x + sx - 0.4 * dt, startY - 4.9 * dt * dt + 1.0 * dt, 0.35]); P.camH = P === PH_ ? 8.9 : P === PM ? 9.9 : 17.3;
-  if (dt > 1.6) P.vis = false;
+  // PE: climbs slowly, gets grabbed, thrown, hits the ground
+  if (t < 16.4) { climb(h, phase(h)); P.camH = h; return; }
+  if (t < THROW) { applyPose(ch, { ...FLAIL, aL: [2.2, 0.5, 0.4, 0], aR: [2.9, 0.2, 0.2, 0] }); orient(ch, [1, 0, 0.3]); pelvisAt(ch, [P.x + CLX + Math.sin(t * 40) * 0.05, 16.55 - 0.15 * prog(t, 16.4, 16.6), 0.3]); P.camH = 16; P.tagTxt = 'NO NO NO'; P.tagA = 1; return; }
+  if (t < LAND) { const q = throwPos(t), dt = t - THROW; applyPose(ch, FLAIL); const r = dt * 6; orient(ch, [Math.cos(r), Math.sin(r), 0.5], [-Math.sin(r), Math.cos(r), 0]);
+    pelvisAt(ch, [P.x + q.x, q.y + 0.3, 0.35]); P.camH = Math.max(1.0, q.y - 0.4); return; }
+  ch.grey = clamp((t - LAND - 0.25) / 0.6); applyPose(ch, BROKEN); orient(ch, [0, -1, 0], [-1, 0, 0.25]); const q = throwPos(LAND); pelvisAt(ch, [P.x + q.x, 0.14, 0.35]); P.camH = 1.0;
+}
+
+// ---------- gore (cartoon) ----------
+function blood(cx, cy, t0, t, n, seed, spread = 1, grey = 0) {
+  const dt = t - t0; if (dt < 0) return; octx.save(); const col = mixHex('#d0101f', '#6e7279', grey);
+  for (let i = 0; i < n; i++) { const a = -Math.PI * (0.1 + 0.8 * rnd(seed + i)), sp = (180 + 420 * rnd(seed + i + 50)) * spread; const life = 0.6 + 0.6 * rnd(seed + i + 90);
+    if (dt > life) continue; const x = cx + Math.cos(a) * sp * dt * (rnd(seed + i + 7) < 0.5 ? -1 : 1), y = cy + Math.sin(a) * sp * dt + 900 * dt * dt; const r = 3 + 7 * rnd(seed + i + 30);
+    octx.globalAlpha = 1 - dt / life; octx.fillStyle = DARK; octx.beginPath(); octx.arc(x, y, r + 2, 0, 7); octx.fill(); octx.fillStyle = col; octx.beginPath(); octx.arc(x, y, r, 0, 7); octx.fill(); }
+  octx.restore();
+}
+function splat(cx, cy, r, seed, a = 1, grey = 0) { if (a <= 0) return; octx.save(); octx.globalAlpha = a; const col = mixHex('#b80d1b', '#5a5d63', grey); octx.fillStyle = col;
+  octx.beginPath(); for (let i = 0; i <= 14; i++) { const an = i / 14 * Math.PI * 2, rr = r * (0.6 + 0.5 * rnd(seed + i)); octx.lineTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr * 0.45); } octx.fill();
+  for (let i = 0; i < 6; i++) { const an = rnd(seed + i + 20) * 6.28, d = r * (1.1 + 0.6 * rnd(seed + i + 30)); octx.beginPath(); octx.arc(cx + Math.cos(an) * d, cy + Math.sin(an) * d * 0.45, r * 0.1 * (0.5 + rnd(seed + i)), 0, 7); octx.fill(); } octx.restore(); }
+function comic(s, x, y, t0, t, col = '#fff') { const dt = t - t0; if (dt < 0 || dt > 1.1) return; const sc = lerp(1.6, 1, easeOut(prog(dt, 0, 0.15))), a = 1 - prog(dt, 0.8, 1.1);
+  octx.save(); octx.translate(x, y); octx.rotate(-0.12); octx.scale(sc, sc); octx.globalAlpha = a; octx.font = `900 54px ${FONT}`; octx.letterSpacing = '2px'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+  octx.lineJoin = 'round'; octx.lineWidth = 12; octx.strokeStyle = '#ff2a3d'; octx.strokeText(s, 0, 0); octx.lineWidth = 5; octx.strokeStyle = DARK; octx.strokeText(s, 0, 0); octx.fillStyle = col; octx.fillText(s, 0, 0); octx.restore(); }
+function legsFromMouth(m, t, grey) {   // two broken legs sticking out of the jaws, pulled in
+  const dt = t - EATT; if (dt < 0 || dt > 1.3) return; const L = 70 * (1 - ease(prog(dt, 0.6, 1.3))); if (L < 4) return;
+  const base = mixHex('#f6f7fa', '#6e7279', grey); octx.save(); octx.lineCap = 'round'; octx.lineJoin = 'round';
+  for (const [s, ph] of [[-1, 0], [1, 1.3]]) { const w = Math.sin(t * 18 + ph) * 0.25; const k1 = { x: m.x + s * 10 + Math.sin(-0.3 * s + w) * L, y: m.y - Math.cos(-0.3 * s + w) * L }; const k2 = { x: k1.x + Math.sin(1.3 * s + w) * L * 0.9, y: k1.y - Math.cos(1.3 * s + w) * L * 0.9 };
+    octx.strokeStyle = DARK; octx.lineWidth = 22; octx.beginPath(); octx.moveTo(m.x, m.y); octx.lineTo(k1.x, k1.y); octx.lineTo(k2.x, k2.y); octx.stroke();
+    octx.strokeStyle = base; octx.lineWidth = 13; octx.beginPath(); octx.moveTo(m.x, m.y); octx.lineTo(k1.x, k1.y); octx.lineTo(k2.x, k2.y); octx.stroke(); }
+  octx.restore();
 }
 
 // ---------- 2D overlays ----------
@@ -221,8 +242,8 @@ function colFrame(i, P, t, appear) {
   if (t >= P.quitT) {
     const sa = prog(t, P.quitT + 0.45, P.quitT + 0.62), ss = lerp(1.8, 1, easeOut(sa));
     octx.save(); octx.globalAlpha = sa; octx.translate(x0 + CW / 2, y0 + COL_H * 0.45); octx.rotate(-0.16); octx.scale(ss, ss);
-    octx.strokeStyle = '#ff2a3d'; octx.lineWidth = 5; octx.beginPath(); octx.roundRect(-82, -30, 164, 60, 9); octx.stroke();
-    octx.font = `900 40px ${FONT}`; octx.letterSpacing = '5px'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = '#ff2a3d'; octx.fillText('QUIT', 3, 3); octx.restore();
+    octx.font = `900 40px ${FONT}`; octx.letterSpacing = '5px'; const sw2 = octx.measureText(P.stamp).width + 40; octx.strokeStyle = '#ff2a3d'; octx.lineWidth = 5; octx.beginPath(); octx.roundRect(-sw2 / 2, -30, sw2, 60, 9); octx.stroke();
+    octx.font = `900 40px ${FONT}`; octx.letterSpacing = '5px'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = '#ff2a3d'; octx.fillText(P.stamp, 3, 3); octx.restore();
     text(P.excuse, x0 + CW / 2, y0 + COL_H * 0.45 + 62, 21, 800, '#cfd2d8', 3, prog(t, P.quitT + 0.7, P.quitT + 0.9));
   }
 }
@@ -262,8 +283,8 @@ function setupWorld(P, t, full) {
   const gq = clamp((t - P.quitT - 0.2) / 0.6);
   // tree sway when the bear shakes it
   let sway = 0;
-  if (P === PM) sway = 0.012 * Math.sin(t * 38) * (t > 10.75 && t < 11.3 ? 1 : 0);
-  if (P === PE) sway = 0.012 * Math.sin(t * 38) * (t > 16.55 && t < 17.2 ? 1 : 0);
+  if (P === PM) sway = 0.008 * Math.sin(t * 30) * (t > EATT && t < 12.6 ? 1 : 0);
+  if (P === PE) sway = 0.014 * Math.sin(t * 38) * (t > 16.4 && t < 17.1 ? 1 : 0);
   if (P === PD) sway = 0.004 * Math.sin(t * 9) * prog(t, 19, 20) * (1 - prog(t, 22.6, 23)) + (full ? 0.006 * Math.sin(t * 30) * pulse(t, 24.2, 0.5) : 0);
   P.tree.rotation.z = sway;
   if (P.dry) { const s = t > 8.3 ? t - 8.3 : 0; const bend = 0.25 * ease(prog(t, 7.8, 8.3)); P.dry.rotation.z = 1.2 - bend - s * 3; P.dry.position.set(TRX - 0.1 - s * 0.5, 10.0 - 4.9 * s * s, 0.05); P.dry.visible = s < 1.5; }
@@ -287,11 +308,18 @@ function renderCol(i, P, t, ox, oy, ww, hh, cam, full = false) {
   performanceT = t;
   const B = full ? null : bearAt(P, t);
   if (!full) { const bg = t > P.quitT + 0.2 ? clamp((t - P.quitT - 0.2) / 0.6) : 0; P.ch.root.visible = vis; if (vis && t < P.quitT) aura(P, t, i === 0 ? 0.9 + 0.6 * prog(t, 19, 20) : 0.6);
-    const bearAbove = B.mode !== 'stand'; if (bearAbove) drawSticks([P.ch], null, t); drawBear(B, bg, 0.35); if (!bearAbove) drawSticks([P.ch], null, t); }
+    if (P === PE && t >= LAND) { const q = throwPos(LAND), g0 = sw(q.x + 0.1, 0.04, 0.35); splat(g0.x, g0.y, 30 + 45 * easeOut(prog(t, LAND, LAND + 0.8)), 77, 1, bg); }
+    const bearAbove = B.mode !== 'stand'; if (bearAbove) drawSticks([P.ch], null, t); const bs = drawBear(B, bg, 0.35); if (!bearAbove) drawSticks([P.ch], null, t);
+    if (P === PM && t >= EATT) { const m = bs.mouth; legsFromMouth(m, t, bg); splat(m.x + 4, m.y + 10, 16, 31, 1, bg); blood(m.x, m.y, EATT, t, 28, 5, 1, bg); blood(m.x, m.y, EATT + 0.35, t, 14, 55, 0.6, bg);
+      for (let i = 0; i < 3; i++) { const ph = ((t - EATT) * 0.9 + i / 3) % 1; octx.save(); octx.fillStyle = mixHex('#c4101e', '#6e7279', bg); octx.globalAlpha = 1 - ph; octx.beginPath(); octx.ellipse(m.x + (i - 1) * 8, m.y + 14 + ph * 120, 3.5, 6, 0, 0, 7); octx.fill(); octx.restore(); }
+      if (!CLEAN) comic('CHOMP!', m.x, m.y - 190, EATT, t); }
+    if (P === PE && t >= LAND) { const p = scr(P.ch.pelvis); blood(p.x, p.y, LAND, t, 24, 88, 0.8, bg); if (!CLEAN) comic('CRACK!', p.x + 10, p.y - 140, LAND + 0.03, t);
+      if (t < LAND + 0.5) { octx.save(); octx.strokeStyle = '#fff'; octx.lineWidth = 4; octx.globalAlpha = 1 - prog(t, LAND, LAND + 0.5); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; octx.beginPath(); octx.moveTo(p.x + Math.cos(a) * 40, p.y + Math.sin(a) * 25); octx.lineTo(p.x + Math.cos(a) * 95, p.y + Math.sin(a) * 60); octx.stroke(); } octx.restore(); } }
+    if (P === PE && t > THROW && t < THROW + 0.4 && !CLEAN) comic('THROWN!', OFFX + WW / 2, OFFY + HH * 0.32, THROW, t); }
   else { aura(P, t, 1.3); }
   if (P.tagTxt && !CLEAN && vis) colTag(P, ox, ww);
   if (P === PD && !full) sweat(P, t, prog(t, 19.3, 20.3) * (1 - prog(t, 22.6, 22.8)));
-  if (P === PM) leaves(P, t, 10.8); if (P === PE) leaves(P, t, 16.6);
+  if (P === PE) leaves(P, t, 16.5);
   const v = octx.createRadialGradient(ox + ww / 2, oy + hh / 2, hh * 0.2, ox + ww / 2, oy + hh / 2, hh * 0.65); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); octx.fillStyle = v; octx.fillRect(ox, oy, ww, hh);
   octx.restore(); HH = H; OFFY = 0; WW = W; OFFX = 0;
 }
@@ -311,9 +339,9 @@ window.renderFrame = function (t) {
       text('WHO ESCAPES', W / 2, ty, 76, 900, '#fff', 3, a0);
       octx.save(); octx.globalAlpha = a0; octx.font = `900 76px ${FONT}`; octx.letterSpacing = '3px'; const w1 = octx.measureText('THE ').width, w2 = octx.measureText('BEAR?').width; octx.restore();
       const x1 = W / 2 - (w1 + w2) / 2; text('THE', x1, ty + 82, 76, 900, '#fff', 3, a0, 'left'); text('BEAR?', x1 + w1, ty + 82, 76, 900, '#ff2a3d', 3, a0 * (1 + 0.0 * t), 'left', 'rgba(255,42,61,.85)');
-      const caps = [[5.4, 8.3, "DON'T STOP. DON'T LOOK DOWN.", '#fff'], [11.4, 16.6, 'MOTIVATION TOOK A BREAK.', '#c49bff'], [17.2, 19.0, 'EGO HAD TO SHOW OFF.', '#ffc45a'], [19.2, 22.75, 'THE BEAR IS RIGHT BEHIND HIM.', '#ff2a3d']];
+      const caps = [[5.4, 9.8, "DON'T STOP. DON'T LOOK DOWN.", '#fff'], [11.6, 16.2, 'EGO LOOKED DOWN.', '#ffc45a'], [16.9, 19.0, 'DISCIPLINE WAS TOO SLOW.', '#7fc8ff'], [19.2, 22.75, 'THE BEAR IS RIGHT BEHIND HIM.', '#ff2a3d']];
       for (const [a, b, s, c] of caps) text(s, W / 2, TT ? 312 : 298, 28, 800, c, 4, prog(t, a, a + 0.2) * (1 - prog(t, b - 0.2, b)), 'center', c === '#ff2a3d' ? 'rgba(255,42,61,.8)' : null);
-      text('DISCIPLINE > MOTIVATION', W / 2, 1874, 24, 800, 'rgba(255,255,255,.28)', 8, prog(t, 0.5, 1), 'center');
+      text('EVERYONE QUITS. ONE STAYS.', W / 2, 1874, 24, 800, 'rgba(255,255,255,.28)', 8, prog(t, 0.5, 1), 'center');
     }
     overlay('#fff', 0.3 * pulse(t, D1, 0.25));
   }
@@ -335,13 +363,13 @@ window.renderFrame = function (t) {
     if (!CLEAN) {
       pill('30m', TT ? 330 : 300, true, prog(t, D2 + 0.15, D2 + 0.35), lerp(1.4, 1, easeOut(prog(t, D2 + 0.15, D2 + 0.5))));
       text('SAFE.', W / 2, TT ? 430 : 400, 34, 800, 'rgba(255,255,255,.9)', 12, prog(t, D2 + 0.6, D2 + 0.9));
-      text('He never looked down.', W / 2, 1330, 56, 800, '#fff', 1, prog(t, 24.6, 25.0) * (1 - prog(t, 26.6, 26.95)));
+      text('Fear kept him climbing.', W / 2, 1330, 56, 800, '#fff', 1, prog(t, 24.6, 25.0) * (1 - prog(t, 26.6, 26.95)));
     }
     overlay('#ffd9b0', 0.8 * pulse(t, D2, 0.3));
   }
   if (t >= 27) { overlay('#000', 1); const a1 = easeOut(prog(t, 27.1, 27.5));
-    text("The bear doesn't care", W / 2, 800 - 20 * (1 - a1), 60, 700, '#f2f2f2', 1, a1);
-    text('how you feel.', W / 2, 880 - 20 * (1 - a1), 60, 700, '#f2f2f2', 1, a1);
+    text('The best motivation', W / 2, 800 - 20 * (1 - a1), 60, 700, '#f2f2f2', 1, a1);
+    text('is something chasing you.', W / 2, 880 - 20 * (1 - a1), 60, 700, '#f2f2f2', 1, a1);
     const a2 = prog(t, 27.9, 28.0); if (a2 > 0) { const s2 = lerp(1.35, 1, easeOut(prog(t, 27.9, 28.25))); octx.save(); octx.translate(W / 2, 1040); octx.scale(s2, s2); octx.globalAlpha = a2;
       octx.font = `900 104px ${FONT}`; octx.letterSpacing = '2px'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.shadowColor = 'rgba(255,42,61,1)'; octx.shadowBlur = 40 + 30 * pulse(t, 27.9, 0.6); octx.fillStyle = '#ff2a3d'; octx.fillText('KEEP', 1, 0); octx.fillText('CLIMBING.', 1, 112); octx.restore(); }
     overlay('#ff2a3d', 0.2 * pulse(t, 27.9, 0.3)); overlay('#000', prog(t, 29.2, 30)); }

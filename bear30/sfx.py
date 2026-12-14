@@ -106,15 +106,30 @@ for tt, g in ((0.25, 0.55), (3.3, 0.35), (6.2, 0.3)):
 # climbing scrapes (hero steady, others busier until they quit)
 for tt in np.arange(0.4, 22.8, 0.47):
     put(tt, scrape(int(tt * 100)), 0.16 if tt < 19 else 0.24, -0.5)
-for q, pan in ((11.1, 0.0), (17.0, 0.5)):
-    for tt in np.arange(0.5, 8.5 if q == 11.1 else 15.5, 0.36):
-        put(tt + 0.1 * rng.random(), scrape(int(tt * 77)), 0.07, pan)
-# MOTIVATION: bear climbs, shakes, he falls
-put(8.4, roar(0.8, 110), 0.3, 0.0); put(10.75, rustle(0.6), 0.35, 0.0); put(10.8, roar(1.2, 85), 0.6, 0.0); put(11.1, fall_whoosh(), 0.35, 0.0); put(11.15, snap(), 0.35, 0.0)
-# EGO: taunt, bear shakes, he falls
-put(16.55, rustle(0.6), 0.35, 0.5); put(16.6, roar(1.2, 80), 0.65, 0.5); put(17.0, fall_whoosh(), 0.35, 0.5)
-# quit stamps
-for q in (11.1, 17.0):
+for tt in np.arange(0.5, 10.0, 0.36):
+    put(tt + 0.1 * rng.random(), scrape(int(tt * 77)), 0.07, 0.0)
+for tt in np.arange(0.5, 16.4, 0.5):
+    put(tt + 0.1 * rng.random(), scrape(int(tt * 91)), 0.07, 0.5)
+# bears always climbing: low growls
+for tt in np.arange(2.0, 22.0, 2.7):
+    put(tt, roar(0.6, 70), 0.12, -0.3 + 0.3 * ((tt * 10) % 3))
+
+def crunch(seed):
+    n = int(0.12 * SR); r = np.random.default_rng(seed)
+    return bandnoise(n, 400, 7000) * env(n, 0.001, 0.08, 5) * (0.7 + 0.3 * r.random()) + np.sin(2 * np.pi * 120 * np.arange(n) / SR) * env(n, 0.001, 0.06, 5) * 0.5
+
+# EGO: taunts, slips, eaten
+put(10.6, roar(0.9, 85), 0.5, 0.0); put(11.0, fall_whoosh(), 0.3, 0.0)
+put(11.4, hit(0.5, 90), 0.6, 0.0); put(11.4, snap(), 0.45, 0.0)
+for k, tt in enumerate(np.arange(11.45, 12.9, 0.17)):
+    put(tt, crunch(k), 0.45, 0.0)
+n = int(0.4 * SR); put(12.9, lowpass(bandnoise(n, 60, 800), 300) * env(n, 0.02, 0.35, 3), 0.5, 0.0)   # gulp
+# DISCIPLINE: grabbed, thrown, crashes
+put(16.4, roar(1.1, 80), 0.65, 0.5); put(16.4, rustle(0.7), 0.35, 0.5)
+put(16.8, whoosh(0.5, 300, 5000), 0.45, 0.5); put(17.0, fall_whoosh(), 0.4, 0.5)
+put(18.4, hit(0.8, 55), 0.85, 0.5); put(18.4, snap(), 0.8, 0.5); put(18.47, snap(), 0.5, 0.5)
+# stamps
+for q in (11.4, 18.4):
     put(q + 0.45, hit(0.35, 150), 0.25)
 # low point: heartbeat, growls close behind
 for tt in np.arange(19.2, 22.6, 0.75):
