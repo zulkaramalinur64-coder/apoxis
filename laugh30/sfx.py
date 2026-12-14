@@ -110,6 +110,26 @@ def cricket():
             s0 = c * 0.19 + p * 0.022; m += np.clip((t - s0) / 0.002, 0, 1) * np.exp(-np.clip(t - s0, 0, None) / 0.008) * (t >= s0)
     return y * m
 
+def chirp(seed=0):
+    r = np.random.default_rng(seed); out = []
+    for k in range(r.integers(2, 5)):
+        d = 0.05 + 0.05 * r.random(); n = int(d * SR); t = np.arange(n) / SR
+        f = 3200 + 1800 * r.random() + 1500 * np.sin(np.pi * t / d) * (1 if r.random() < 0.5 else -1)
+        out.append(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d) ** 2); out.append(np.zeros(int(0.03 * SR)))
+    return np.concatenate(out)
+
+def ambience(t0, t1, lo, hi, g):
+    n = int((t1 - t0) * SR); x = bandnoise(n, lo, hi); f = np.minimum(1, np.minimum(np.linspace(0, (t1 - t0) / 0.6, n), np.linspace((t1 - t0) / 0.6, 0, n)))
+    put(t0, x * f, g)
+
+# morning birds, daytime park air, evening crickets
+rb = np.random.default_rng(7)
+for tt in np.arange(0.2, 5.0, 0.37): put(tt + 0.2 * rb.random(), chirp(int(tt * 100)), 0.07, rb.uniform(-0.8, 0.8))
+for tt in np.arange(5.4, 11.0, 1.3): put(tt + 0.4 * rb.random(), chirp(int(tt * 100) + 1), 0.04, rb.uniform(-0.8, 0.8))
+ambience(0, 19, 150, 1200, 0.025)
+for tt in np.arange(17.2, 19.0, 0.45): put(tt, cricket(), 0.05, rb.uniform(-0.7, 0.7))
+for tt in np.arange(23.2, 27.0, 0.7): put(tt, cricket(), 0.05, rb.uniform(-0.7, 0.7))
+
 # ---------- shots (mirror of scene.js) ----------
 SHOTS = [(0, 5, 0, 3, 1.45), (5, 7.3, 2, 8, 0.8), (7.3, 9.6, 6, 20, 0.75), (9.6, 11.9, 15, 40, 0.7), (11.9, 14.2, 30, 60, 0.66), (14.2, 16.5, 50, 80, 0.64), (16.5, 19, 70, 92, 0.62)]
 # grabs on the bar at each cut
