@@ -6,7 +6,7 @@ const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
-const FPS = 30, DUR = 50;
+const FPS = 30; let DUR = 50;
 const mode = process.argv[2] || 'video';
 
 (async () => {
@@ -14,6 +14,7 @@ const mode = process.argv[2] || 'video';
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   await page.goto('file://' + path.join(__dirname, 'scene.html'));
   await page.evaluate(() => window.ready);
+  DUR = await page.evaluate(() => window.OUTDUR || 50);
 
   const grab = async (t, fmt) => {
     const url = await page.evaluate(([t, fmt]) => {

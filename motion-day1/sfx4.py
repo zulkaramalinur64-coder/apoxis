@@ -3,7 +3,7 @@ import numpy as np, wave, sys
 from scipy.signal import butter, sosfilt
 
 SR = 44100
-DUR = 50.0
+DUR = 48.0
 N = int(SR * DUR)
 L = np.zeros(N); R = np.zeros(N)
 rs = np.random.default_rng(1)
@@ -87,7 +87,7 @@ bass *= .12 * np.clip(t / 4.0, 0, 1)
 L += pad + bass; R += pad + bass
 
 def beat_on(x):
-    return (0.5 <= x < 3.6) or (4.0 <= x < 33.4) or (34.0 <= x < 44.9) or (45.5 <= x < 48.9)
+    return (0.5 <= x < 4.0) or (4.5 <= x < 32.9) or (33.54 <= x < 43.0) or (43.8 <= x < 46.8)
 bt = 0.5
 while bt < DUR:
     if beat_on(bt):
@@ -109,7 +109,7 @@ def bloop(v):
     f = 140 + 260*np.exp(-t*35) * (.6 + v/2000)
     return np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*16) + .25*filt(rs.standard_normal(n), 'highpass', 5000)*np.exp(-t*220)
 for e in EV:
-    t0, ty = e['t'], e['type']
+    t0, ty = e['o'], e['type']
     if ty == 'bounce':
         g = min(1, e['v']/1300); add(bloop(e['v']), t0, .55*g, (rs.random()-.5)*.3)
     elif ty == 'land':
