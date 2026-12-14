@@ -17,8 +17,9 @@ const [PD, PM, PE, PH_] = PANELS;     // PD = hero (wins), PM = eaten, PE = thro
 
 function heightAt(P, t) {
   if (P === PD) { if (t < 19) return 25 * Math.pow(t / 19, 1.2); return 25 + 5 * Math.pow(prog(t, 19, 22.8), 1.15); }
-  if (P === PM) return 14 * Math.pow(Math.min(t, 10) / 10, 0.85);
-  return 16 * Math.min(t, 16.4) / 16.4;
+  const hd = 25 * Math.pow(Math.min(t, 19) / 19, 1.2), k = ease(prog(t, 3, 7));   // everyone starts in lockstep
+  if (P === PM) return lerp(hd, 14 * Math.pow(Math.min(t, 10) / 10, 0.85), k);
+  return lerp(hd, 16 * Math.min(t, 16.4) / 16.4, k);
 }
 const maxH = (P, t) => Math.round(heightAt(P, Math.min(t, P.quitT)));
 const THROW = 16.8, LAND = 18.4, EATT = 11.4;
@@ -101,17 +102,19 @@ function bearAt(P, t) {
   const roarBase = Math.max(pulse(t, 0.2, 0.7), pulse(t, 3.3, 0.6), pulse(t, 6.2, 0.6), pulse(t, 9.6, 0.6));
   if (t < 1.0) return { mode: 'stand', x: -0.95, y: 0, ph: t * 1.3, roar: roarBase, swipe: Math.sin(t * 5) * 0.5 + 0.5, look: 0.5 };
   const bx = lerp(-0.8, -0.44, prog(t, 1.0, 1.5));
-  const h = heightAt(P, t);
-  if (P === PD) { const gap = t < 19 ? lerp(4.2, 3.0, prog(t, 4, 18)) : lerp(3.0, 1.45, ease(prog(t, 19, 22.4)));
-    const y = Math.max(0.6, h - gap); return { mode: 'climb', x: bx, y, ph: y * 1.6, roar: Math.max(roarBase, pulse(t, 19.2, 0.5), pulse(t, 21.4, 0.5)), look: 0.7 }; }
+  const h = heightAt(P, t), PH = t * 1.5;               // shared climbing rhythm: all bears move in unison
+  const G = lerp(4.2, 3.0, prog(t, 2, 10));            // shared gap below the hero
+  const YB = tt => Math.max(0.6, heightAt(P, tt) - lerp(4.2, 3.0, prog(tt, 2, 10)));   // same gap & rhythm in every column
+  if (P === PD) { const gap = t < 10 ? G : t < 19 ? 3.0 : lerp(3.0, 1.45, ease(prog(t, 19, 22.4)));
+    const y = Math.max(0.6, h - gap); return { mode: 'climb', x: bx, y, ph: PH, roar: Math.max(roarBase, pulse(t, 19.2, 0.5), pulse(t, 21.4, 0.5)), look: 0.7 }; }
   if (P === PM) {
-    if (t < 10) { const y = Math.max(0.6, h - lerp(4.6, 2.8, prog(t, 2, 10))); return { mode: 'climb', x: bx, y, ph: y * 1.6, roar: roarBase, look: 0.6 }; }
-    const y = lerp(11.2, 12.15, ease(prog(t, 10, 10.9)));
+    if (t < 10) { const y = YB(t); return { mode: 'climb', x: bx, y, ph: PH, roar: roarBase, look: 0.6 }; }
+    const y = lerp(YB(10), 12.15, ease(prog(t, 10, 10.9)));
     const open = t < EATT ? ease(prog(t, 10.5, 11.0)) * 1.25 : (t < 13 ? 0.35 + 0.35 * Math.abs(Math.sin((t - EATT) * 9)) : 0.15);
-    return { mode: 'climb', x: bx, y, ph: 7.3, roar: open, look: t < EATT ? 1.0 : 0.6, chew: t > EATT };
+    return { mode: 'climb', x: bx, y, ph: PH, roar: open, look: t < EATT ? 1.0 : 0.6, chew: t > EATT };
   }
   // PE: closes in, grabs, throws
-  if (t < 16.4) { const y = Math.max(0.6, h - lerp(5.5, 1.35, ease(prog(t, 6, 16.4)))); return { mode: 'climb', x: bx, y, ph: y * 1.6, roar: Math.max(roarBase, pulse(t, 14.5, 0.5)), look: 0.7 }; }
+  if (t < 16.4) { const y = t < 10 ? YB(t) : lerp(YB(10), h - 1.35, ease(prog(t, 10, 16.4))); return { mode: 'climb', x: bx, y, ph: PH, roar: Math.max(roarBase, pulse(t, 14.5, 0.5)), look: 0.7 }; }
   return { mode: t < THROW + 0.2 ? 'shake' : 'climb', x: bx, y: 15.05, ph: 24, roar: Math.max(pulse(t, 16.4, 0.5), 0.6 * pulse(t, THROW, 0.6)), look: 0.4 };
 }
 function taper(p0, p1, w0, w1) {   // capsule-like tapered polygon in screen space
