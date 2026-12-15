@@ -11,8 +11,8 @@ const mode = process.argv[2] || 'video';
 
 (async () => {
   const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
-  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
-  await page.goto('file://' + path.join(__dirname, 'scene.html'));
+  const page = await browser.newPage({ viewport: { width: 960, height: 960 } });
+  await page.goto('file://' + path.join(__dirname, process.env.SCENE || 'scene.html'));
   await page.evaluate(() => window.ready);
   DUR = await page.evaluate(() => window.OUTDUR || 50);
 
@@ -25,10 +25,10 @@ const mode = process.argv[2] || 'video';
   };
 
   if (mode === 'events') {
-    fs.writeFileSync(path.join(__dirname, 'out', 'events.json'), JSON.stringify(await page.evaluate(() => window.EVENTS()), null, 1));
+    fs.writeFileSync(path.join(__dirname, 'out', process.env.EVOUT || 'events.json'), JSON.stringify(await page.evaluate(() => window.EVENTS()), null, 1));
   } else if (mode === 'preview') {
     await page.evaluate(()=>{window.__S=1});
-    const dir = path.join(__dirname, 'preview');
+    const dir = path.join(__dirname, process.env.PREV || 'preview');
     fs.mkdirSync(dir, { recursive: true });
     for (const t of process.argv.slice(3).map(Number)) {
       fs.writeFileSync(path.join(dir, `t${t.toFixed(2)}.png`), await grab(t, 'image/png'));
