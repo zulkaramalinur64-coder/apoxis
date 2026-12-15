@@ -223,7 +223,12 @@ n = int(2.6 * SR); put(30.2, bandnoise(n, 200, 6000) * np.linspace(0, 1, n) ** 2
 # drops
 put(5.0, hit(1.0, 48), 0.7); put(5.0, whoosh(0.5, 200, 8000)[::-1], 0.2)
 put(33.0, hit(1.3, 45), 0.85); put(33.0, whoosh(0.6, 200, 8000)[::-1], 0.25)
-put(35.6, whoosh(0.4, 300, 5000), 0.25); put(36.05, hit(0.7, 55), 0.5); put(38.0, breath(0.6, 2), 0.2)
+put(34.45, hit(0.25, 180), 0.3); put(34.47, crunch(6), 0.12)           # grabs the saddle
+put(35.2, whoosh(0.35, 400, 4000), 0.3); put(35.45, whoosh(0.5, 300, 6000), 0.3)   # jump + backflip
+put(35.75, hit(0.3, 140), 0.35); put(35.76, crunch(7), 0.15)          # saddle lands on the bull
+put(36.0, hit(0.7, 55), 0.55); put(36.1, bellow(1.3, 88), 0.45)        # he lands, bull bellows
+for tt in np.arange(36.3, 39.2, 0.43): put(tt, hit(0.2, 160), 0.12)    # saddle creak on every stride
+put(37.2, breath(0.6, 2), 0.2)
 for a, b in ((4.78, 5.0), (32.78, 33.0)):
     i0, i1 = int(a * SR), int(b * SR); fx[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None] ** 4
 i0 = int(39.2 * SR); fx[i0:] *= np.linspace(1, 0, len(fx) - i0)[:, None] ** 2

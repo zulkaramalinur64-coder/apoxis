@@ -256,8 +256,13 @@ const gapD = t => t < D1 ? 2.6 : t < 27 ? lerp(2.6, 3.6, ease(prog(t, D1, 7))) +
 const TM0 = 10.4, TM1 = 11.9;
 MOT.pos = t => { const P = MOT; if (t < TM0) return lin(P, t) + gapM(t); const r0 = lin(P, TM0) + gapM(TM0); const tau = Math.min(t, TM1) - TM0; return r0 + V * tau - V * tau * tau / (2 * (TM1 - TM0)); };
 const TE = 19.4; EGO.pos = t => lin(EGO, Math.min(t, TE)) + gapE(Math.min(t, TE));
-const TR0 = 35.55, TR1 = 36.05; DIS.rock = lin(DIS, TR0) + gapD(TR0) + 0.75;
-DIS.pos = t => t < TR0 ? lin(DIS, t) + gapD(t) : lerp(lin(DIS, TR0) + gapD(TR0), DIS.rock, ease(prog(t, TR0, TR1)));
+// finale: grabs a saddle (TG), slows (TS..TJ), backflips (TJ..TL) and lands riding the lead bull
+const TG = 34.45, TS = 34.7, TJ = 35.2, TL = 36.0, SEAT_DX = -0.05;
+const xTS = lin(DIS, TS) + gapD(TS), xTJ = xTS + V * (TJ - TS) - 4 * (TJ - TS) * (TJ - TS) / (2 * (TJ - TS)), xTL = lin(DIS, TL) + SEAT_DX;
+DIS.pos = t => t < TS ? lin(DIS, t) + gapD(t) : t < TJ ? xTS + V * (t - TS) - 4 * (t - TS) * (t - TS) / (2 * (TJ - TS)) : t < TL ? lerp(xTJ, xTL, prog(t, TJ, TL)) : lin(DIS, t) + SEAT_DX;
+const SADX = lin(DIS, TG) + gapD(TG) + 0.15;
+const bullBob = x => 0.05 * Math.sin(2 * (x - DIS.x0) * 2 * Math.PI / 3.4);
+const seatY = t => 1.3 + bullBob(lin(DIS, t));
 DIS.fence = lin(DIS, 9.0) + gapD(9.0) + 0.05; DIS.log = lin(DIS, 17.5) + gapD(17.5) + 0.05;
 const DT = 1 / 240, NS = Math.ceil(41 / DT);
 PANELS.forEach(P => { P.rx = new Float32Array(NS); P.rph = new Float32Array(NS); P.rv = new Float32Array(NS); let ph = 0;
@@ -348,9 +353,12 @@ PANELS.forEach(makeStrip);
   for (const y of [0.4, 0.75]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 2.8), wood2); r.position.set(DIS.fence, y, 0); r.castShadow = true; g.add(r); DIS.fenceParts.push(r); }
   const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 3.0, 12), M(0x5a3d26)); lg.rotation.x = Math.PI / 2; lg.position.set(DIS.log, 0.22, -0.1); lg.castShadow = true; g.add(lg);
   for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.4, 5), M(0x5a3d26)); b.position.set(DIS.log + (i - 2.5) * 0.12, 0.42, -0.9 + i * 0.35); b.rotation.z = (i % 2 ? 1 : -1) * 0.6; g.add(b); }
-  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), M(0x6e5a48)); rock.scale.set(1.25, 1.05, 1.0); rock.position.set(DIS.rock, 0.18, 0); rock.castShadow = rock.receiveShadow = true; g.add(rock);
-  const rock2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6, 1), M(0x5a4838)); rock2.position.set(DIS.rock - 1.0, 0.2, 0.6); rock2.castShadow = true; g.add(rock2); }
-const ROCK_TOP = 1.2;
+  const bale = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.55, 18), M(0xd8b060, 0.95, false)); bale.rotation.x = Math.PI / 2; bale.position.set(SADX, 0.3, -0.55); bale.castShadow = bale.receiveShadow = true; g.add(bale);
+  for (const dz of [-0.14, 0.14]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.305, 0.012, 4, 24), M(0x6a3a1a)); b.position.set(SADX, 0.3, -0.55 + dz); g.add(b); } }
+const TUCK = { lean: 0.5, head: 0.2, L: [2.0, -2.3, 0.15], R: [2.0, -2.3, 0.15], aL: [1.2, 0.2, 0.2, 0], aR: [1.2, 0.2, 0.2, 0] };
+const RIDE = t => ({ lean: 0.05 + 0.06 * Math.sin(t * 10), head: -0.1, py: 0, L: [0.75, -1.0, 0.45], R: [0.75, -1.0, 0.45], aL: [1.15, 0.25, 0.3, 0], aR: [0.15 + 0.15 * Math.sin(t * 9), 2.6, 0.1, 0.3 + 0.3 * Math.sin(t * 9)] });
+const GRAB = { lean: 0.6, head: -0.2, py: -0.08, L: [0.7, -0.9, 0.15], R: [0.2, -0.5, 0.15], aL: [1.4, 0.6, 0.2, 0], aR: [0.4, 0.2, 0.3, 0] };
+const CARRY = p => ({ ...p, aL: [1.1, 0.5, 0.3, 0] });
 
 // ---------- runners ----------
 PANELS.forEach(P => { P.ch = makeChar(P === DIS); P.ch.glowCol = P.glow; P.ch.glowK = 0.45; setBulk(P.ch, 0.12); P.ch.acc = P.name; });
@@ -372,15 +380,18 @@ function placeRunner(P, t) {
     applyPose(ch, FLAIL); const sp = d * 11; orient(ch, [Math.cos(sp), Math.sin(sp), 0], [-Math.sin(sp), Math.cos(sp), 0]); ch.root.position.set(rx + 2.4 * d, 0.4 + 9 * d - 3.5 * d * d, -0.1); ch.grey = clamp(d / 0.6); return; }
   // DISCIPLINE
   const tired = prog(t, 27, 32.4) * (t < D2 ? 1 : 0);
-  if (t < TR0) { let p = runPose(ph, clamp(v / 9), tired); if (t >= D2 && t < 34.6) p.lean = 0.45;
+  if (t < TJ) { let p = runPose(ph, clamp(v / 9), tired); if (t >= D2 && t < 34.2) p.lean = 0.45;
+    if (t >= 34.2) { p = mixPose(p, GRAB, Math.sin(Math.PI * prog(t, 34.2, 34.75))); if (t > TG) p = CARRY(p); }
+    if (t > TS) p = mixPose(p, { ...STAND, lean: -0.1, aL: [1.1, 0.5, 0.3, 0] }, ease(prog(t, TS + 0.15, TJ)) * 0.6);
     const yf = arc(t, 9.0, 0.32, 0.75); if (yf > 0) p = mixPose(p, VAULT, Math.sin(Math.PI * prog(t, 8.68, 9.32)));
     const yl = arc(t, 17.5, 0.3, 0.6); if (yl > 0) p = mixPose(p, JUMP, Math.sin(Math.PI * prog(t, 17.2, 17.8)));
     applyPose(ch, p); standAt(ch, [rx, 0.02 + yf + yl, 0], [1, 0, 0]);
     if (t > 23.8 && t < 26.6) P.say = ['IN. OUT. IN. OUT.', '#ffb0b8', prog(t, 23.8, 23.95)];
     if (t > 29.6 && t < 32.6) P.say = ['ONE MORE STEP.', '#ffb0b8', prog(t, 29.6, 29.75)]; return; }
-  if (t < TR1) { const u = prog(t, TR0, TR1); applyPose(ch, mixPose(runPose(ph), JUMP, Math.sin(Math.PI * u))); standAt(ch, [rx, 0.02 + lerp(0, ROCK_TOP, ease(u)) + 0.6 * Math.sin(Math.PI * u), 0], [1, 0, 0]); return; }
-  const d = t - TR1; const pose = d < 1.2 ? mixPose(JUMP, STAND, ease(prog(d, 0, 0.3))) : d < 2.4 ? mixPose(STAND, VICTORY, ease(prog(d, 1.2, 1.5))) : mixPose(VICTORY, FLEXP, ease(prog(d, 2.4, 2.8)));
-  applyPose(ch, breathe(pose, t)); standAt(ch, [DIS.rock, ROCK_TOP, 0], [Math.cos(lerp(0, 1.2, ease(prog(d, 0.3, 0.9)))), 0, Math.sin(lerp(0, 1.2, ease(prog(d, 0.3, 0.9))))]);
+  if (t < TL) { const u = prog(t, TJ, TL); const b = 2 * Math.PI * ease(prog(u, 0.05, 0.85)); applyPose(ch, mixPose(mixPose(JUMP, TUCK, Math.sin(Math.PI * clamp(u * 1.3))), RIDE(t), ease(prog(u, 0.75, 1))));
+    const cy = lerp(0.49, seatY(TL) + 0.02, ease(u)) + 1.5 * Math.sin(Math.PI * u); const ux = -Math.sin(b), uy = Math.cos(b);
+    orient(ch, [Math.cos(b), Math.sin(b), 0], [ux, uy, 0]); ch.root.position.set(rx - 0.47 * ux, cy - 0.47 * uy, 0); return; }
+  applyPose(ch, RIDE(t)); orient(ch, [1, 0, 0]); pelvisAt(ch, [rx, seatY(t) + 0.02 + 0.03 * Math.max(0, Math.sin(t * 20)), 0]);
 }
 // accessories + cape (drawn inside drawSticks via the EXTRA hook)
 window.EXTRA = (c, P2, r, k, ol) => { const H0 = P2.head; octx.save(); octx.strokeStyle = DARK; octx.lineWidth = ol;
@@ -471,10 +482,36 @@ function bullsFor(P, t) {
 // final: a whole herd streaming past the rock
 const HERD = Array.from({ length: 16 }, (_, i) => ({ off: 1.5 + i * 1.25 + rnd(i + 5) * 1.6, z: [-3.4, -2.4, -1.5, 1.6, 2.5, -2.9, -1.9, 2.0, -3.6, -1.2, 1.4, 2.8, -2.2, -1.6, 2.2, -2.8][i], seed: i }));
 function finalBulls(t) {
-  const P = DIS; const L = bullsFor(P, t)[0]; const veer = x => clamp(1 - Math.abs(x - DIS.rock) / 2.6);
-  L.z = L.x > DIS.rock - 2.6 ? -0.15 - 1.6 * (L.x > DIS.rock ? 1 : Math.sin(Math.PI / 2 * veer(L.x))) : -0.15;
-  const out = [L]; HERD.forEach(h => { const x = lin(P, t) - h.off; let z = h.z; const v = veer(x); if (Math.abs(z) < 1.9) z += Math.sign(z) * 0.6 * v; out.push({ x, y: 0, z, ph: x * 2 * Math.PI / 3.4 + h.seed, mode: 'run', haze: clamp(0.03 + (z < 0 ? -z * 0.08 : 0) + rnd(h.seed) * 0.08), seed: h.seed }); });
+  const P = DIS; const L = bullsFor(P, t)[0]; L.z = 0; L.lead = true;
+  const out = [L]; HERD.forEach(h => { const x = lin(P, t) - h.off; const z = h.z; out.push({ x, y: 0, z, ph: x * 2 * Math.PI / 3.4 + h.seed, mode: 'run', haze: clamp(0.03 + (z < 0 ? -z * 0.08 : 0) + rnd(h.seed) * 0.08), seed: h.seed }); });
   return out;
+}
+
+// ---------- saddle (2D) ----------
+function drawSaddle(x, y, z, ang = 0) {
+  const c = Math.cos(ang), sn = Math.sin(ang); const Q = (lx, ly) => { const q = scrW(x + lx * c - ly * sn, y + lx * sn + ly * c, z); return [q.x, q.y]; };
+  const k = kAt(scrW(x, y, z)); const ol = Math.max(2.5, 0.02 * k); octx.save(); octx.lineJoin = 'round'; octx.lineCap = 'round'; octx.strokeStyle = DARK; octx.lineWidth = ol;
+  const shape = (pts, fill) => { octx.beginPath(); pts.forEach((p, i) => { const q = Q(...p); i ? octx.lineTo(...q) : octx.moveTo(...q); }); octx.closePath(); octx.fillStyle = fill; octx.fill(); octx.stroke(); };
+  shape([[-0.36, -0.02], [0.34, -0.02], [0.32, -0.26], [-0.34, -0.26]], '#c81e2e');                       // blanket
+  octx.save(); octx.strokeStyle = '#f4efe6'; octx.lineWidth = Math.max(2, 0.022 * k); octx.beginPath(); octx.moveTo(...Q(-0.33, -0.2)); octx.lineTo(...Q(0.31, -0.2)); octx.stroke(); octx.restore();
+  shape([[-0.13, 0.0], [0.13, 0.0], [0.11, -0.34], [-0.1, -0.34]], '#7a4422');                             // fender
+  const seat = []; for (let i = 0; i <= 12; i++) { const u = i / 12, xx = lerp(-0.3, 0.24, u); seat.push([xx, 0.02 + 0.13 * Math.pow(Math.abs(u - 0.45) / 0.55, 2.2)]); }
+  shape([[-0.32, 0.2], ...seat, [0.25, 0.18], [0.3, 0.2], [0.31, 0.27], [0.25, 0.27], [0.22, 0.17], [0.3, -0.04], [-0.33, -0.04]], '#9a5a2c'); // seat + cantle + horn
+  octx.save(); octx.strokeStyle = '#d89a5a'; octx.globalAlpha = 0.7; octx.lineWidth = Math.max(1.5, 0.014 * k); octx.beginPath(); octx.moveTo(...Q(-0.26, 0.11)); octx.quadraticCurveTo(...Q(-0.02, 0.0), ...Q(0.2, 0.09)); octx.stroke(); octx.restore();
+  for (const [sx, sy] of [[-0.22, -0.01], [0.2, -0.01]]) { const q = Q(sx, sy); octx.fillStyle = '#e8c060'; octx.beginPath(); octx.arc(q[0], q[1], 0.025 * k, 0, 7); octx.fill(); octx.stroke(); }
+  octx.lineWidth = Math.max(2, 0.018 * k); octx.beginPath(); octx.moveTo(...Q(0, -0.34)); octx.lineTo(...Q(0, -0.44)); octx.stroke();   // stirrup strap
+  const st = Q(0, -0.48); octx.strokeStyle = '#c9ccd2'; octx.lineWidth = Math.max(2.5, 0.025 * k); octx.beginPath(); octx.ellipse(st[0], st[1], 0.06 * k, 0.04 * k, 0, 0, 7); octx.stroke();
+  octx.restore(); }
+const _hv = new THREE.Vector3();
+function saddleState(t) {   // where the saddle is: on the bale, in the hand, flying, on the bull
+  const B0 = [SADX, 0.68, -0.55];
+  if (t < TG - 0.1) return { p: B0, a: 0 };
+  DIS.ch.arms.L.hand.getWorldPosition(_hv); const H0 = [_hv.x + 0.05, _hv.y + 0.05, 0.05];
+  if (t < TG + 0.05) return { p: B0.map((v, i) => lerp(v, H0[i], ease(prog(t, TG - 0.1, TG + 0.05)))), a: 0 };
+  if (t < TJ) return { p: H0, a: -0.3 };
+  const TT0 = TJ, TT1 = TJ + 0.55, Bx = lin(DIS, t) + SEAT_DX, By = seatY(t) - 0.02;
+  if (t < TT1) { const u = prog(t, TT0, TT1); return { p: [lerp(H0[0], Bx, u), lerp(H0[1], By, u) + 1.0 * Math.sin(Math.PI * u), 0], a: -0.3 + 2 * Math.PI * ease(u) }; }
+  return { p: [Bx, By, 0], a: 0, onBull: true };
 }
 
 // ---------- 2D atmosphere ----------
@@ -563,19 +600,23 @@ function renderPanel(i, P, t, offY, hh) {
 }
 function renderFinal(t) {
   const P = DIS; setWorld(P, t, true); P.ch.glowK = 0.8;
-  const rx = at(P.rx, t); const m = t < 35.2 ? rx - 1.7 : lerp(rx - 1.7, DIS.rock - 1.4, ease(prog(t, 35.2, 36.4)));
-  const zoom = ease(prog(t, 36.2, 40)); const cam = { cp: [m - 0.4, lerp(2.0, 2.6, zoom), lerp(10.5, 8.6, zoom)], look: [m, lerp(1.25, 1.75, zoom), 0], fov: 46 };
-  key.position.set(m + 10, 6, -12); key.target.position.set(m, 0, 0); rim.position.set(rx - 0.7, t > TR1 ? ROCK_TOP + 1.3 : 1.3, 1.0);
+  const rx = at(P.rx, t); const m = lerp(rx - 1.7, lin(P, t) + 0.1, ease(prog(t, 34.9, 36.1)));
+  const zoom = ease(prog(t, 36.3, 39.5)); const cam = { cp: [m - 0.6 + 0.8 * zoom, lerp(2.0, 1.9, zoom), lerp(10.5, 7.2, zoom)], look: [m, lerp(1.25, 1.55, zoom), 0], fov: 46 };
+  key.position.set(m + 10, 6, -12); key.target.position.set(m, 0, 0); rim.position.set(rx - 0.7, t > TL ? 2.6 : 1.3, 1.0);
   ensureSize(H); camera.fov = cam.fov; camera.updateProjectionMatrix();
-  const shk = 0.06 * pulse(t, D2, 0.4) + 0.03 * pulse(t, TR1, 0.3) + 0.025; const kk = Math.floor(t * 60);
+  const shk = 0.06 * pulse(t, D2, 0.4) + 0.03 * pulse(t, TL, 0.3) + 0.025; const kk = Math.floor(t * 60);
   camera.position.set(cam.cp[0] + (rnd(kk) - 0.5) * shk, cam.cp[1] + (rnd(kk + 3) - 0.5) * shk, cam.cp[2]); camera.lookAt(...cam.look);
   bloom.strength = 0.65; composer.render(); octx.drawImage(renderer.domElement, 0, 0, W, H); HH = H; OFFY = 0; T_ = t;
   rays(0, H, 'rgba(255,220,170,1)', 0.78, 0.2);
   const bulls = finalBulls(t); const hz = P.haze;
-  const back = bulls.filter(b => b.z < -0.05).sort((a, b) => a.z - b.z), front = bulls.filter(b => b.z >= -0.05).sort((a, b) => a.z - b.z);
-  back.forEach(b => drawBull(b, t, b.haze || 0, hz)); dustWall(bulls[0].x, t, hz, 1.3);
-  if (t < TR0) dustKick(rx, 0, t, 1, 7, hz);
-  drawSticks([P.ch], null, t);
+  const back = bulls.filter(b => b.z < -0.05).sort((a, b) => a.z - b.z), front = bulls.filter(b => b.z >= -0.05 && !b.lead).sort((a, b) => a.z - b.z);
+  back.filter(b => !b.lead).forEach(b => drawBull(b, t, b.haze || 0, hz)); dustWall(bulls[0].x, t, hz, 1.3);
+  if (t < TJ) dustKick(rx, 0, t, 1, 7, hz);
+  P.ch.root.updateMatrixWorld(true); const sd = saddleState(t);
+  if (sd.p[2] < -0.1) drawSaddle(...sd.p, sd.a);
+  const riding = t > TJ + 0.35; if (!riding) drawSticks([P.ch], null, t);
+  drawBull(bulls[0], t, 0, hz); if (sd.p[2] >= -0.1) drawSaddle(...sd.p, sd.a);
+  if (riding) drawSticks([P.ch], null, t);
   front.forEach(b => drawBull(b, t, b.haze || 0, hz));
   fgGrass(P, t, m, 0, H); motes(t, 0, H, '#ffd8a0', 60);
   octx.save(); octx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const ph = (t * (0.3 + rnd(i) * 0.4) + rnd(i + 9)) % 1; const x = rnd(i + 3) * W, y = H * 0.85 - ph * H * 0.6;
@@ -602,8 +643,8 @@ window.renderFrame = function (t) {
     renderFinal(t);
     if (!CLEAN) { const hy = TT ? 230 : 190; pill('DISCIPLINE', hy, RED, prog(t, D2 + 0.1, D2 + 0.3) * (1 - prog(t, 38.6, 39.2)), lerp(1.4, 1, easeOut(prog(t, D2 + 0.1, D2 + 0.45))), 460);
       text('SAME PACE. EVERY DAY.', W / 2, hy + 95, 32, 800, 'rgba(255,255,255,.9)', 5, prog(t, D2 + 0.4, D2 + 0.7) * (1 - prog(t, 38.6, 39.2)), 'center', 'rgba(0,0,0,.9)');
-      text('THE HERD PASSED. HE STAYED.', W / 2, hy + 160, 40, 900, RED, 4, prog(t, 36.6, 36.9) * (1 - prog(t, 38.8, 39.2)), 'center', REDA(.85)); }
-    overlay('#fff', 0.8 * pulse(t, D2, 0.3) + 0.25 * pulse(t, TR1, 0.15));
+      text("HE DIDN'T RUN FROM IT. HE RODE IT.", W / 2, hy + 160, 40, 900, RED, 4, prog(t, 36.5, 36.8) * (1 - prog(t, 38.8, 39.2)), 'center', REDA(.85)); }
+    overlay('#fff', 0.8 * pulse(t, D2, 0.3) + 0.25 * pulse(t, TL, 0.15));
   }
   overlay('#000', Math.max(t < 0.1 ? 1 - t / 0.1 : 0, prog(t, 39.2, 40)));
   octx.save(); octx.globalAlpha = 0.05; octx.globalCompositeOperation = 'overlay'; const kk = Math.floor(t * 24); octx.drawImage(noiseCv, -rnd(kk) * 300, -rnd(kk + 1) * 500, W * 1.5, H * 1.5); octx.restore();
