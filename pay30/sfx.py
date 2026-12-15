@@ -195,6 +195,9 @@ for t, a in HIM_T:
 # keyboard typing for HIM desk beats
 for t0, t1 in ((0, 5), (5, 6.4), (9.2, 10.6), (12.0, 13.4), (14.8, 16.2), (17.6, 19.0), (19, 22.7)):
     for tt in np.arange(t0 + 0.05, t1 - 0.05, 0.11): put(tt, bandnoise(int(0.02 * SR), 2000, 7000) * env(int(0.02 * SR), 0.001, 0.018), 0.05, 0.3)
+# sizzle for cooking beats
+for t0 in (7.8, 16.2):
+    n = int(1.4 * SR); sz = bandnoise(n, 3000, 9000) * (0.6 + 0.4 * np.random.rand(n)) * env(n, 0.05, 1.3, 1.5); put(t0, sz, 0.12, 0.3)
 # steps for walk beat
 for tt in np.arange(10.6, 12.0, 0.38): put(tt, step(0.8), 0.12, 0.3)
 # beat punches on each montage cut
