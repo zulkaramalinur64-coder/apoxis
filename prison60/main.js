@@ -310,6 +310,41 @@ const CELL = mkSet('cell', 0); const CW = 1.4, CB = -1.5, CF = 1.5, CH = 2.1;
   const hinge = new THREE.Group(); hinge.position.set(0.08, 0, CB + 0.012); g.add(hinge); CELL.poster = hinge; const pm = plane(hinge, 0.56, 0.82, std(0xffffff, 0.75, 0, { map: posterTex, side: THREE.DoubleSide }), 0.28, 0.5, 0); pm.castShadow = true;
   for (let i = 0; i < 9; i++) { const r = at(g, new THREE.Mesh(new THREE.DodecahedronGeometry(0.02 + 0.02 * rnd(i), 0), std(0x5a3d26, 1)), 0.2 + rnd(i + 3) * 0.35, 0.02, CB + 0.05 + rnd(i + 5) * 0.12); CELL['rb' + i] = r; }
 }
+// ---- small details everywhere ----
+const calTex = canvasTex(256, 320, (g, w, h) => { g.fillStyle = '#f2efe6'; g.fillRect(0, 0, w, h); g.fillStyle = '#c0282e'; g.fillRect(0, 0, w, 56); g.fillStyle = '#fff'; g.font = '900 34px Inter'; g.textAlign = 'center'; g.fillText('MARCH', w / 2, 40);
+  g.strokeStyle = '#999'; g.lineWidth = 1; for (let i = 0; i <= 7; i++) { g.beginPath(); g.moveTo(8 + i * 34, 66); g.lineTo(8 + i * 34, h - 10); g.stroke(); } for (let j = 0; j <= 5; j++) { g.beginPath(); g.moveTo(8, 66 + j * 48); g.lineTo(w - 10, 66 + j * 48); g.stroke(); }
+  g.strokeStyle = '#c0282e'; g.lineWidth = 3; for (let d = 0; d < 26; d++) { const x = 8 + (d % 7) * 34, y = 66 + Math.floor(d / 7) * 48; g.beginPath(); g.moveTo(x + 6, y + 8); g.lineTo(x + 28, y + 40); g.moveTo(x + 28, y + 8); g.lineTo(x + 6, y + 40); g.stroke(); } });
+const letterTex = canvasTex(160, 200, (g, w, h) => { g.fillStyle = '#efe8d8'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3a4a7a'; g.lineWidth = 2; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(14, 30 + i * 18); g.lineTo(w - 14 - (i % 3) * 18, 30 + i * 18); g.stroke(); } g.fillStyle = '#c0282e'; g.font = '900 22px Inter'; g.fillText('♥', w - 40, h - 16); });
+const plateTex = canvasTex(256, 96, (g, w, h) => { g.fillStyle = '#e8e4d6'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a1a1a'; g.font = '900 60px Inter'; g.textAlign = 'center'; g.fillText('C-17', w / 2, 70); g.strokeStyle = '#222'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); });
+const graffTex = canvasTex(512, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.font = '900 120px Inter'; g.lineWidth = 10; g.strokeStyle = '#111'; g.textAlign = 'center'; g.save(); g.translate(w / 2, 150); g.rotate(-0.06); g.strokeText('HOPE', 0, 0); g.fillStyle = '#e8c23a'; g.fillText('HOPE', 0, 0); g.restore(); g.fillStyle = 'rgba(232,194,58,.8)'; g.fillRect(120, 190, 6, 50); g.fillRect(330, 185, 5, 60); });
+const chessTex = canvasTex(256, 256, (g, w, h) => { const s = w / 8; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? '#2a2a2a' : '#e8e0cc'; g.fillRect(i * s, j * s, s, s); } });
+const LEDM = emis(0xff2020, 4);
+{ const g = CELL; const pipeM = std(0x7a6a58, 0.5, 0.6);
+  // pipes along the ceiling + down the corner, with brackets and a rusty drip stain
+  const p1 = cyl(g, 0.035, 2.8, pipeM, 0, CH - 0.08, CB + 0.08); p1.rotation.z = Math.PI / 2; const p2 = cyl(g, 0.025, 2.8, pipeM, 0, CH - 0.16, CB + 0.08); p2.rotation.z = Math.PI / 2;
+  cyl(g, 0.03, CH, pipeM, CW - 0.06, CH / 2, CB + 0.06); for (let i = 0; i < 5; i++) bx(g, 0.03, 0.06, 0.1, dsteel, -1.2 + i * 0.6, CH - 0.12, CB + 0.05);
+  // bulb cage + wire
+  for (let i = 0; i < 6; i++) { const w = cyl(g, 0.004, 0.16, dsteel, Math.cos(i) * 0.07, CH - 0.28, -0.2 + Math.sin(i) * 0.07); w.castShadow = false; }
+  // cell number plate, calendar, letters, photo strip, small steel mirror
+  plane(g, 0.32, 0.12, std(0xffffff, 0.6, 0, { map: plateTex }), 0.2, CH + 0.12, CF + 0.05, 0, 0);
+  plane(g, 0.26, 0.32, std(0xffffff, 0.8, 0, { map: calTex }), -1.395, 1.05, 0.3, 0, Math.PI / 2);
+  [[-0.95, 0.05], [-0.7, -0.12]].forEach(([z, r], i) => { const l = plane(g, 0.14, 0.18, std(0xffffff, 0.85, 0, { map: letterTex }), -1.395, 1.55 + i * 0.05, z, 0, Math.PI / 2); l.rotation.x = r; });
+  plane(g, 0.22, 0.28, std(0xc8ccd2, 0.15, 0.9), 1.395, 1.0, -0.75, 0, -Math.PI / 2);
+  // towel on the bed rail, slippers, toilet paper, chess board, cup of pencils, book stack on floor
+  bx(g, 0.03, 0.32, 0.3, std(0xd9d2c0, 0.95), -0.74, 0.86, -1.1); bx(g, 0.032, 0.03, 0.3, std(0xb03030, 0.9), -0.74, 0.8, -1.1);
+  for (const dz of [0, 0.12]) bx(g, 0.1, 0.03, 0.22, std(0x2a3a5a, 0.9), -0.55, 0.015, 0.25 + dz);
+  cyl(g, 0.05, 0.1, std(0xf4f2ec, 0.95), 0.92, 0.05, -1.42).rotation.x = Math.PI / 2;
+  const cb = plane(g, 0.24, 0.24, std(0xffffff, 0.7, 0, { map: chessTex }), 1.31, 1.322, -0.05, -Math.PI / 2); for (let i = 0; i < 6; i++) cyl(g, 0.012, 0.03 + 0.01 * (i % 2), std(i % 2 ? 0x1a1a1a : 0xf0eadc, 0.5), 1.25 + (i % 3) * 0.05, 1.34, -0.12 + Math.floor(i / 3) * 0.12);
+  [0x2f5a8a, 0x8a2f2f, 0x3a6a3a].forEach((c, i) => bx(g, 0.22 - i * 0.02, 0.04, 0.16, std(c, 0.85), 1.15, 0.02 + i * 0.04, 0.55));
+  // floor drain, cobweb corner, stains, scratched initials, a cockroach
+  const dr = new THREE.Mesh(new THREE.CircleGeometry(0.07, 16), std(0x2a2a2a, 0.4, 0.8)); dr.rotation.x = -Math.PI / 2; dr.position.set(0.6, 0.003, -0.2); g.add(dr);
+  const web = plane(g, 0.35, 0.35, new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (q, w, h) => { q.clearRect(0, 0, w, h); q.strokeStyle = 'rgba(230,230,235,.55)'; q.lineWidth = 1.5; for (let i = 0; i < 9; i++) { q.beginPath(); q.moveTo(0, 0); q.lineTo(Math.cos(i * 0.18) * w * 1.3, Math.sin(i * 0.18) * h * 1.3); q.stroke(); } for (let r = 30; r < w; r += 30) { q.beginPath(); q.arc(0, 0, r, 0, Math.PI / 2); q.stroke(); } }), transparent: true }), -CW + 0.18, CH - 0.18, CB + 0.01); web.rotation.z = Math.PI;
+  CELL.roach = new THREE.Group(); g.add(CELL.roach); bx(CELL.roach, 0.05, 0.015, 0.03, std(0x3a1e10, 0.4), 0, 0.008, 0); for (let i = 0; i < 3; i++) { bx(CELL.roach, 0.004, 0.004, 0.06, std(0x2a160c, 0.5), -0.015 + i * 0.015, 0.004, 0); }
+  // corridor: CCTV with blinking LED, fire extinguisher, guard's chair, sign
+  const cam = new THREE.Group(); cam.position.set(1.7, CH + 0.25, 2.9); g.add(cam); bx(cam, 0.1, 0.08, 0.2, std(0xe8e8ea, 0.5), 0, 0, 0.0); cyl(cam, 0.03, 0.02, dsteel, 0, 0, -0.11).rotation.x = Math.PI / 2; const led = sph(cam, 0.012, LEDM, 0.035, 0.03, -0.1); led.castShadow = false; cam.rotation.set(0.4, 0.6, 0); CELL.led = LEDM;
+  cyl(g, 0.07, 0.42, std(0xc0181e, 0.4, 0.2), -1.9, 0.21, 4.05); cyl(g, 0.02, 0.08, dsteel, -1.9, 0.46, 4.05);
+  plane(g, 0.7, 0.22, std(0xffffff, 0.6, 0, { map: canvasTex(320, 100, (q, w, h) => { q.fillStyle = '#f0c020'; q.fillRect(0, 0, w, h); q.fillStyle = '#111'; q.font = '900 44px Inter'; q.textAlign = 'center'; q.fillText('NO TALKING', w / 2, 66); }) }), 0.8, 1.6, 4.18, 0, Math.PI);
+}
 // ===== YARD =====
 const YARD = mkSet('yard', 40);
 { const g = YARD; plane(g, 40, 30, std(0xffffff, 0.95, 0, { map: asphaltTex }), 0, 0, -4, -Math.PI / 2);
@@ -327,6 +362,16 @@ const YARD = mkSet('yard', 40);
   for (const x of [-7, 7.5]) { cyl(g, 0.25, 0.7, std(0x2f5a8a, 0.6, 0.3), x, 0.35, -8.2); }
   for (let i = 0; i < 60; i++) { const s = at(g, new THREE.Mesh(new THREE.DodecahedronGeometry(0.02 + 0.03 * rnd(i), 0), std(0x6a6a6a, 1)), -10 + rnd(i + 1) * 20, 0.01, -1 - rnd(i + 2) * 7); }
 }
+{ const g = YARD; const gm = new THREE.MeshBasicMaterial({ map: graffTex, transparent: true }); plane(g, 2.4, 1.2, gm, 1.5, 1.6, -8.79);
+  const fence = canvasTex(256, 256, (q, w, h) => { q.clearRect(0, 0, w, h); q.strokeStyle = 'rgba(170,176,184,.9)'; q.lineWidth = 3; for (let i = -10; i < 20; i++) { q.beginPath(); q.moveTo(i * 24, 0); q.lineTo(i * 24 + 256, 256); q.stroke(); q.beginPath(); q.moveTo(i * 24 + 256, 0); q.lineTo(i * 24, 256); q.stroke(); } }); fence.wrapS = fence.wrapT = THREE.RepeatWrapping; fence.repeat.set(10, 2);
+  const fm = new THREE.MeshStandardMaterial({ map: fence, transparent: true, side: THREE.DoubleSide, roughness: 0.4, metalness: 0.6 }); plane(g, 16, 2.6, fm, 2, 1.3, -6.6); for (let i = 0; i < 9; i++) cyl(g, 0.035, 2.8, dsteel, -6 + i * 2, 1.4, -6.6);
+  for (let i = 0; i < 6; i++) { const pd = new THREE.Mesh(new THREE.CircleGeometry(0.3 + rnd(i) * 0.5, 20), std(0x30343a, 0.05, 0.6)); pd.rotation.x = -Math.PI / 2; pd.scale.set(1.6, 1, 1); pd.position.set(-6 + rnd(i + 2) * 12, 0.004, -0.5 - rnd(i + 4) * 5); g.add(pd); }
+  for (let i = 0; i < 4; i++) { cyl(g, 0.05, 4.5, dsteel, -8 + i * 6, 2.25, -6.0); const h = bx(g, 0.5, 0.08, 0.18, dsteel, -7.8 + i * 6, 4.5, -6.0); const b = bx(g, 0.4, 0.03, 0.14, emis(0xfff0c8, 2), -7.8 + i * 6, 4.45, -6.0); b.castShadow = false; }
+  for (let i = 0; i < 3; i++) { const c = at(g, new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.35, 12), std(0xff6a10, 0.6)), 6 + i * 0.6, 0.175, -2.5); }
+  for (let i = 0; i < 80; i++) { const w = at(g, new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.1 + 0.08 * rnd(i), 4), std(0x4a6a2a, 1)), -9 + rnd(i + 7) * 18, 0.05, -1 - rnd(i + 8) * 7.5); }
+  const yc = new THREE.Group(); yc.position.set(-9.75, 3.6, -3); g.add(yc); bx(yc, 0.2, 0.15, 0.4, std(0xe8e8ea, 0.5), 0.2, 0, 0); sph(yc, 0.02, LEDM, 0.32, 0.05, 0.18); yc.rotation.y = 0.6;
+  for (let i = 0; i < 5; i++) { const bird = new THREE.Group(); bird.position.set(-3 + i * 0.5 + rnd(i) * 0.3, 4.35, -9); g.add(bird); sph(bird, 0.05, std(0x1a1a1e, 0.8), 0, 0, 0).scale.set(1.4, 1, 1); sph(bird, 0.03, std(0x1a1a1e, 0.8), 0.06, 0.04, 0); }
+}
 // ===== TUNNEL (cutaway) =====
 const TUN = mkSet('tunnel', 80); const TLEN = 14;
 { const g = TUN; const dM = std(0xffffff, 0.98, 0, { map: dirtTex, emissiveMap: dirtTex, emissive: 0xffffff, emissiveIntensity: 0.28 });
@@ -342,6 +387,13 @@ const TUN = mkSet('tunnel', 80); const TLEN = 14;
   // surface fence posts so the cutaway reads as "under the yard"
   for (let i = 0; i < 10; i++) cyl(g, 0.04, 1.2, dsteel, i * 2, 3.0, -0.6);
 }
+{ const g = TUN; const rootM = std(0x8a6a48, 0.9);
+  for (let i = 0; i < 40; i++) { const r = cyl(g, 0.006 + 0.008 * rnd(i), 0.15 + 0.3 * rnd(i + 1), rootM, rnd(i + 2) * TLEN, 0.72 - 0.1 * rnd(i + 3), -0.2 + rnd(i + 4) * 0.5, 4); r.rotation.z = (rnd(i + 5) - 0.5) * 0.8; r.castShadow = false; }
+  for (let i = 0; i < 12; i++) { const w = at(g, new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 4, 10, Math.PI * 1.3), std(0xd87a7a, 0.6)), rnd(i + 30) * TLEN, 0.01, -0.35 + rnd(i + 31) * 0.1); w.rotation.x = -Math.PI / 2; }
+  for (let i = 0; i < 4; i++) { const b = cyl(g, 0.07, 0.14, std(0x6a6e74, 0.5, 0.5), 1.2 + i * 3.1, 0.07, -0.28); }
+  const scr = canvasTex(512, 256, (q, w, h) => { q.clearRect(0, 0, w, h); q.strokeStyle = 'rgba(30,18,10,.6)'; q.lineWidth = 3; for (let i = 0; i < 120; i++) { const x = Math.random() * w, y = Math.random() * h; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + 10, y + 5, x + 22 + Math.random() * 20, y + 2); q.stroke(); } }); scr.wrapS = THREE.RepeatWrapping; scr.repeat.set(6, 1);
+  plane(g, TLEN, 0.66, new THREE.MeshBasicMaterial({ map: scr, transparent: true }), TLEN / 2, 0.36, -0.44);
+}
 // ===== OUTSIDE (rain, night) =====
 const OUTS = mkSet("out", 120);
 { const g = OUTS; plane(g, 60, 40, std(0xffffff, 0.9, 0, { map: grassTex }), 0, 0, -6, -Math.PI / 2);
@@ -356,6 +408,11 @@ const OUTS = mkSet("out", 120);
   for (let i = 0; i < 30; i++) { const t = at(g, new THREE.Mesh(new THREE.ConeGeometry(0.5 + rnd(i) * 0.4, 2 + rnd(i + 1) * 1.5, 7), std(0x13200f, 1, 0, { flatShading: true })), -20 + i * 1.4 + rnd(i + 2), 1.1, 6 + rnd(i + 3) * 4); }
 }
 
+{ const g = OUTS; for (let i = 0; i < 8; i++) { const pd = new THREE.Mesh(new THREE.CircleGeometry(0.4 + rnd(i) * 0.6, 20), std(0x1a2238, 0.02, 0.8)); pd.rotation.x = -Math.PI / 2; pd.scale.set(1.8, 1, 1); pd.position.set(-5 + rnd(i + 2) * 10, 0.006, -3 + rnd(i + 4) * 5); g.add(pd); }
+  for (let i = 0; i < 40; i++) { const l = sph(g, 0.06, emis([0xffd890, 0xfff0d0, 0xff9050][i % 3], 3), -30 + i * 1.6 + rnd(i) * 1, 0.4 + rnd(i + 1) * 1.2, 25); l.castShadow = false; }
+  for (let i = 0; i < 18; i++) { const b = sph(g, 0.25 + rnd(i) * 0.25, std(0x16241a, 1, 0, { flatShading: true }), -9 + rnd(i + 5) * 18, 0.15, 1.8 + rnd(i + 6) * 3); b.scale.set(1.4, 0.7, 1); }
+  for (let i = 0; i < 12; i++) { cyl(g, 0.04, 1.4, std(0x4a3a2a, 0.9), -11 + i * 2, 0.7, 4.0); } const rail = bx(g, 24, 0.04, 0.04, std(0x4a3a2a, 0.9), 0, 1.2, 4.0); bx(g, 24, 0.04, 0.04, std(0x4a3a2a, 0.9), 0, 0.7, 4.0);
+}
 // ---------- lights ----------
 const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x302820, 0.8); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 40 }); sun.shadow.bias = -0.0005; scene.add(sun, sun.target);
@@ -377,7 +434,7 @@ const guard = makeChar(false); guard.bodyCol = '#4a5a7e'; guard.shadeCol = '#3a4
 const mate = makeChar(false); mate.glowCol = 'rgba(255,255,255,0.22)'; mate.acc = 'mate'; setBulk(mate, 0.1);
 const inm = [0, 1, 2].map(i => { const c = makeChar(false); c.glowCol = 'rgba(255,255,255,0.15)'; c.acc = 'inm' + i; setBulk(c, 0.08 + 0.05 * i); return c; });
 const ALL = [hero, guard, mate, ...inm];
-function reset() { for (const c of ALL) { c.root.visible = false; c.grey = 0; c.tag = null; c.alpha = 1; c.prop = null; c.dirt = 0; c.flash = 0; } }
+function reset() { for (const c of ALL) { c.clipHole = false; c.root.visible = false; c.grey = 0; c.tag = null; c.alpha = 1; c.prop = null; c.dirt = 0; c.flash = 0; } }
 const show = c => (c.root.visible = true, c); const W0 = () => CUR.x0;
 function stand(c, x, z, pose, fwd = [0, 0, 1], y = 0) { show(c); applyPose(c, pose); standAt(c, [W0() + x, y, z], fwd); }
 function seat(c, x, y, z, pose, fwd) { show(c); applyPose(c, pose); orient(c, fwd); pelvisAt(c, [W0() + x, y, z]); }
@@ -385,9 +442,14 @@ let bubbles = [], fx = [];
 function say(c, s, col, t, a, b) { if (t > a && t < b) bubbles.push([c, s, col, win(t, a, b, 0.15)]); }
 
 // ---------- poses ----------
-const KNEEL = { lean: 0.3, head: -0.1, L: [0.1, -1.5, 0.15], R: [0.1, -1.5, 0.15], aL: [1.0, 0.2, 0.5, 0], aR: [1.0, 0.2, 0.5, 0] };
+const KNEEL = { lean: 0.22, head: -0.1, L: [0.05, -1.57, 0.16], R: [0.05, -1.57, 0.16], aL: [1.0, 0.2, 0.5, 0], aR: [1.0, 0.2, 0.5, 0] };   // upright kneel: thighs down, shins flat on the floor
 const DIG = t => ({ ...KNEEL, lean: 0.35 + 0.04 * Math.sin(t * 16), aR: [1.25 + 0.3 * Math.sin(t * 16), 0.05, 0.5 + 0.35 * Math.sin(t * 16 + 1), 0], aL: [1.5, 0.3, 0.3, 0] });
-const CRAWL = ph => ({ lean: 1.32, head: -1.0, L: [1.45 + 0.3 * Math.sin(ph), -1.6, 0.14], R: [1.45 - 0.3 * Math.sin(ph), -1.6, 0.14], aL: [1.3 + 0.35 * Math.sin(ph + Math.PI), 0.12, 0.15, 0], aR: [1.3 + 0.35 * Math.sin(ph), 0.12, 0.15, 0] });
+// on all fours: torso tilted ~72 deg, thighs vertical, shins flat, arms vertical; diagonal gait (left hand + right knee move together)
+const CRAWL = ph => { const s1 = Math.sin(ph), l1 = Math.max(0, Math.cos(ph)), l2 = Math.max(0, -Math.cos(ph));
+  return { lean: 1.25 + 0.03 * Math.sin(2 * ph), head: -0.95, roll: 0.05 * s1, py: 0.01 * Math.sin(2 * ph),
+    L: [0.22 * s1, -1.57 + 0.35 * l2, 0.16], R: [-0.22 * s1, -1.57 + 0.35 * l1, 0.16],
+    aL: [1.25 - 0.28 * s1, 0.12, 0.35 * l1, 0], aR: [1.25 + 0.28 * s1, 0.12, 0.35 * l2, 0] }; };
+const CRAWL_Y = 0.255;   // pelvis height on all fours (thigh 0.22 + knee pad)
 const BEHIND = { ...STAND, lean: 0.02, aL: [-0.35, 0.12, 1.1, 0], aR: [-0.35, 0.12, 1.1, 0] };
 const NOD = t => ({ ...BEHIND, head: 0.15 + 0.15 * Math.max(0, Math.sin(t * 6)) });
 const SITB = { ...SIT, lean: 0.25, head: 0.15, aL: [0.5, 0.1, 1.0, 0], aR: [0.5, 0.1, 1.0, 0] };
@@ -404,7 +466,8 @@ const TAKE = { ...STAND, lean: 0.08, head: 0.25, aR: [1.2, 0.05, 0.5, 0], aL: [0
 const SIT_DARK = { ...SIT, lean: 0.45, head: 0.55, L: [1.9, -2.2, 0.12], R: [1.9, -2.2, 0.12], aL: [0.9, 0.15, 0.6, 0], aR: [0.9, 0.15, 0.6, 0] };
 const STRIKE = u => ({ ...KNEEL, lean: lerp(0.0, 0.45, u), head: -0.15, aR: [lerp(2.5, 1.2, u), 0.15, lerp(0.9, 0.1, u), 0], aL: [1.3, 0.3, 0.3, 0] });
 const OPEN = t => ({ lean: -0.12, head: -0.45, L: [0, 0, 0.14], R: [0, 0, 0.14], aL: [0.25, 1.95 + 0.05 * Math.sin(t * 2), 0.1, 0], aR: [0.25, 1.95 + 0.05 * Math.sin(t * 2 + 1), 0.1, 0] });
-const CLIMB = u => ({ lean: lerp(0.9, 0.05, u), head: lerp(-0.6, -0.1, u), L: [lerp(1.6, 0, u), lerp(-1.6, 0, u), 0.14], R: [lerp(0.4, 0, u), lerp(-1.4, 0, u), 0.14], aL: [lerp(1.3, 0.1, u), 0.2, 0.3, 0], aR: [lerp(1.3, 0.1, u), 0.2, 0.3, 0] });
+const CLIMB_OLD = u => ({ lean: lerp(0.9, 0.05, u), head: lerp(-0.6, -0.1, u), L: [lerp(1.6, 0, u), lerp(-1.6, 0, u), 0.14], R: [lerp(0.4, 0, u), lerp(-1.4, 0, u), 0.14], aL: [lerp(1.3, 0.1, u), 0.2, 0.3, 0], aR: [lerp(1.3, 0.1, u), 0.2, 0.3, 0] });
+const EDGE = u => ({ lean: lerp(0.55, 0.15, u), head: lerp(-0.5, -0.15, u), L: [lerp(0.3, 1.4, prog(u, 0.4, 0.8)) * (u < 0.8 ? 1 : 1 - prog(u, 0.8, 1)), lerp(-0.3, -1.6, prog(u, 0.4, 0.8)) * (u < 0.8 ? 1 : 1 - prog(u, 0.8, 1)), 0.14], R: [0.1, -0.2, 0.14], aL: [lerp(1.2, 0.3, prog(u, 0.5, 1)), 0.35, lerp(0.6, 0.2, u), 0], aR: [lerp(1.2, 0.3, prog(u, 0.5, 1)), 0.35, lerp(0.6, 0.2, u), 0] });
 const walk = (t, sp = 1.3) => gaitPose(t * sp * Math.PI / 0.6, false);
 
 // ---------- story data ----------
@@ -415,7 +478,7 @@ const susAt = t => { for (let i = SUS.length - 1; i >= 0; i--) if (t >= SUS[i][0
 const holeR = t => t < 5.6 ? 0 : lerp(0.05, 0.27, clamp(dayAt(t) / 150));
 const BEAT = 1.5; const mb = t => Math.floor((t - D1) / BEAT);
 
-function cellBase(t, mood, opts = {}) {
+function cellBase(t, mood, opts = {}) { CELL.led.emissiveIntensity = Math.sin(t * 6) > 0.3 ? 5 : 0.2; const rp = (t * 0.15) % 1; CELL.roach.position.set(-0.2 + 1.2 * rp, 0, 1.2 - 0.6 * Math.sin(rp * 6)); CELL.roach.rotation.y = 0.5 * Math.cos(rp * 6);
   useSet('cell', mood, t); drawTally(dayAt(t)); const d = CELL.door; d.position.x = opts.door != null ? opts.door : 0;
   const r = holeR(t); CELL.hole.visible = CELL.rim.visible = r > 0; CELL.hole.scale.setScalar(Math.max(0.01, r * 2)); CELL.rim.scale.setScalar(Math.max(0.01, r * 2));
   CELL.poster.rotation.y = opts.poster || 0; CELL.poster.visible = !opts.noPoster; CELL.dummy.visible = !!opts.dummy; CELL.blanket.visible = !opts.dummy && !opts.noBlanket;
@@ -439,20 +502,20 @@ function story(t) {
     cam = camC([lerp(-0.2, -0.1, u), 1.15, lerp(0.0, 0.2, u)], [0.6, 0.75, 1.3], 42); }
   // ===== 5-8 night: poster corner, start digging =====
   else if (t < D1) { const pp = t < 6.0 ? ease(prog(t, 5.1, 5.9)) * -1.6 : -1.6; cellBase(t, 'night', { poster: pp, dummy: true });
-    if (t < 6.0) stand(hero, 0.62, -1.05, mixPose(STAND, REACH, prog(t, 5.0, 5.4)), [0, 0, -1]); else { seat(hero, 0.12, 0.23, -1.12, DIG(t), [0.35, 0, -1]); hero.prop = 'spoon'; if (t > 6.2) fx.push(['debris', 0.36, 0.38, CB + 0.05, t]); }
-    const u = ease(prog(t, 5.0, 8)); cam = camC([lerp(1.1, 0.9, u), lerp(1.2, 1.1, u), lerp(0.3, -0.2, u)], [0.3, 0.4, -1.4], 50, 1.7); }
+    if (t < 6.0) stand(hero, 0.62, -1.05, mixPose(STAND, REACH, prog(t, 5.0, 5.4)), [0, 0, -1]); else { seat(hero, 0.12, 0.265, -1.12, DIG(t), [0.35, 0, -1]); hero.prop = 'spoon'; if (t > 6.2) fx.push(['debris', 0.36, 0.38, CB + 0.05, t]); }
+    const u = ease(prog(t, 5.0, 8)); cam = camC([lerp(1.1, 0.9, u), lerp(1.2, 1.1, u), lerp(0.3, -0.2, u)], [0.3, 0.4, -1.4], 50, 2.3); }
   // ===== 8-20 montage =====
   else if (t < 20) { const b = mb(t), lt = t - D1 - b * BEAT;
-    if (b === 0) { cellBase(t, 'night', { poster: -1.6, dummy: true, rubble: true }); seat(hero, 0.12, 0.23, -1.12, DIG(t), [0.35, 0, -1]); hero.prop = 'spoon'; fx.push(['debris', 0.36, 0.38, CB + 0.05, t]); cam = camC([0.9, 1.1, -0.2], [0.3, 0.38, -1.4], 50, 1.7); }
-    if (b === 1) { cellBase(t, 'night', { poster: -1.6, dummy: true, rubble: true }); seat(hero, 0.5, 0.25, -0.8, { ...KNEEL, aL: [1.1, 0.25, 0.4, 0], aR: [1.1, 0.25, 0.4, 0] }, [0, 0, -1]); hero.prop = 'sock'; cam = camC([1.2, 0.8, 0.2], [0.4, 0.3, -0.9], 45); }
+    if (b === 0) { cellBase(t, 'night', { poster: -1.6, dummy: true, rubble: true }); seat(hero, 0.12, 0.265, -1.12, DIG(t), [0.35, 0, -1]); hero.prop = 'spoon'; fx.push(['debris', 0.36, 0.38, CB + 0.05, t]); cam = camC([0.9, 1.1, -0.2], [0.3, 0.38, -1.4], 50, 1.7); }
+    if (b === 1) { cellBase(t, 'night', { poster: -1.6, dummy: true, rubble: true }); seat(hero, 0.5, 0.265, -0.8, { ...KNEEL, aL: [1.1, 0.25, 0.4, 0], aR: [1.1, 0.25, 0.4, 0] }, [0, 0, -1]); hero.prop = 'sock'; cam = camC([1.2, 0.8, 0.2], [0.4, 0.3, -0.9], 45); }
     if (b === 2) { useSet('yard'); const x = -2 + lt * 1.1; stand(hero, x, 0, walk(t), [1, 0, 0]); hero.dirt = 1; fx.push(['trickle', hero, t]);
       stand(inm[0], -4, -2.0, breathe(STAND, t), [1, 0, 0.3]); stand(inm[1], -3.4, -2.2, breathe(BEHIND, t + 1), [-1, 0, 0.3]); stand(guard, 3, -4, FLASHP, [-1, 0, 0.6]); guard.prop = 'baton';
       cam = camC([x + 0.6, 0.8, 3.0], [x, 0.45, 0], 42); }
-    if (b === 3) { cellBase(t, 'day', { poster: 0 }); stand(hero, 0.5, 1.2, NOD(t), [0, 0, 1]); stand(guard, 0.3 + lt * 0.5, 2.1, mixPose(walk(t), FLASHP, 0.3), [1, 0, 0]); guard.prop = 'clip'; say(guard, '#4721?', '#ffffff', t, D1 + 3 * BEAT + 0.1, D1 + 4 * BEAT - 0.1); say(hero, 'HERE, SIR.', '#ffb0b8', t, D1 + 3 * BEAT + 0.6, D1 + 4 * BEAT);
+    if (b === 3) { cellBase(t, 'day', { poster: 0 }); stand(hero, 0.55, 1.15, NOD(t), [-0.3, 0, 1]); stand(guard, -1.0 + lt * 0.35, 2.15, mixPose(walk(t), FLASHP, 0.3), [1, 0, 0]); guard.prop = 'clip'; say(guard, '#4721?', '#ffffff', t, D1 + 3 * BEAT + 0.05, D1 + 3 * BEAT + 0.7); say(hero, 'HERE, SIR.', '#ffb0b8', t, D1 + 3 * BEAT + 0.75, D1 + 4 * BEAT);
       cam = camC([1.0, 1.0, 3.6], [0.3, 0.7, 1.2], 48); fx.push(['bars', 1]); }
-    if (b === 4) { cellBase(t, 'night', { poster: -1.6, dummy: true }); const u = prog(lt, 0, BEAT); seat(hero, 0.36, 0.25, lerp(-0.9, -1.35, u), CRAWL(t * 9), [0, 0, -1]); hero.alpha = 1 - prog(u, 0.5, 0.95);
+    if (b === 4) { cellBase(t, 'night', { poster: -1.6, dummy: true }); const u = prog(lt, 0, BEAT); seat(hero, 0.36, CRAWL_Y, lerp(-0.6, -1.25, u), CRAWL(t * 7), [0, 0, -1]); hero.alpha = 1 - prog(u, 0.5, 0.95);
       cam = camC([0.9, 1.0, 0.6], [-0.3, 0.45, -1.0], 55); fx.push(['tag', 'DUMMY IN THE BED', -1.05, 0.7, -1.1]); }
-    if (b === 5) { useSet('tunnel'); const x = 1 + lt * 0.8; seat(hero, x, 0.27, 0, CRAWL(t * 8), [1, 0, 0]); hero.prop = 'spoon'; TUN.lan.position.set(x + 0.45, 0.06, 0.2); TUN.lantern.position.set(TUN.x0 + x + 0.45, 0.3, 0.3); cam = camC([x + 0.3, 0.9, 2.6], [x + 0.3, 0.6, 0], 45); }
+    if (b === 5) { useSet('tunnel'); const x = 1 + lt * 0.55; seat(hero, x, CRAWL_Y, 0, CRAWL(t * 6.5), [1, 0, 0]); hero.prop = 'spoon'; TUN.lan.position.set(x + 0.45, 0.06, 0.2); TUN.lantern.position.set(TUN.x0 + x + 0.45, 0.3, 0.3); cam = camC([x + 0.3, 0.9, 2.6], [x + 0.3, 0.6, 0], 45); }
     if (b === 6) { cellBase(t, 'day'); seat(hero, 1.12, 0.5, -0.95, POUR, [0, 0, -1]); hero.prop = 'sock'; fx.push(['spoons', lt]); cam = camC([0.3, 1.2, 0.4], [1.0, 0.4, -1.1], 48); }
     if (b === 7) { useSet('yard'); const x = 0.5 + lt * 0.8; stand(hero, x, 0, mixPose(walk(t), STAND, 0.2), [1, 0, 0]); hero.dirt = 1; fx.push(['trickle', hero, t]); fx.push(['stomp', hero, t]);
       stand(inm[2], x + 1.6, -0.8, breathe(STAND, t), [-1, 0, 0.3]); stand(inm[0], x + 2.3, -1.0, breathe(BEHIND, t), [-1, 0, 0.5]); cam = camC([x - 0.6, 1.7, 3.4], [x + 0.6, 0.3, -0.3], 40); fx.push(['search', t]); }
@@ -481,25 +544,27 @@ function story(t) {
     say(guard, 'NICE POSTER...', '#ffffff', t, 31.7, 32.9); if (t > 33.6) { red.intensity = 6 * (0.5 + 0.5 * Math.sin(t * 20)); red.position.set(CUR.x0, 1.9, 1.0); say(guard, 'LUNCH!', '#ffffff', t, 33.8, 35); }
     cam = t < 33.6 && t > 32.4 ? camC([0.4, 1.0, 0.0], [0.45, 0.6, -1.5], 38) : camC([0.6, 1.3, 1.4], [0.1, 0.7, -1.0], 52); fx.push(['bell', t]); }
   // ===== 35-43 TUNNEL, footsteps above =====
-  else if (t < 43) { useSet('tunnel'); const x = 4 + (t - 35) * 0.75; seat(hero, x, 0.27, 0, t > 38.3 && t < 40.4 ? { ...CRAWL(1.2), head: -1.25 } : CRAWL(t * 8), [1, 0, 0]); hero.prop = 'spoon';
+  else if (t < 43) { useSet('tunnel'); const x = 4 + (t > 40.4 ? (t - 37.1) : Math.min(t, 38.3) - 35) * 0.5; seat(hero, x, CRAWL_Y - (t > 38.3 && t < 40.4 ? 0.04 : 0), 0, t > 38.3 && t < 40.4 ? { ...CRAWL(1.2), lean: 1.4, head: -0.6 } : CRAWL(t * 6.5), [1, 0, 0]); hero.prop = 'spoon';
     TUN.lan.position.set(x + 0.45, 0.06, 0.2); TUN.lantern.position.set(TUN.x0 + x + 0.45, 0.3, 0.3); TUN.lantern.intensity = 6;
     if (t > 37.2 && t < 41) { stand(guard, x - 1.6 + (t - 37.2) * 0.9, -0.1, walk(t, 0.9), [1, 0, 0], 2.4); guard.prop = 'baton'; }
     if (t > 38.4 && t < 40.4) fx.push(['sand', x, t]);
     const u = ease(prog(t, 35, 43)); cam = camC([x + 0.2, lerp(1.5, 1.4, u), lerp(4.4, 4.0, u)], [x + 0.2, 1.35, 0], 40); }
   // ===== 43-51 ROCK, spoon breaks, doubt =====
   else if (t < 51) { useSet('tunnel'); const x = TLEN - 0.75; TUN.rock.visible = true;
-    if (t < 45.2) { seat(hero, x, 0.25, 0, t < 44.6 ? DIG(t) : STRIKE(0.5), [1, 0, 0]); hero.prop = t < 44.6 ? 'spoon' : 'broken'; if (t < 44.6) fx.push(['sparks', x + 0.4, t]); }
+    if (t < 45.2) { seat(hero, x, 0.265, 0, t < 44.6 ? DIG(t) : STRIKE(0.5), [1, 0, 0]); hero.prop = t < 44.6 ? 'spoon' : 'broken'; if (t < 44.6) fx.push(['sparks', x + 0.4, t]); }
     else { seat(hero, x - 0.1, 0.17, 0, breathe(SIT_DARK, t), [0.6, 0, 0.8]); hero.prop = 'brokenGround'; }
     TUN.lan.position.set(x + 0.2, 0.06, 0.3); TUN.lantern.position.set(TUN.x0 + x + 0.2, 0.3, 0.4); TUN.lantern.intensity = lerp(6, 2.5, prog(t, 45, 50));
     const u = ease(prog(t, 45.2, 51)); cam = t < 45.2 ? camC([x + 0.1, 0.7, 2.5], [x + 0.35, 0.45, 0], 40) : camC([x + 0.1, lerp(0.85, 0.7, u), lerp(2.8, 2.2, u)], [x + 0.05, 0.4, 0], 40);
     if (t > 44.55 && t < 45.0) fx.push(['snap', x + 0.35, t]); }
   // ===== 51-55 BUILD: strike on every beat =====
-  else if (t < D2) { useSet('tunnel'); const x = TLEN - 0.75; TUN.rock.visible = true; const ph = ((t - 51) % 0.5) / 0.5; seat(hero, x, 0.25, 0, STRIKE(ph < 0.25 ? ease(ph / 0.25) : 1 - ease((ph - 0.25) / 0.75)), [1, 0, 0]); hero.prop = 'broken';
+  else if (t < D2) { useSet('tunnel'); const x = TLEN - 0.75; TUN.rock.visible = true; const ph = ((t - 51) % 0.5) / 0.5; seat(hero, x, 0.265, 0, STRIKE(ph < 0.25 ? ease(ph / 0.25) : 1 - ease((ph - 0.25) / 0.75)), [1, 0, 0]); hero.prop = 'broken';
     TUN.lan.position.set(x + 0.2, 0.06, 0.3); TUN.lantern.position.set(TUN.x0 + x + 0.2, 0.3, 0.4); TUN.lantern.intensity = 5; red.intensity = 2 + 6 * prog(t, 51, 54.78); red.position.set(TUN.x0 + x, 0.6, 1);
     fx.push(['crack', TLEN, Math.floor((t - 51) / 0.5) + 1]); if (ph < 0.2) fx.push(['sparks', x + 0.4, t]); const u = ease(prog(t, 51, 54.78)); cam = camC([x + 0.15, 0.65, lerp(2.6, 1.9, u)], [x + 0.35, 0.42, 0], lerp(40, 36, u)); }
-  // ===== 55-56.6 OUTSIDE: climbs out =====
-  else if (t < 56.6) { useSet('out'); const u = ease(prog(t, 55.05, 56.2)); seat(hero, lerp(0.1, 0.35, u), lerp(0.18, 0.47, u), 0, CLIMB(u), [1, 0, 0.3]); flash.intensity = 60 * pulse(t, 55.0, 0.12); flash.position.set(OUTS.x0 + 2, 8, 6);
-    cam = camC([1.6, 0.6, 3.0], [0.3, 0.5, 0], 45); fx.push(['rain', t]); fx.push(['beams', t]); }
+  // ===== 55-56.6 OUTSIDE: climbs out of the hole =====
+  else if (t < 56.6) { useSet('out'); const u = ease(prog(t, 55.05, 56.4)); const y = u < 0.55 ? lerp(-0.42, 0.2, u / 0.55) : lerp(0.2, 0.47, (u - 0.55) / 0.45);
+    seat(hero, lerp(0.0, 0.5, prog(u, 0.5, 1)), y, lerp(0.05, 0.25, prog(u, 0.5, 1)), u < 0.97 ? EDGE(u) : STAND, [1, 0, 0.2]); hero.clipHole = u < 0.8;
+    flash.intensity = 60 * pulse(t, 55.0, 0.12); flash.position.set(OUTS.x0 + 2, 8, 6);
+    cam = camC([1.3, 0.75, 2.6], [0.25, 0.35, 0], 45); fx.push(['rain', t]); fx.push(['beams', t]); fx.push(['puddles', t]); }
   // ===== 56.6-58 CELL: guard finds the dummy and the hole =====
   else if (t < 58.0) { const rip = t > 57.3; cellBase(t, 'day', { noPoster: rip, dummy: true, noBlanket: true, door: 0.95 }); CELL.dummy.children[1].visible = t < 56.9;
     stand(guard, t < 57.3 ? -0.45 : 0.4, t < 57.3 ? -0.5 : -0.9, t < 57.3 ? PULL(prog(t, 56.6, 56.9)) : SHOCKP, t < 57.3 ? [-1, 0, -0.2] : [0, 0, -1]); guard.prop = 'clip';
@@ -540,7 +605,8 @@ window.EXTRA = (c, P, r, k, ol) => { octx.save(); octx.strokeStyle = DARK; octx.
   octx.restore(); };
 
 // ---------- 2D fx ----------
-function drawFx(t) { for (const f of fx) { const [kind] = f;
+function drawFx(t) { for (const f of fx) drawFx1(f, t); }
+function drawFx1(f, t = T_) { { const [kind] = f;
   if (kind === 'bars' && f[1] > 0) { octx.save(); octx.globalAlpha = f[1]; octx.strokeStyle = '#121316'; for (let i = 0; i < 14; i++) { const x = CUR.x0 - 1.3 + i * 0.19 + (i > 5 ? CELL.door.position.x : 0); const a = scrW(x, 0, CF), b = scrW(x, CH, CF); octx.lineWidth = Math.max(4, 0.045 * kAt(a)); octx.beginPath(); octx.moveTo(a.x, a.y); octx.lineTo(b.x, b.y); octx.stroke();
     octx.strokeStyle = 'rgba(160,170,185,.35)'; octx.lineWidth = Math.max(1, 0.01 * kAt(a)); octx.beginPath(); octx.moveTo(a.x - 0.01 * kAt(a), a.y); octx.lineTo(b.x - 0.01 * kAt(a), b.y); octx.stroke(); octx.strokeStyle = '#121316'; } octx.restore(); }
   if (kind === 'debris') { const [, x, y, z, tt] = f; octx.save(); for (let i = 0; i < 10; i++) { const p = (tt * 1.6 + rnd(i)) % 1; const q = scrW(CUR.x0 + x + (rnd(i + 3) - 0.5) * 0.3, y - p * y + 0.02, z + p * 0.25); octx.globalAlpha = 1 - p * 0.5; octx.fillStyle = i % 2 ? '#6a4a30' : '#9a7a58'; octx.beginPath(); octx.arc(q.x, q.y, (0.008 + 0.01 * rnd(i + 5)) * kAt(q), 0, 7); octx.fill(); } octx.restore(); }
@@ -549,14 +615,18 @@ function drawFx(t) { for (const f of fx) { const [kind] = f;
   if (kind === 'tag') { const q = scrW(CUR.x0 + f[2], f[3], f[4]); text(f[1], q.x, q.y - 40, 30, 900, '#fff', 3, 1, 'center', 'rgba(0,0,0,.95)'); octx.save(); octx.strokeStyle = '#fff'; octx.lineWidth = 3; octx.beginPath(); octx.moveTo(q.x, q.y - 22); octx.lineTo(q.x, q.y); octx.stroke(); octx.restore(); }
   if (kind === 'spoons') { const lt = f[1]; const q = scrW(CUR.x0 - 1.05, 0.33, -0.1); const k = kAt(q); for (let i = 0; i < 15; i++) spoon2D(q.x - 0.18 * k + (i % 3) * 0.04 * k, q.y - i * 0.012 * k, -0.05 + 0.05 * Math.sin(i), 0.35 * k * (0.7 + 0.3 * (i % 2)), i % 4 === 1);
     text('15 WORN-OUTS SPOONS', q.x, q.y - 0.32 * k, 30, 900, '#fff', 3, prog(lt, 0.2, 0.4), 'center', 'rgba(0,0,0,.95)'); }
-  if (kind === 'search') { const tt = f[1]; const lx = YARD.x0 - 5.0, q0 = scrW(lx, 5.4, -6.0); const tx = YARD.x0 + 1.5 + 3 * Math.sin(tt * 0.9), q1 = scrW(tx, 0, -1.5); const k = kAt(q1); if (![q0.x, q0.y, q1.x, q1.y].every(Number.isFinite)) continue;
+  if (kind === 'search') { const tt = f[1]; const lx = YARD.x0 - 5.0, q0 = scrW(lx, 5.4, -6.0); const tx = YARD.x0 + 1.5 + 3 * Math.sin(tt * 0.9), q1 = scrW(tx, 0, -1.5); const k = kAt(q1); if (![q0.x, q0.y, q1.x, q1.y].every(Number.isFinite)) return;
     octx.save(); octx.globalCompositeOperation = 'lighter'; const gr = octx.createLinearGradient(q0.x, q0.y, q1.x, q1.y); gr.addColorStop(0, 'rgba(255,245,210,.5)'); gr.addColorStop(1, 'rgba(255,245,210,.15)'); octx.fillStyle = gr; octx.beginPath(); octx.moveTo(q0.x, q0.y); octx.lineTo(q1.x - 0.9 * k, q1.y); octx.lineTo(q1.x + 0.9 * k, q1.y); octx.fill(); octx.restore(); }
-  if (kind === 'beam') { const [, c, tgt] = f; c.root.updateMatrixWorld(true); c.arms.R.hand.getWorldPosition(V3); const a = scrW(V3.x, V3.y, V3.z), b = scrW(CUR.x0 + tgt[0], tgt[1], tgt[2]); const k = kAt(b); if (![a.x, a.y, b.x, b.y].every(Number.isFinite) || Math.hypot(b.x - a.x, b.y - a.y) < 1) continue;
+  if (kind === 'beam') { const [, c, tgt] = f; c.root.updateMatrixWorld(true); c.arms.R.hand.getWorldPosition(V3); const a = scrW(V3.x, V3.y, V3.z), b = scrW(CUR.x0 + tgt[0], tgt[1], tgt[2]); const k = kAt(b); if (![a.x, a.y, b.x, b.y].every(Number.isFinite) || Math.hypot(b.x - a.x, b.y - a.y) < 1) return;
     octx.save(); octx.globalCompositeOperation = 'lighter'; const gr = octx.createLinearGradient(a.x, a.y, b.x, b.y); gr.addColorStop(0, 'rgba(255,250,220,.75)'); gr.addColorStop(1, 'rgba(255,250,220,.22)'); octx.fillStyle = gr; const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L; const w = 0.35 * k;
     octx.beginPath(); octx.moveTo(a.x, a.y); octx.lineTo(b.x + nx * w, b.y + ny * w); octx.lineTo(b.x - nx * w, b.y - ny * w); octx.fill(); octx.fillStyle = 'rgba(255,250,220,.35)'; octx.beginPath(); octx.ellipse(b.x, b.y, w, w * 0.55, Math.atan2(dy, dx), 0, 7); octx.fill(); octx.restore(); }
   if (kind === 'dark') { const g = octx.createRadialGradient(W * 0.45, H * 0.5, H * 0.15, W * 0.5, H * 0.5, H * 0.7); g.addColorStop(0, 'rgba(0,0,15,0)'); g.addColorStop(1, 'rgba(0,0,15,.55)'); octx.fillStyle = g; octx.fillRect(0, 0, W, H); }
   if (kind === 'zoomshoe') { hero.root.updateMatrixWorld(true); hero.legs.L.foot.getWorldPosition(V3); const q = scrW(V3.x, V3.y, V3.z); const k = kAt(q); octx.save(); octx.strokeStyle = RED; octx.lineWidth = 6; octx.shadowColor = RED; octx.shadowBlur = 16; octx.beginPath(); octx.arc(q.x, q.y, 0.22 * k * (1 + 0.08 * Math.sin(T_ * 12)), 0, 7); octx.stroke(); octx.restore(); text('DIRT ON HIS SHOE.', q.x, q.y + 0.3 * k + 30, 38, 900, '#fff', 3, 1, 'center', 'rgba(0,0,0,.95)'); }
-  if (kind === 'ventSpoons') { const q = scrW(CELL.x0 + 1.39, 1.75, 0.45); const k = kAt(q); octx.save(); octx.globalAlpha = 0.85; for (let i = 0; i < 4; i++) spoon2D(q.x - 0.1 * k + i * 0.05 * k, q.y + 0.03 * k, 0.1, 0.12 * k); octx.restore(); text('SPOONS IN THE VENT', W / 2, H * 0.64, 40, 900, '#fff', 3, 1, 'center', 'rgba(0,0,0,.95)'); }
+  if (kind === 'ventSpoons') { const P = (y, z) => scrW(CELL.x0 + 1.39, y, z); const c0 = P(1.84, 0.27), c1 = P(1.84, 0.63), c2 = P(1.66, 0.63), c3 = P(1.66, 0.27); const k = kAt(P(1.75, 0.45));
+    octx.save(); octx.beginPath(); octx.moveTo(c0.x, c0.y); octx.lineTo(c1.x, c1.y); octx.lineTo(c2.x, c2.y); octx.lineTo(c3.x, c3.y); octx.closePath(); octx.fillStyle = '#0b0c0e'; octx.fill(); octx.clip();
+    for (let i = 0; i < 5; i++) { const q = P(1.72 + 0.015 * (i % 2), 0.32 + i * 0.065); spoon2D(q.x, q.y, -1.2 + 0.15 * i, 0.15 * k, i === 3); }
+    octx.strokeStyle = '#a4aab0'; octx.lineWidth = Math.max(3, 0.018 * k); for (let i = 0; i <= 6; i++) { const a = P(1.84 - i * 0.03, 0.27), b = P(1.84 - i * 0.03, 0.63); octx.beginPath(); octx.moveTo(a.x, a.y); octx.lineTo(b.x, b.y); octx.stroke(); } octx.restore();
+    text('SPOONS IN THE VENT', W / 2, H * 0.64, 40, 900, '#fff', 3, 1, 'center', 'rgba(0,0,0,.95)'); }
   if (kind === 'bell') { const tt = f[1]; if (tt > 33.6) { const a = 0.5 + 0.5 * Math.sin(tt * 20); overlay('#ff1020', 0.12 * a); } }
   if (kind === 'sand') { const [, x, tt] = f; octx.save(); for (let i = 0; i < 40; i++) { const p = (tt * 1.5 + rnd(i)) % 1; const q = scrW(TUN.x0 + x - 0.6 + rnd(i + 2) * 1.6, 0.68 - p * 0.66, (rnd(i + 4) - 0.5) * 0.6); octx.fillStyle = '#b08a60'; octx.globalAlpha = 0.85; octx.fillRect(q.x, q.y, 3, 3 + 6 * p); } octx.restore();
     text('STEP', W * 0.3 + 30 * Math.sin(tt * 3), H * 0.32, 44, 900, 'rgba(255,255,255,.75)', 6, 0.5 + 0.5 * Math.sin(tt * 6), 'center', 'rgba(0,0,0,.9)'); }
@@ -566,6 +636,7 @@ function drawFx(t) { for (const f of fx) { const [kind] = f;
     for (let i = 0; i < Math.min(n, 8); i++) { let px = q.x, py = q.y; octx.beginPath(); octx.moveTo(px, py); const a = rnd(i * 3) * 6.28; for (let s = 0; s < 4; s++) { px += Math.cos(a + (rnd(i + s) - 0.5)) * 0.08 * k; py += Math.sin(a + (rnd(i + s + 7) - 0.5)) * 0.08 * k; octx.lineTo(px, py); } octx.stroke(); } octx.restore(); }
   if (kind === 'rain') { const tt = f[1]; octx.save(); octx.strokeStyle = 'rgba(200,215,255,.45)'; octx.lineWidth = 2; for (let i = 0; i < 160; i++) { const x = (rnd(i) * W * 1.2 + tt * 300) % (W * 1.2) - W * 0.1, y = (rnd(i + 5) * H + tt * 2600 * (0.8 + 0.4 * rnd(i + 9))) % H; octx.beginPath(); octx.moveTo(x, y); octx.lineTo(x - 10, y + 46); octx.stroke(); } octx.restore(); }
   if (kind === 'brokenFloor') { const q = scrW(CELL.x0 + 0.3, 0.01, -1.2); spoon2D(q.x, q.y, 0.3, 0.25 * kAt(q), true); }
+  if (kind === 'puddles') { const tt = f[1]; octx.save(); octx.strokeStyle = 'rgba(200,215,255,.5)'; octx.lineWidth = 2; for (let i = 0; i < 22; i++) { const p = (tt * 1.7 + rnd(i)) % 1; const q = scrW(OUTS.x0 - 2 + rnd(i + 3) * 4, 0.01, -1 + rnd(i + 5) * 3); const k = kAt(q); octx.globalAlpha = 1 - p; octx.beginPath(); octx.ellipse(q.x, q.y, p * 0.12 * k, p * 0.035 * k, 0, 0, 7); octx.stroke(); } octx.restore(); }
 } }
 function drawBubbles() { if (CLEAN) return; for (const [c, s, col, a] of bubbles) { if (a <= 0 || !c.root.visible) continue; const q = scr(c.neck, 0, 0.42, 0); octx.save(); octx.globalAlpha = a; octx.font = `900 36px ${FONT}`; const w = octx.measureText(s).width + 44; const x = clamp(q.x, w / 2 + 20, W - w / 2 - (TT ? 160 : 20)), y = clamp(q.y - 30, TT ? 560 : 420, H * 0.72);
   octx.fillStyle = 'rgba(255,255,255,.96)'; octx.strokeStyle = DARK; octx.lineWidth = 4; octx.beginPath(); octx.roundRect(x - w / 2, y - 34, w, 64, 26); octx.fill(); octx.stroke(); octx.beginPath(); octx.moveTo(x - 12, y + 28); octx.lineTo(clamp(q.x, x - 40, x + 40), y + 52); octx.lineTo(x + 12, y + 28); octx.fill(); octx.stroke();
@@ -586,7 +657,11 @@ window.renderFrame = function (t) {
   let shk = 0.04 * pulse(t, 0.05, 0.25) + 0.05 * pulse(t, D1, 0.3) + 0.09 * pulse(t, D2, 0.4) + 0.03 * pulse(t, 44.6, 0.2); if (t > 51 && t < D2) shk += 0.025 * pulse((t - 51) % 0.5, 0, 0.1); if (t > 38.4 && t < 40.4) shk += 0.012; const kk = Math.floor(t * 60);
   const zf = cam.zf || 1; cam.cp = cam.cp.map((v, i) => cam.look[i] + (v - cam.look[i]) * zf); ensureSize(H); camera.fov = cam.fov; camera.updateProjectionMatrix(); camera.position.set(cam.cp[0] + (rnd(kk) - 0.5) * shk, cam.cp[1] + (rnd(kk + 3) - 0.5) * shk, cam.cp[2]); camera.lookAt(...cam.look);
   bloom.strength = CUR === OUTS ? 0.6 : 0.4; composer.render(); HH = H; OFFY = 0; octx.drawImage(renderer.domElement, 0, 0, W, H);
-  drawSticks(ALL, null, t); drawFx(t); drawBubbles();
+  if (CUR === CELL && camera.position.z > CF + 0.05) { const vis = ALL.filter(c => c.root.visible), inC = vis.filter(c => c.root.position.z < CF), outC = vis.filter(c => c.root.position.z >= CF);
+    drawSticks(inC, null, t); if (!fx.some(f => f[0] === 'bars')) drawFx1(['bars', 1]); drawSticks(outC, null, t); }
+  else if (hero.clipHole) { const e = scrW(OUTS.x0, 0, 0.42); octx.save(); octx.beginPath(); octx.rect(0, 0, W, e.y); octx.clip(); drawSticks(ALL, null, t); octx.restore(); }
+  else drawSticks(ALL, null, t);
+  drawFx(t); drawBubbles();
   const v = octx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); octx.fillStyle = v; octx.fillRect(0, 0, W, H);
   if (t > 45.2 && t < 51) overlay('#000', 0.25 * prog(t, 45.2, 49));
   if (t > 51 && t < 54.78) { const bu = prog(t, 51, 54.78); const gr = octx.createLinearGradient(0, H, 0, H - 900 * bu); gr.addColorStop(0, `rgba(255,42,61,${0.5 * bu})`); gr.addColorStop(1, 'rgba(255,42,61,0)'); octx.fillStyle = gr; octx.fillRect(0, 0, W, H); }
