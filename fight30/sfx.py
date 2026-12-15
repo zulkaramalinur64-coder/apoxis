@@ -183,9 +183,15 @@ put(0.5, growl(1.2, 55, 1), 0.35, 0.4)
 put(5.6, whoosh(0.3, 300, 2000), 0.15, -0.2); put(6.1, laugh(230, 3, 0.18, 2), 0.18, -0.2)
 put(7.9, whoosh(0.35, 200, 3000), 0.3, 0.3); put(8.2, punch(70, 1.2), 0.7, -0.1); put(8.25, crunch(1), 0.4, -0.1)
 put(8.4, whoosh(0.8, 300, 4000), 0.25, -0.5); put(8.75, stamp(), 0.5)
-# LAZINESS weak taps, sits, stomped
-for k, t in enumerate((9.9, 10.5, 11.0)): put(t, punch(180, 0.4), 0.25, 0.1)
-put(11.6, breath(0.5, 2), 0.25); put(12.4, breath(0.4, 3), 0.25)
+# EGO jump kick (blocked)
+put(6.7, whoosh(0.45, 300, 3000), 0.3, -0.1); put(7.5, punch(150, 0.8), 0.5, 0.1); put(7.5, clank(900) * 0.3, 0.2)
+# DISCIPLINE: remote beep, bomb whistle, explosion
+def sine(f0, f1, dur):
+    n = int(dur * SR); f = np.linspace(f0, f1, n); return np.sin(2 * np.pi * np.cumsum(f) / SR)
+for k in range(2): b = sine(1900, 1900, 0.07); put(10.27 + k * 0.11, b * env(len(b), 0.003, 0.06), 0.25, -0.2)
+w = sine(1700, 450, 1.1); put(10.5, w * np.linspace(0.2, 1, len(w)), 0.12, 0.2)
+put(11.6, hit(1.8, 32), 1.0); put(11.6, crunch(7), 0.6); n = int(2.2 * SR); put(11.6, lowpass(bandnoise(n, 40, 3000), 900) * env(n, 0.005, 2.0, 2.5), 0.7)
+put(12.1, breath(0.4, 3), 0.2)
 put(13.0, whoosh(0.3, 150, 2000), 0.25); put(13.3, hit(0.8, 40), 0.85); put(13.32, crunch(2), 0.45); put(13.55, stamp(), 0.5)
 # MOTIVATION frenzy, burnout, uppercut
 for t in np.arange(14.25, 16.4, 1 / 7): put(t, punch(140 + 30 * ((t * 7) % 2), 0.55), 0.28, 0.15 * np.sin(t * 9))
@@ -200,7 +206,12 @@ put(20.4, growl(1.6, 50, 3), 0.4, 0.3); put(21.6, growl(1.0, 45, 4), 0.35, 0.3)
 n = int(1.7 * SR); put(21.0, bandnoise(n, 200, 6000) * np.linspace(0, 1, n) ** 2, 0.18)
 # AWAKEN: boom, time-stop tick, whoosh
 put(23.0, hit(1.6, 38), 0.95); put(23.0, whoosh(0.6, 200, 8000)[::-1], 0.3)
-for k in range(5): put(23.15 + k * 0.42, tick(), 0.35)
+for k, dt in enumerate((0.0, 0.35, 0.75, 1.25, 1.85)): put(23.15 + dt, tick(), 0.35)
+d = sine(190, 28, 1.4); put(23.0, d * env(len(d), 0.01, 1.3, 1.5), 0.7)
+n = int(2.4 * SR); tt2 = np.arange(n) / SR; bell = sum(a * np.sin(2 * np.pi * f * tt2) * np.exp(-tt2 * dk) for f, a, dk in ((523, 1, 1.2), (1342, 0.6, 1.8), (2215, 0.4, 2.5), (3011, 0.3, 3.2), (4170, 0.2, 4)))
+put(23.12, bell / 2.5, 0.35)
+r = whoosh(1.0, 300, 8000)[::-1]; put(22.0, r, 0.25)
+u = sine(30, 220, 0.45); put(24.85, u * np.linspace(0, 1, len(u)) ** 2, 0.4)
 n = int(2.1 * SR); put(23.2, lowpass(bandnoise(n, 40, 300), 120) * env(n, 0.3, 1.5, 1.5), 0.35)
 # barrage 24.0-25.2: rapid alternating punches
 for i, t in enumerate(np.arange(24.0, 25.22, 1 / 18)): put(t, punch(110 + (i % 3) * 25, 0.6), 0.32, 0.25 * (1 if i % 2 else -1))
@@ -210,9 +221,10 @@ for k in range(10): put(25.6 + k * 0.08, clank(2000 + 300 * (k % 4)) * 0.3, 0.12
 put(26.3, breath(0.4, 30), 0.25)
 # drops / card
 put(5.0, hit(1.0, 48), 0.7); put(5.0, whoosh(0.5, 200, 8000)[::-1], 0.2)
-put(26.8, whoosh(0.4, 400, 6000), 0.25); put(27.9, hit(1.4, 45), 0.8)
+put(26.5, breath(0.5, 31), 0.2)
 for a, b in ((4.78, 5.0), (22.78, 23.0)):
     i0, i1 = int(a * SR), int(b * SR); fx[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None] ** 4
+i0 = int(29.2 * SR); fx[i0:] *= np.linspace(1, 0, len(fx) - i0)[:, None] ** 2
 # ---- mix ----
 with wave.open(sys.argv[1]) as w:
     raw = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768

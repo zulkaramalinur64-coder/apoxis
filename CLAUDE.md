@@ -4,6 +4,10 @@ Always reply to the user **in Russian**. On-screen text in videos is **English**
 When the user asks for a new video (or "сделай видео", "новый сценарий" etc.), follow this format
 without asking again.
 
+## User preferences (latest)
+- **No final black text card at the end** (no punch-line card). End on the action shot and fade out from ~29.2 s / last 0.8 s.
+- Each fighter/stickman should do a **different action** when attacking (jump kick, remote + bomb, punch flurry, etc.).
+
 ## Video format
 - Vertical **1080×1920**, 30 fps, **70 s**, H.264 (CRF 18) + AAC 192k.
 - Style: **2D stickmen drawn over 3D backgrounds** (three.js, low-poly, ACES tone mapping, bloom, soft shadows).
@@ -89,7 +93,7 @@ Do not send the other versions (YouTube hard / no-sound / TikTok hard) unless as
 3. Title + 5 hashtags (`#shorts #discipline #motivation …`). For TikTok, a caption with a question + `#fyp`.
 4. Send the files to the user with SendUserFile.
 
-Muscular heroes must look like real bodybuilders (traps, round delts, pecs, abs, V-taper with a real waist), never a triangle/wedge torso. See `laugh30/base.js` `drawSticks` torso.
+**Do NOT make the hero muscular by default** (user: no bodybuilder every time; only when the story is about getting jacked). When a hero IS muscular, he must look like a real bodybuilder (traps, round delts, pecs, abs, V-taper with a real waist), never a triangle/wedge torso. See `laugh30/base.js` `drawSticks` torso.
 
 ## Channel branding (keep consistent)
 - Avatar: muscular stickman bust with red glow. See `gym3d/tiktok_avatar_red_v2.jpg`.
