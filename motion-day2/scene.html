@@ -4,9 +4,9 @@
 <script>
 /* Day 1 — v6: premium "motion showcase" style (warm grey + orange, chrome type, squash & stretch ball,
    UI graph editor, morph toggles, orange fill, cream kinetic collage, name drop). 16:9, synced to voiceover.md */
-const W=1920,H=1080,DUR=47;window.OUTDUR=DUR;
+const W=1920,H=1080,DUR=46.6;window.OUTDUR=DUR;
 /* time warp: [output time (voice), scene time] anchors synced to the ElevenLabs voiceover */
-const WARP=[[0,0],[47,47]];
+const WARP=[[0,0],[2.8,1.05],[4.9,2.15],[5.45,2.85],[5.64,3.1],[7.0,4.95],[7.16,5.2],[9.3,6.6],[10.62,8.7],[12.3,8.9+0.0001],[13.4,11.85],[13.68,12.1],[15.36,15.6],[18.75,19.9],[19.02,20.2],[21.0,22.3],[21.8,23.15],[22.44,25.0],[24.2,26.85],[24.48,27.2],[26.0,28.0],[28.98,30.4],[30.8,32.95],[31.26,33.4],[38.3,38.45],[38.72,39.0],[38.9,39.3],[39.7,40.7],[40.4,41.8],[42.4,42.6],[42.85,43.2],[44.54,44.6],[46.6,47.0]];
 function pw(t,i,j){if(t<=WARP[0][i])return WARP[0][j];for(let k=1;k<WARP.length;k++){const a=WARP[k-1],b=WARP[k];if(t<=b[i])return a[j]+(b[j]-a[j])*(t-a[i])/(b[i]-a[i])}return WARP[WARP.length-1][j]}
 const Wp=t=>pw(t,0,1),iW=s=>pw(s,1,0);
 const OUT=document.getElementById('c');OUT.width=W;OUT.height=H;const octx=OUT.getContext('2d');
@@ -632,6 +632,6 @@ window.EVENTS=()=>{const ev=[];
   [[.1,'land'],[.75,'land'],[1.05,'riser'],[2.15,'smash'],[2.85,'whip'],[3.67,'bounce'],[3.95,'toggle'],[4.95,'zoom'],[5.2,'whoosh'],[5.45,'whoosh'],[6.6,'tick'],[7.2,'toggle'],[8.9,'tick'],[9.5,'toggle'],[11.85,'whip'],[12.0,'riser'],[14.6,'zoom'],[15.8,'riser'],[16.9,'toggle'],[19.9,'whip'],[20.2,'land'],[20.32,'land'],[20.44,'land'],[22.3,'pop'],[22.7,'pop'],[23.15,'smash'],[26.85,'whip'],[27.35,'smash'],[28.0,'land'],[30.4,'smash'],[30.6,'toggle'],[32.95,'zoom'],[33.3,'whoosh'],[38.45,'fill'],[40.7,'toggle'],[41.8,'toggle'],[42.1,'fill'],[42.6,'whoosh'],[43.2,'land'],[44.6,'pop']].forEach(([t,type])=>ev.push({t,type,v:900}));
   [[.15],[1.1],[3.1],[5.2],[8.7],[12.1],[15.6],[20.2],[22.3],[25.0],[27.2],[30.4],[33.4],[39.3],[43.2],[44.6]].forEach(([t])=>ev.push({t,type:'text'}));
   for(let i=0;i<14;i++)ev.push({t:1.05+i*.075*(1+i*.07),type:'hop'});for(let i=0;i<12;i++)ev.push({t:12.0+i*.12*(1+i*.1),type:'hop'});
-  ev.forEach(e=>e.o=e.t);return ev.sort((a,b)=>a.o-b.o)};
+  ev.forEach(e=>e.o=iW(e.t));return ev.sort((a,b)=>a.o-b.o)};
 window.ready=(async()=>{for(const k in IMG)await IMG[k].decode();for(const w of [600,650,700,800,900])await document.fonts.load(`${w} 100px "Inter Display"`,'АБВЁЙ abc 0123?');prepare();window.frame(0,1);return true})();
 </script></body></html>

@@ -3,7 +3,7 @@ import numpy as np, wave, sys
 from scipy.signal import butter, sosfilt
 
 SR = 44100
-DUR = 47.0
+DUR = 46.6
 N = int(SR * DUR)
 L = np.zeros(N); R = np.zeros(N)
 rs = np.random.default_rng(1)
@@ -87,7 +87,7 @@ bass *= .12 * np.clip(t / 4.0, 0, 1)
 L += pad + bass; R += pad + bass
 
 def beat_on(x):
-    return (0.5 <= x < 2.1) or (3.2 <= x < 26.8) or (27.4 <= x < 42.5) or (43.2 <= x < 45.8)
+    return (0.5 <= x < 4.9) or (5.6 <= x < 24.2) or (24.5 <= x < 41.0) or (42.8 <= x < 45.5)
 bt = 0.5
 while bt < DUR:
     if beat_on(bt):
