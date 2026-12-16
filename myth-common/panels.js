@@ -27,8 +27,8 @@ function renderPanel(i, P, t, offY, hh) {
   ensureSize(hh); camera.fov = cam.fov; camera.updateProjectionMatrix();
   const shk = 0.03 * pulse(t, D1, 0.3) + 0.08 * pulse(t, P.outT, 0.3) + 0.012; const kk = Math.floor(t * 60);
   camera.position.set(cam.cp[0] + (rnd(kk + i) - 0.5) * shk, cam.cp[1] + (rnd(kk + 3 + i) - 0.5) * shk, cam.cp[2]); camera.lookAt(...cam.look);
-  bloom.strength = BLOOM; composer.render(); octx.drawImage(renderer.domElement, 0, offY, W, hh);
-  octx.save(); octx.beginPath(); octx.rect(0, offY, W, hh); octx.clip(); HH = hh; OFFY = offY; T_ = t;
+  if (!window.BG2D) { bloom.strength = BLOOM; composer.render(); octx.drawImage(renderer.domElement, 0, offY, W, hh); }
+  octx.save(); octx.beginPath(); octx.rect(0, offY, W, hh); octx.clip(); HH = hh; OFFY = offY; T_ = t; if (window.BG2D) BG2D(t, P);
   drawFx(t); if (window.TOON) TOON(t, 0, P); drawClipped(P.ch, t); if (window.TOON) TOON(t, 1, P); drawFx2(t); if (window.PANEL_POST) PANEL_POST(P, t, offY, hh);
   const v = octx.createRadialGradient(W / 2, offY + hh / 2, hh * 0.25, W / 2, offY + hh / 2, Math.max(W, hh) * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); octx.fillStyle = v; octx.fillRect(0, offY, W, hh);
   octx.restore();
@@ -47,7 +47,7 @@ window.renderFrame = function (t) {
       for (const [a, b, s, c] of CAPS3) text(s, W / 2, 268, 36, 800, c, 4, prog(t, a, a + 0.2) * (1 - prog(t, b - 0.2, b)), 'center', c === '#ff2a3d' ? 'rgba(255,42,61,.8)' : 'rgba(0,0,0,.9)'); }
     overlay('#fff', 0.35 * pulse(t, D1, 0.25));
   } else {
-    fx = []; fx2 = []; const cam = FINAL_WORLD(t); render3D(cam, 0.06 * pulse(t, D2, 0.4) + 0.025 + SHAKE(t), BLOOM + 0.1);
+    fx = []; fx2 = []; const cam = FINAL_WORLD(t); render3D(cam, 0.06 * pulse(t, D2, 0.4) + 0.025 + SHAKE(t), BLOOM + 0.1); if (window.BG2D) BG2D(t, null);
     drawFx(t); if (window.TOON) TOON(t, 0, null); drawClipped(FINAL_CH, t); if (window.TOON) TOON(t, 1, null); drawFx2(t); if (window.POST) POST(t); vignette(0.5);
     if (!CLEAN) { const hy = TT ? 230 : 190; ppill(FINAL_PILL, hy, RED, prog(t, D2 + 0.1, D2 + 0.3) * (1 - prog(t, 38.6, 39.2)), lerp(1.4, 1, easeOut(prog(t, D2 + 0.1, D2 + 0.45))), FINAL_PILL.length * 34 + 120);
       text(FINAL_SUB, W / 2, hy + 95, 32, 800, 'rgba(255,255,255,.9)', 5, prog(t, D2 + 0.4, D2 + 0.7) * (1 - prog(t, 38.6, 39.2)), 'center', 'rgba(0,0,0,.9)');
