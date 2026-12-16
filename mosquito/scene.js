@@ -457,7 +457,7 @@ function timeChip(t, label, dayK) {
 }
 
 // субтитры: [start, end, text, выделенное слово, цвет]
-const CAPS = [
+const CAPS = window.CAPS_OVERRIDE || [
   [0.2, 1.7, 'КОЛЕСО РЕШАЕТ', 'РЕШАЕТ', '#ffd23f'],
   [1.7, 3.3, 'КЕМ ТЫ СТАНЕШЬ', 'СТАНЕШЬ', '#4fd1ff'],
   [3.3, 5.2, 'КРУТИМ!', 'КРУТИМ!', '#ff5d73'],
@@ -582,13 +582,13 @@ function sceneFemale(t) {
   const lt = t - 24;
   ctx.fillStyle = lg(0, 0, 0, H, ['#3b2a8a', '#c4569b', '#ff9a6b']); ctx.fillRect(0, 0, W, H);
   const r = rng(2); for (let i = 0; i < 40; i++) { circ(r() * W, r() * H, 8 + r() * 14); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill(); }
-  if (lt < 3.6) {
-    const fem = lt > 1.8;
-    mosquito(560, 900 + Math.sin(t * 3) * 14, 2.2, { t, fly: 1, female: fem, growl: lt < 1.8, look: lt < 1.8 ? [0, 8] : [6, 0] });
-    if (lt < 1.8) { text('УРРР...', 330 + Math.sin(t * 40) * 4, 1150, 90, '#ffd23f', { font: 'Russo', lw: 14, rot: -0.1 }); }
-    badge(540, 400, 80, '♀ САМКА', '#ff5d8f', seg(lt, 1.9, 2.2));
+  if (lt < 4.0) {
+    const fem = lt > 2.9;
+    mosquito(560, 900 + Math.sin(t * 3) * 14, 2.2, { t, fly: 1, female: fem, growl: lt < 2.9, look: lt < 2.9 ? [0, 8] : [6, 0] });
+    if (lt > 0.9 && lt < 2.9) { text('УРРР...', 330 + Math.sin(t * 40) * 4, 1150, 90, '#ffd23f', { font: 'Russo', lw: 14, rot: -0.1 }); }
+    badge(540, 400, 80, '♀ САМКА', '#ff5d8f', seg(lt, 2.9, 3.2));
   } else {
-    const k1 = seg(lt, 3.6, 3.95), k2 = seg(lt, 7.6, 7.95);
+    const k1 = seg(lt, 4.0, 4.35), k2 = seg(lt, 7.6, 7.95);
     // карточка самки
     save(() => {
       const b = back(k1); ctx.translate(290, 860); ctx.scale(b, b); ctx.rotate(-0.04);
@@ -598,7 +598,7 @@ function sceneFemale(t) {
       // капля
       save(() => { ctx.translate(-10, 130); const p = 1 + 0.06 * Math.sin(t * 6); ctx.scale(p, p); ctx.beginPath(); ctx.moveTo(0, -80); ctx.bezierCurveTo(60, 0, 60, 70, 0, 70); ctx.bezierCurveTo(-60, 70, -60, 0, 0, -80); fs('#ff2a4a', 8); ell(-18, 20, 10, 18, .3); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill(); });
       text('КРОВЬ', 0, 280, 70, '#fff', { lw: 12 });
-      if (lt > 5.6) { const e = back(seg(lt, 5.6, 5.9)); for (let i = 0; i < 3; i++) save(() => { ctx.translate(130, 60 + i * 70); ctx.scale(e, e); ell(0, 0, 22, 32); fs('#fff6dc', 6); }); }
+      if (lt > 6.0) { const e = back(seg(lt, 6.0, 6.3)); for (let i = 0; i < 3; i++) save(() => { ctx.translate(130, 60 + i * 70); ctx.scale(e, e); ell(0, 0, 22, 32); fs('#fff6dc', 6); }); }
     });
     save(() => {
       const b = back(k2); ctx.translate(790, 900); ctx.scale(b, b); ctx.rotate(0.04);
@@ -613,7 +613,7 @@ function sceneFemale(t) {
       });
       text('НЕКТАР', 0, 280, 70, '#fff', { lw: 12 });
     });
-    if (lt > 6.2 && lt < 7.6) badge(540, 1330, 60, 'ЯЙЦАМ НУЖЕН БЕЛОК', '#7e5bef', seg(lt, 5.6, 5.9));
+    if (lt > 6.0 && lt < 7.6) badge(540, 1330, 60, 'ЯЙЦАМ НУЖЕН БЕЛОК', '#7e5bef', seg(lt, 6.0, 6.3));
   }
   timeChip(t, '19:00', 0.72);
 }
