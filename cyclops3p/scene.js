@@ -62,7 +62,7 @@ function drawSheep(front) { for (const s of SHEEP) { if ((s.z > RZ + 0.2) !== fr
     for (const lx of [-0.22, 0.22]) for (const dz of [0, 1]) { const a = scrW(s.x + lx + (dz ? 0.05 : 0), 0.35, s.z), sw = Math.sin(s.ph + lx * 9 + dz * 3) * 0.08; const b = scrW(s.x + lx + sw, 0.02, s.z); tcap([[a.x, a.y], [b.x, b.y]], 0.06 * k, BK); }
     const bob = Math.abs(Math.sin(s.ph)) * 0.03; for (const [ox, oy, rr] of [[-0.25, 0.05, 0.2], [0, 0.12, 0.23], [0.22, 0.05, 0.2], [-0.12, -0.08, 0.19], [0.12, -0.08, 0.19]]) { const c = scrW(s.x + ox, 0.55 + oy + bob, s.z); tell(c.x, c.y, rr * k, rr * k * 0.9, 0, oy > 0.1 ? W0 : SH); }
     const hd = scrW(s.x + 0.42, 0.62 - 0.25 * s.graze + bob, s.z); tell(hd.x, hd.y, 0.12 * k, 0.15 * k, -0.4, BK); tell(hd.x - 0.08 * k, hd.y - 0.08 * k, 0.07 * k, 0.04 * k, 0.6, BK);
-    tdo(() => { octx.fillStyle = '#fff'; octx.beginPath(); octx.arc(hd.x + 0.04 * k, hd.y - 0.03 * k, 0.03 * k, 0, 7); octx.fill(); }); } tend(3); }
+    tdo(() => { octx.fillStyle = '#fff'; octx.beginPath(); octx.arc(hd.x + 0.04 * k, hd.y - 0.03 * k, 0.03 * k, 0, 7); octx.fill(); }); tend(3); } }
 // ---------- runners ----------
 const CUPP = t => ({ lean: -0.15, head: -0.3, L: [0.25, -0.1, 0.16], R: [-0.15, 0, 0.16], aL: [2.4, 0.5, 2.2 + 0.1 * Math.sin(t * 20), 0], aR: [2.4, 0.5, 2.2 + 0.1 * Math.sin(t * 20 + 1), 0] });
 const crouch = p => ({ ...p, lean: 0.75, py: -0.16, head: -0.55, L: [p.L[0] + 0.55, p.L[1] - 0.8, 0.12], R: [p.R[0] + 0.55, p.R[1] - 0.8, 0.12], aL: [0.6, 0.2, 0.8, 0], aR: [0.6, 0.2, 0.8, 0] });
