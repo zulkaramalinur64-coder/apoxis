@@ -37,3 +37,24 @@ window.coverB = function () {
   save(() => { ctx.translate(540, 1690); rr(-360, -70, 720, 140, 40); fs('#ffd23f', 12); text('КОЛЕСО ЖИВОТНЫХ', 0, 6, 78, '#1b1433', { lw: 0, shadow: false }); });
   vignette(0.35);
 };
+window.coverC = function () {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const t = 0.11; // момент, когда сектор комара светится ярче всего
+  wheelBg(t);
+  confetti(0.35, 0, 3);
+  drawWheel(t, 0, { speed: 0, win: true });
+  wheelTitle(5, null);
+  // большая стрелка на комара
+  save(() => {
+    const path = () => { ctx.beginPath(); ctx.moveTo(990, 1250); ctx.bezierCurveTo(1060, 950, 960, 720, 760, 680); };
+    path(); st(56); path(); st(34, '#ff3b5c');
+    ctx.translate(735, 676); ctx.rotate(Math.atan2(680 - 720, 760 - 960) + PI);
+    ctx.beginPath(); ctx.moveTo(-70, 0); ctx.lineTo(40, -62); ctx.lineTo(40, 62); ctx.closePath(); fs('#ff3b5c', 12);
+  });
+  // крупный комар рядом с сектором
+  circ(540, 690, 150); ctx.fillStyle = 'rgba(255,240,170,.35)'; ctx.fill();
+  circ(540, 690, 118); fs(rg(540, 690, 10, 120, ['#fff6d6', '#ffd23f']), 10);
+  mosquito(555, 690, 0.62, { t: 1, fly: 1, female: true, look: [4, 2] });
+  save(() => { ctx.translate(540, 1610); ctx.rotate(-0.03); rr(-400, -95, 800, 190, 50); fs(lg(0, -95, 0, 95, ['#ff7b8e', '#d92b52']), 12); text('ВЫПАЛ КОМАР!', 0, 6, 96, '#fff', { font: 'Russo', lw: 16 }); });
+  vignette(0.3);
+};
