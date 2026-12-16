@@ -1,0 +1,16 @@
+"""CYCLOPS (3 panels) SFX only. usage: python3 sfx.py silence.wav out.wav"""
+import sys; sys.path.insert(0, '../myth-common')
+from sfxlib import *
+panel_base([11.0, 19.6, 99], seed=29)
+for tt in np.arange(0.3, 33.0, 0.5): put(tt, step(0.8), 0.12)
+for tt in np.arange(1.0, 39.0, 4.0): put(tt, bandpass(bandnoise(int(3 * SR), 200, 1800), 200, 1800) * env(int(3 * SR), 1.0, 2, 1.5), 0.04)
+for tt in np.arange(2.0, 33.0, 3.0): put(tt, thud(), 0.12)
+put(8.9, coin(), 0.3); [put(tf, shutter(), 0.45) for tf in (9.85, 10.15, 10.45)]; put(9.35, growl(0.8, 85, 1), 0.3)
+put(9.9, scrape(0.5), 0.3); put(10.4, whoosh(0.5, 200, 2000), 0.45); put(10.5, roar(0.7, 100, 2, 0.6), 0.35); put(11.0, hit(0.8, 45), 0.7); put(11.0, crunch(3), 0.4)
+for k in range(4): put(16.6 + k * 0.55, blip(500 + 80 * (k % 2), 0.12), 0.2)
+put(17.9, roar(1.0, 90, 4, 0.7), 0.45); [put(18.45 + k * 0.38, thud(), 0.5) for k in range(3)]; put(19.5, hit(0.3, 120), 0.35); put(19.6, whoosh(0.6, 300, 2500), 0.35)
+put(27.5, growl(1.2, 80, 5), 0.35); put(28.7, blip(350, 0.25), 0.15); put(31.0, growl(1.6, 70, 6), 0.35)
+put(33.3, blip(340, 0.3), 0.15); put(34.0, growl(0.9, 95, 7), 0.3)
+for tt in np.arange(35.3, 39.2, 0.4): put(tt, step(1.0), 0.28)
+for tt in np.arange(35.5, 39.2, 0.9): put(tt, thud(), 0.12)
+myth_write(sys.argv[2])
