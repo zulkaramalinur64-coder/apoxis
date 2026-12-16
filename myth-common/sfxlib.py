@@ -217,7 +217,7 @@ def fire(dur, seed=0):
     return b * 0.8 + crackle(dur, seed) * 0.6
 
 def splash():
-    n = int(0.9 * SR); return bandpass(bandnoise(n, 200, 8000), 300, 6000) * env(n, 0.005, 0.5, 3) + hit(0.3, 80)[:n] * 0.4
+    n = int(0.9 * SR); return bandpass(bandnoise(n, 200, 8000), 300, 6000) * env(n, 0.005, 0.5, 3) + np.pad(hit(0.3, 80), (0, n))[:n] * 0.4
 
 def chime(f=880, dur=1.5):
     t = np.arange(int(dur * SR)) / SR; return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t * d) for m, a, d in ((1, 1, 2.5), (2.01, 0.4, 4), (3.02, 0.2, 6)))
@@ -258,3 +258,19 @@ def myth_write(out_path, gain=0.85):
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((mix * 32767).astype(np.int16).tobytes())
     print('ok peak', round(float(peak), 3))
+
+def panel_base(outs, seed=1, step_dt=0.19):
+    """3-panel format: footsteps of the runners still in the race, panel-out stingers, drops, low point"""
+    r = np.random.default_rng(seed)
+    n = int(40 * SR); put(0, lowpass(bandnoise(n, 30, 400), 160), 0.05)
+    for tt in np.arange(0.2, 32.78, step_dt):
+        k = sum(1 for o in outs if o > tt)
+        for j in range(k): put(tt + 0.05 * j + 0.01 * r.random(), step(0.7 + 0.3 * r.random()), 0.14, (j - 1) * 0.4)
+    for tt in np.arange(23.6, 26.6, 0.55): put(tt, breath(0.3, 2), 0.16, -0.2)
+    for tt in np.arange(27.5, 32.7, 0.42): put(tt, breath(0.35, 3), 0.22, -0.2)
+    for o in outs:
+        if o < 33: put(o - 0.25, sting(int(o)), 0.55); put(o + 0.6, stamp(), 0.45)
+    for tt in np.arange(28.0, 32.7, 0.8): put(tt, hit(0.3, 48), 0.45); put(tt + 0.2, hit(0.3, 48), 0.3)
+    n = int(2.6 * SR); put(30.2, bandnoise(n, 200, 6000) * np.linspace(0, 1, n) ** 2, 0.15)
+    put(5.0, hit(1.0, 48), 0.7); put(5.0, whoosh(0.5, 200, 8000)[::-1], 0.2)
+    put(33.0, hit(1.3, 45), 0.85); put(33.0, whoosh(0.6, 200, 8000)[::-1], 0.25)
