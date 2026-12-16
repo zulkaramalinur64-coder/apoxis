@@ -30,7 +30,7 @@ function text(s, x, y, size, fill, opts = {}) {
   if (opts.rot) { ctx.translate(x, y); ctx.rotate(opts.rot); x = 0; y = 0; }
   if (opts.shadow !== false) { ctx.fillStyle = 'rgba(10,5,30,.55)'; ctx.fillText(s, x + size * .05, y + size * .08); }
   ctx.lineWidth = opts.lw ?? size * .16; ctx.strokeStyle = opts.stroke || OL; ctx.lineJoin = 'round';
-  if (ctx.lineWidth > 0) ctx.strokeText(s, x, y);
+  if ((opts.lw ?? 1) > 0) ctx.strokeText(s, x, y);
   ctx.fillStyle = fill; ctx.fillText(s, x, y);
   ctx.restore();
 }
