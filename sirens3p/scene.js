@@ -33,7 +33,7 @@ function makeSiren(i) { const s = makeGiant({ s: 1.75, mat: sirSkin, torsoR: 0.0
   for (const sd of ['L', 'R']) s.legs[sd].hip.visible = false;
   s.tail = makeChain(16, sirTail); s.fin = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.7, 3), finM); s.fin.scale.z = 0.15; scene.add(s.fin); return s; }
 const SIR = [makeSiren(0), makeSiren(1)];
-function poseSiren(s, x, y, z, t, o = {}) { const sing = o.sing || 0, rage = o.rage || 0, reach = o.reach || 0, lunge = o.lunge || 0;
+function poseSiren(s, x, y, z, t, o = {}) { s.st = o; const sing = o.sing || 0, rage = o.rage || 0, reach = o.reach || 0, lunge = o.lunge || 0;
   const p = { lean: 0.1 - 0.25 * sing + 0.4 * lunge, head: -0.15 - 0.15 * sing + 0.2 * rage, L: [0, 0], R: [0, 0],
     aL: [0.4 + 0.5 * sing + 1.6 * reach + 0.3 * Math.sin(t * 2), 0.9 + 0.3 * sing, 0.5 - 0.3 * reach, 0], aR: [0.3 + 0.6 * sing + 1.7 * reach + 0.3 * Math.sin(t * 2 + 1), 0.9 + 0.3 * sing, 0.6 - 0.3 * reach, 0] };
   applyPose(s, p); orient(s, o.fwd || [0.25, 0, 1]); s.root.position.set(x, y, z); s.root.updateMatrixWorld(true);
@@ -113,3 +113,21 @@ const CAPS3 = [[0.4, 4.75, 'RUN THE SHORE. DON\'T LISTEN.', '#fff'], [5.1, 7.5, 
   [15.6, 19.8, 'EGO THINKS IT CAN HANDLE IT.', '#d3a6ff'], [20.0, 23.3, 'IT COULDN\'T.', '#d3a6ff'], [23.5, 27.6, 'DISCIPLINE CAN\'T HEAR THEM.', '#ffb0b8'], [27.8, 32.75, 'NOW THEY WANT HIM BADLY...', '#ff2a3d']];
 const FINAL_PILL = 'DISCIPLINE', FINAL_SUB = 'EARS SHUT. EYES FORWARD.';
 const FINAL_TEXT = [[33.4, 35.0, 'THE SONG NEVER REACHED HIM.', '#fff', 40, 160], [35.3, 39.2, "DON'T LISTEN. KEEP MOVING.", RED, 52, 170]];
+// ---------- 2D toon sirens ----------
+SIR.forEach(s => { hideMeshes(s.root); hideMeshes(s.tail.g); s.fin.visible = false; });
+function drawSiren(s, t) { if (!s.root.visible) return; const o = s.st || {}; const rage = o.rage || 0, sing = o.sing || 0;
+  const pel = WPo(s.pelvis); const clipW = pel.z < -2.0; let cy = null; if (clipW) cy = SP(new THREE.Vector3(pel.x, 0.04, pel.z)).y;
+  const SK = rage > 0.5 ? '#8fc8c4' : '#a8e4dc', HR = '#6a3ac0', TLc = '#2aa89a', FIN = '#5ae0c8';
+  toonGiant(s, { col: SK, legs: false, shadow: false, armW: 0.075, hipW: 0.2, chestW: 0.2, neckW: 0.09, headR: 0.16,
+    back: C => { const pts = chainPts(s.tail); tcap(pts.map(PS), pts.map((p, i) => 2 * s.tail.L[i].scale.x * kAt(SP(p))), TLc);
+      const e = pts[pts.length - 1], e2 = pts[pts.length - 3]; const a = PS(e), b = PS(e2); const dx = a[0] - b[0], dy = a[1] - b[1], L = Math.hypot(dx, dy) || 1; const fl = C.m(0.32), fw = C.m(0.22) * (1 + 0.2 * Math.sin(t * 6));
+      tpoly([[a[0] - dx / L * C.m(0.05), a[1] - dy / L * C.m(0.05)], [a[0] + dx / L * fl - dy / L * fw, a[1] + dy / L * fl + dx / L * fw], [a[0] + dx / L * fl * 0.6, a[1] + dy / L * fl * 0.6], [a[0] + dx / L * fl + dy / L * fw, a[1] + dy / L * fl - dx / L * fw]], FIN);
+      // long hair flowing behind
+      const H = WPo(s.headG); const hp = s.hairBack.map(h => PS(WPo(h))); const top = PS(H.clone().add(new THREE.Vector3(0, 0.12 * C.s, 0))); const mid = hp[2]; const end = [mid[0] - C.fs * C.m(0.15), mid[1] + C.m(0.32)];
+      tcap([top, [ (top[0] + mid[0]) / 2 - C.fs * C.m(0.08), (top[1] + mid[1]) / 2 ], mid, end], [C.m(0.34), C.m(0.3), C.m(0.22), C.m(0.08)], HR); },
+    mid: C => { for (const k of [-1, 1]) { const c = PS(C.pel.clone().lerp(C.nk, 0.72)); tell(c[0] + k * C.m(0.06) + C.fs * C.m(0.04), c[1], C.m(0.05), C.m(0.045), 0, '#ff8ac8'); } },
+    head: C => { const { H, r } = C; tell(H[0] - C.fs * r * 0.2, H[1] - r * 0.35, r * 1.1, r * 0.75, 0, HR); tell(H[0], H[1], r, r * 1.05, 0, SK);
+      toonFace(C, { eye: rage > 0.5 ? '#ff4040' : '#ff9ae0', glow: rage > 0.5 ? 'rgba(255,40,40,1)' : 'rgba(255,120,220,1)', glowK: 0.8, slit: rage > 0.5, brow: rage > 0.5, mouth: true, open: Math.max(sing * (0.5 + 0.3 * Math.sin(t * 9)), rage), smile: rage < 0.5, fangs: rage > 0.5 }); } });
+  if (clipW) { octx.save(); octx.beginPath(); octx.rect(0, 0, W, cy); octx.clip(); tend(3); octx.restore(); } else tend(3); }
+function TOON(t, ph) { if (ph === 0) SIR.forEach(s => drawSiren(s, t)); }
+window.TOON = TOON;

@@ -382,7 +382,7 @@ let fx2 = [];   // fx drawn above the stickmen
 const say = (c, s, a = 1, col = '#fff') => { if (a > 0.01) fx2.push(['say', c, s, a, col]); };
 FXK.say = (f, t) => { const [, c, s, a, col] = f; if (!c.root.visible) return; const q = scr(c.neck, 0, 0.17, 0); if (q.z > 1) return; const k = kAt(q); const x = q.x + 0.25 * k, y = q.y - 0.42 * k;
   octx.save(); octx.globalAlpha = a; octx.font = `900 ${Math.round(clamp(0.13 * k, 24, 40))}px ${FONT}`; const w = octx.measureText(s).width + 26, h = clamp(0.13 * k, 24, 40) * 1.5;
-  octx.fillStyle = 'rgba(255,255,255,.95)'; octx.strokeStyle = DARK; octx.lineWidth = 3; octx.beginPath(); octx.roundRect(x - 10, y - h / 2, w, h, h / 2); octx.moveTo(x + 6, y + h / 2 - 2); octx.lineTo(x - 8, y + h / 2 + 14); octx.lineTo(x + 22, y + h / 2 - 2); octx.fill(); octx.stroke();
+  octx.fillStyle = col === '#fff' ? 'rgba(255,255,255,.95)' : col; octx.strokeStyle = DARK; octx.lineWidth = 3; octx.beginPath(); octx.roundRect(x - 10, y - h / 2, w, h, h / 2); octx.moveTo(x + 6, y + h / 2 - 2); octx.lineTo(x - 8, y + h / 2 + 14); octx.lineTo(x + 22, y + h / 2 - 2); octx.fill(); octx.stroke();
   octx.fillStyle = '#0a0a0c'; octx.textBaseline = 'middle'; octx.fillText(s, x + 3, y + 1); octx.restore(); };
 FXK.notes = (f, t) => { const [, x, y, z, a = 1, col = '#ff9ad8', n = 6] = f; octx.save(); for (let i = 0; i < n; i++) { const p = (t * 0.6 + rnd(i + 3)) % 1; const q = scrW(x + Math.sin(t * 2 + i) * 0.4 + (rnd(i) - 0.5) * 1.2, y + p * 2.2, z + (rnd(i + 1) - 0.5)); if (q.z > 1) continue; const k = kAt(q);
   octx.globalAlpha = a * Math.sin(p * Math.PI); octx.fillStyle = col; octx.strokeStyle = DARK; octx.lineWidth = 3; octx.shadowColor = col; octx.shadowBlur = 14; const s = clamp(0.16 * k, 10, 60);
@@ -418,7 +418,7 @@ PROPS.camera = (c, P, r, k, ol) => { const h = P.hR; const s = r * 0.7; octx.fil
   if (c.flash) { octx.save(); octx.globalCompositeOperation = 'lighter'; const g = octx.createRadialGradient(h.x, h.y, 0, h.x, h.y, r * 5); g.addColorStop(0, `rgba(255,255,255,${c.flash})`); g.addColorStop(1, 'rgba(255,255,255,0)'); octx.fillStyle = g; octx.fillRect(h.x - r * 5, h.y - r * 5, r * 10, r * 10); octx.restore(); } };
 PROPS.cup = (c, P, r, k, ol) => { const h = P.hR; const s = r * 0.55; octx.fillStyle = '#f4f0e8'; olStroke(ol, ol); octx.beginPath(); octx.moveTo(h.x - s, h.y - s); octx.lineTo(h.x + s, h.y - s); octx.lineTo(h.x + s * 0.75, h.y + s); octx.lineTo(h.x - s * 0.75, h.y + s); octx.closePath(); octx.fill(); octx.stroke(); octx.fillStyle = '#b8402a'; octx.fillRect(h.x - s * 0.9, h.y - s * 0.3, s * 1.8, s * 0.4); };
 PROPS.earmuffs = (c, P, r, k, ol) => { const H0 = P.head; octx.strokeStyle = DARK; octx.lineWidth = r * 0.3; octx.beginPath(); octx.arc(H0.x, H0.y, r * 1.02, Math.PI * 1.1, Math.PI * 1.9); octx.stroke(); octx.strokeStyle = RED; octx.lineWidth = r * 0.18; octx.stroke();
-  octx.fillStyle = RED; octx.strokeStyle = DARK; octx.lineWidth = ol; octx.beginPath(); octx.ellipse(H0.x, H0.y, r * 0.38, r * 0.48, 0, 0, 7); octx.fill(); octx.stroke(); };
+  const bk = scr(c.neck, -0.06, 0.17, 0); octx.fillStyle = RED; octx.strokeStyle = DARK; octx.lineWidth = ol; octx.beginPath(); octx.ellipse(lerp(H0.x, bk.x, 0.5), lerp(H0.y, bk.y, 0.5) + r * 0.05, r * 0.3, r * 0.4, 0, 0, 7); octx.fill(); octx.stroke(); };
 PROPS.sunglasses = (c, P, r, k, ol) => { const H0 = P.head; octx.fillStyle = '#0a0a0c'; octx.beginPath(); octx.roundRect(H0.x - r * 0.55, H0.y - r * 0.28, r * 1.1, r * 0.34, r * 0.12); octx.fill(); };
 PROPS.book = (c, P, r, k, ol) => { const h = { x: (P.hL.x + P.hR.x) / 2, y: (P.hL.y + P.hR.y) / 2 }; const s = r * 0.8; octx.fillStyle = '#7a3a24'; olStroke(ol, ol); octx.beginPath(); octx.rect(h.x - s, h.y - s * 0.7, s * 2, s * 1.4); octx.fill(); octx.stroke(); octx.fillStyle = '#f4ecd8'; octx.fillRect(h.x - s * 0.9, h.y - s * 0.6, s * 0.85, s * 1.2); octx.fillRect(h.x + s * 0.05, h.y - s * 0.6, s * 0.85, s * 1.2); };
 PROPS.map = (c, P, r, k, ol) => { const h = { x: (P.hL.x + P.hR.x) / 2, y: (P.hL.y + P.hR.y) / 2 }; const s = r * 1.1; octx.fillStyle = '#e8d8a8'; olStroke(ol, ol); octx.beginPath(); octx.rect(h.x - s, h.y - s * 0.7, s * 2, s * 1.4); octx.fill(); octx.stroke(); octx.strokeStyle = RED; octx.lineWidth = 2.5; octx.setLineDash([5, 4]); octx.beginPath(); octx.moveTo(h.x - s * 0.7, h.y + s * 0.4); octx.quadraticCurveTo(h.x, h.y - s * 0.6, h.x + s * 0.6, h.y); octx.stroke(); octx.setLineDash([]); };
@@ -541,6 +541,63 @@ window.ready = document.fonts.load('800 40px Inter').then(() => document.fonts.l
 FXK.ray = (f, t) => { const [, x0, y0, z0, x1, y1, z1, a, col = '140,255,140', w = 0.05] = f; const q0 = scrW(x0, y0, z0), q1 = scrW(x1, y1, z1); if (q0.z > 1 || q1.z > 1 || a <= 0) return; const k = (kAt(q0) + kAt(q1)) / 2;
   octx.save(); octx.globalCompositeOperation = 'lighter'; octx.lineCap = 'round'; for (const [ww, aa] of [[6, 0.15], [2.5, 0.35], [1, 0.9]]) { octx.strokeStyle = `rgba(${col},${aa * a})`; octx.lineWidth = Math.max(2, w * k * ww); octx.beginPath(); octx.moveTo(q0.x, q0.y); octx.lineTo(q1.x, q1.y); octx.stroke(); }
   for (const q of [q0, q1]) { const r = Math.max(8, 0.25 * kAt(q)); const g = octx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r); g.addColorStop(0, `rgba(255,255,255,${0.9 * a})`); g.addColorStop(0.3, `rgba(${col},${0.6 * a})`); g.addColorStop(1, `rgba(${col},0)`); octx.fillStyle = g; octx.fillRect(q.x - r, q.y - r, 2 * r, 2 * r); } octx.restore(); };
+// ================= 2D TOON CREATURES: flat colour + thick dark outline, drawn over the 3D world (house stickman style) =================
+const TOL = '#0a0c10';
+const WPo = o => o.getWorldPosition(new THREE.Vector3());
+const SP = v => scrW(v.x, v.y, v.z);
+const PS = v => { const q = SP(v); return [q.x, q.y]; };
+function hideMeshes(o) { o.traverse(m => { if (m.isMesh) m.visible = false; }); }
+let TS = [];
+const tbegin = () => { TS = []; };
+// tapered polyline -> outlined polygon. pts: screen [[x,y]], w: px number | array | fn(u)
+function tcapPts(sp, w) { const n = sp.length; const W_ = i => typeof w === 'number' ? w : Array.isArray(w) ? w[i] : w(i / (n - 1)); const L = [], Rr = [];
+  for (let i = 0; i < n; i++) { const a = sp[Math.max(0, i - 1)], b = sp[Math.min(n - 1, i + 1)]; let dx = b[0] - a[0], dy = b[1] - a[1]; const ln = Math.hypot(dx, dy) || 1; dx /= ln; dy /= ln; const ww = W_(i) / 2; L.push([sp[i][0] - dy * ww, sp[i][1] + dx * ww]); Rr.push([sp[i][0] + dy * ww, sp[i][1] - dx * ww]); }
+  const e = sp[n - 1], st = sp[0], we = W_(n - 1) / 2, ws = W_(0) / 2, out = [...L]; const a1 = Math.atan2(L[n - 1][1] - e[1], L[n - 1][0] - e[0]);
+  for (let i = 1; i < 8; i++) { const an = a1 - Math.PI * i / 8; out.push([e[0] + Math.cos(an) * we, e[1] + Math.sin(an) * we]); } out.push(...Rr.reverse());
+  const a2 = Math.atan2(Rr[n - 1][1] - st[1], Rr[n - 1][0] - st[0]); for (let i = 1; i < 8; i++) { const an = a2 - Math.PI * i / 8; out.push([st[0] + Math.cos(an) * ws, st[1] + Math.sin(an) * ws]); } return out; }
+const tcap = (sp, w, col, o = {}) => (TS.push({ p: tcapPts(sp, w), col, ...o }), TS[TS.length - 1]);
+const tpoly = (pts, col, o = {}) => (TS.push({ p: pts, col, ...o }), TS[TS.length - 1]);
+const tell = (x, y, rx, ry, rot, col, o = {}) => (TS.push({ e: [x, y, rx, ry, rot], col, ...o }), TS[TS.length - 1]);
+const tdo = fn => TS.push({ fn });  // custom draw call (details), in order
+function tpath(s) { octx.beginPath(); if (s.e) octx.ellipse(s.e[0], s.e[1], Math.max(0.1, s.e[2]), Math.max(0.1, s.e[3]), s.e[4], 0, 7); else { octx.moveTo(s.p[0][0], s.p[0][1]); for (let i = 1; i < s.p.length; i++) octx.lineTo(s.p[i][0], s.p[i][1]); octx.closePath(); } }
+function tend(ol, glow, alpha = 1) { octx.save(); octx.globalAlpha *= alpha; octx.lineJoin = 'round'; octx.lineCap = 'round';
+  if (glow) { octx.shadowColor = glow; octx.shadowBlur = ol * 6; } octx.fillStyle = TOL; octx.strokeStyle = TOL; octx.lineWidth = ol * 2;
+  for (const s of TS) if (!s.fn && !s.no) { tpath(s); octx.fill(); octx.stroke(); } octx.shadowBlur = 0;
+  for (const s of TS) { if (s.fn) { octx.save(); s.fn(); octx.restore(); continue; } tpath(s); if (!s.no) { octx.strokeStyle = TOL; octx.lineWidth = ol * (s.olk || 1.6); octx.stroke(); } if (s.glow) { octx.shadowColor = s.glow; octx.shadowBlur = ol * 5; } octx.fillStyle = s.col; octx.fill(); octx.shadowBlur = 0; }
+  octx.restore(); TS = []; }
+// draw a humanoid-skeleton giant (makeGiant / makeChar) as a 2D toon. o: colours/widths (metres, unscaled) + callbacks back/mid/head/front
+function toonGiant(ch, o) { ch.root.updateMatrixWorld(true); const s = ch.root.scale.x; const pel = WPo(ch.pelvis), nk = WPo(ch.neck); const qp = SP(pel); if (qp.z > 1) return; const k = kAt(qp); const m = w => w * s * k;
+  const f = new THREE.Vector3(1, 0, 0).transformDirection(ch.root.matrixWorld); const q2 = SP(pel.clone().add(f)); const fs = clamp((q2.x - qp.x) / Math.max(1, k), -1, 1);
+  const sides = ['L', 'R'].map(sd => ({ sd, d: WPo(ch.legs[sd].hip).distanceTo(camera.position) + WPo(ch.arms[sd].sho).distanceTo(camera.position) })).sort((a, b) => b.d - a.d).map(a => a.sd);
+  const C = { ch, s, k, m, fs, f, pel, nk, sides, ol: Math.max(3, (o.olW || 0.022) * k * s / 2.5 * 2.5) };
+  const ol = Math.max(2.5, 0.05 * k * Math.min(s, 3) / 2.2);  C.ol = ol;
+  const legC = o.legCol || o.col, armC = o.armCol || o.col;
+  const drawLeg = sd => { if (o.legs === false) return; const L = ch.legs[sd]; const h = WPo(L.hip), kn = WPo(L.knee), ft = WPo(L.foot); const toe = ft.clone().add(f.clone().multiplyScalar((o.footL || 0.12) * s)); toe.y = Math.max(toe.y, ft.y - 0.02);
+    tcap([h, kn, ft].map(PS), [m(o.legW || 0.12), m((o.legW || 0.12) * 0.85), m((o.legW || 0.12) * 0.65)], sd === sides[0] ? (o.legCol2 || shade(legC)) : legC); if (o.feet !== false) tcap([ft, toe].map(PS), m((o.legW || 0.12) * 0.7), o.footCol || (sd === sides[0] ? shade(legC) : legC)); };
+  const drawArm = sd => { if (o.arms === false) return; const A = ch.arms[sd]; const a = WPo(A.sho), e = WPo(A.el), hd = WPo(A.hand); const aw = o.armW || 0.09;
+    tcap([a, e, hd].map(PS), [m(aw), m(aw * 0.85), m(aw * 0.7)], sd === sides[0] ? (o.armCol2 || shade(armC)) : armC); const hp = PS(hd); tell(hp[0], hp[1], m(aw * 0.62), m(aw * 0.62), 0, o.handCol || (sd === sides[0] ? shade(armC) : armC)); if (o.hand) o.hand(C, sd, hd, sd === sides[0]); };
+  if (o.shadow !== false) { const g = SP(new THREE.Vector3(pel.x, 0.02, pel.z)); tdo(() => { octx.globalAlpha *= 0.3; octx.fillStyle = '#000'; octx.beginPath(); octx.ellipse(g.x, g.y, m(o.shadowR || 0.35), m((o.shadowR || 0.35) * 0.12), 0, 0, 7); octx.fill(); }); }
+  if (o.back) o.back(C); drawLeg(sides[0]); drawArm(sides[0]); if (o.behind) o.behind(C);
+  const mid = pel.clone().lerp(nk, 0.6); const top = nk.clone(); const tw = [m(o.hipW || 0.2), m(o.chestW || 0.26), m(o.neckW || 0.15)];
+  C.torso = tcap([pel, mid, top].map(PS), tw, o.bodyCol || o.col); if (o.mid) o.mid(C);
+  drawLeg(sides[1]); const H = WPo(ch.headG); C.H = PS(H); C.Hw = H; C.r = m(o.headR || 0.15); if (o.head) o.head(C); drawArm(sides[1]); if (o.front) o.front(C);
+  return C; }
+function shade(col, k = 0.78) { const c = new THREE.Color(col); c.multiplyScalar(k); return '#' + c.getHexString(); }
+function greyed(col, g) { if (!g) return col; const c = new THREE.Color(col), gr = new THREE.Color('#8e8a82'); return '#' + c.lerp(gr, g).getHexString(); }
+// a chain of world points (makeChain) -> tapered toon capsule, widths from mesh scale (radius) in perspective
+function chainPts(ch) { return ch.L.map(mm => mm.position.clone()); }
+function toonChain(pts, radFn, col, o = {}) { const sp = pts.map(PS); const w = pts.map((p, i) => 2 * radFn(i / (pts.length - 1)) * kAt(SP(p))); return tcap(sp, w, col, o); }
+// generic cartoon face on a round head: eyes shifted toward the facing side, angry brows, mouth (+fangs)
+function toonFace(C, o = {}) { const { H, r, fs } = C; const g = o.grey || 0; const sh = fs * (o.shift ?? 0.32), sep = (o.sep ?? 0.34) * (1 - 0.35 * Math.abs(fs)), ey = (o.ey ?? -0.08);
+  tdo(() => { octx.lineCap = 'round'; const eyes = [-1, 1].map(s2 => [sh + s2 * sep, ey]);
+    for (const [ex, yy] of eyes) { const x = H[0] + ex * r, y = H[1] + yy * r, er = r * (o.eyeR || 0.17);
+      octx.fillStyle = g > 0.5 ? '#d8d4cc' : (o.eye || '#fff'); octx.shadowColor = o.glow || 'rgba(0,0,0,0)'; octx.shadowBlur = g > 0.5 ? 0 : (o.glowK || 0) * r; octx.beginPath(); octx.ellipse(x, y, er, er * (o.eyeH || 0.85), 0, 0, 7); octx.fill(); octx.shadowBlur = 0;
+      octx.strokeStyle = TOL; octx.lineWidth = Math.max(2, r * 0.06); octx.stroke();
+      octx.fillStyle = o.pupil || TOL; octx.beginPath(); if (o.slit) octx.ellipse(x + fs * er * 0.3, y, er * 0.22, er * 0.7, 0, 0, 7); else octx.arc(x + fs * er * 0.35, y + er * 0.05, er * 0.45, 0, 7); octx.fill();
+      if (o.brow !== false) { octx.strokeStyle = TOL; octx.lineWidth = r * 0.1; const inner = ex < sh ? 1 : -1; octx.beginPath(); octx.moveTo(x - inner * er * 1.1, y - er * 1.45); octx.lineTo(x + inner * er * 1.0, y - er * (o.sad ? 1.7 : 0.95)); octx.stroke(); } }
+    if (o.mouth !== false) { const mx = H[0] + sh * r * 1.1, my = H[1] + r * (o.my ?? 0.42), mw = r * (o.mw || 0.34), op = o.open || 0; octx.fillStyle = '#3a0c10'; octx.strokeStyle = TOL; octx.lineWidth = Math.max(2, r * 0.07);
+      octx.beginPath(); octx.moveTo(mx - mw, my); octx.quadraticCurveTo(mx, my + r * (0.06 + 0.5 * op) * (o.smile === false ? 0 : 1) - (o.frown ? r * 0.14 : 0), mx + mw, my); if (op > 0.05) { octx.quadraticCurveTo(mx, my - r * 0.04, mx - mw, my); octx.fill(); } octx.stroke();
+      if (o.fangs) { octx.fillStyle = '#fff'; for (const s2 of [-0.55, 0.55]) { octx.beginPath(); octx.moveTo(mx + s2 * mw - r * 0.05, my - r * 0.01); octx.lineTo(mx + s2 * mw, my + r * (0.14 + 0.1 * op)); octx.lineTo(mx + s2 * mw + r * 0.05, my - r * 0.01); octx.closePath(); octx.fill(); octx.lineWidth = Math.max(1.5, r * 0.03); octx.stroke(); } } } }); }
 // ================= 3-PANEL MYTH LAYOUT (Stampede format): three windows, same beast, one survives =================
 // scene defines: PANELS [{name, sub, col, glow, stamp, outT, ch, meters(t)}], PANEL_WORLD(P, t) -> cam, FINAL_WORLD(t) -> cam,
 //                FINAL_CH, CAPS3 [[a,b,text,col]], FINAL_TEXT [[a,b,text,col,size,dy]], FINAL_PILL, FINAL_SUB
@@ -572,10 +629,11 @@ function renderPanel(i, P, t, offY, hh) {
   camera.position.set(cam.cp[0] + (rnd(kk + i) - 0.5) * shk, cam.cp[1] + (rnd(kk + 3 + i) - 0.5) * shk, cam.cp[2]); camera.lookAt(...cam.look);
   bloom.strength = BLOOM; composer.render(); octx.drawImage(renderer.domElement, 0, offY, W, hh);
   octx.save(); octx.beginPath(); octx.rect(0, offY, W, hh); octx.clip(); HH = hh; OFFY = offY; T_ = t;
-  drawFx(t); if (P.ch.root.visible) drawSticks([P.ch], null, t); drawFx2(t); if (window.PANEL_POST) PANEL_POST(P, t, offY, hh);
+  drawFx(t); if (window.TOON) TOON(t, 0, P); drawClipped(P.ch, t); if (window.TOON) TOON(t, 1, P); drawFx2(t); if (window.PANEL_POST) PANEL_POST(P, t, offY, hh);
   const v = octx.createRadialGradient(W / 2, offY + hh / 2, hh * 0.25, W / 2, offY + hh / 2, Math.max(W, hh) * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); octx.fillStyle = v; octx.fillRect(0, offY, W, hh);
   octx.restore();
 }
+function drawClipped(c, t) { if (!c.root.visible) return; if (c.clipY == null) { drawSticks([c], null, t); return; } c.root.updateMatrixWorld(true); const v = new THREE.Vector3(); c.pelvis.getWorldPosition(v); const e = scrW(v.x, c.clipY, v.z); octx.save(); octx.beginPath(); octx.rect(0, 0, W, e.y); octx.clip(); drawSticks([c], null, t); octx.restore(); }
 const clock = t => `0:${String(Math.floor(Math.min(t, 59))).padStart(2, '0')}`;
 window.renderFrame = function (t) {
   frameBegin(t);
@@ -590,7 +648,7 @@ window.renderFrame = function (t) {
     overlay('#fff', 0.35 * pulse(t, D1, 0.25));
   } else {
     fx = []; fx2 = []; const cam = FINAL_WORLD(t); render3D(cam, 0.06 * pulse(t, D2, 0.4) + 0.025 + SHAKE(t), BLOOM + 0.1);
-    drawFx(t); if (FINAL_CH.root.visible) drawSticks([FINAL_CH], null, t); drawFx2(t); if (window.POST) POST(t); vignette(0.5);
+    drawFx(t); if (window.TOON) TOON(t, 0, null); drawClipped(FINAL_CH, t); if (window.TOON) TOON(t, 1, null); drawFx2(t); if (window.POST) POST(t); vignette(0.5);
     if (!CLEAN) { const hy = TT ? 230 : 190; ppill(FINAL_PILL, hy, RED, prog(t, D2 + 0.1, D2 + 0.3) * (1 - prog(t, 38.6, 39.2)), lerp(1.4, 1, easeOut(prog(t, D2 + 0.1, D2 + 0.45))), FINAL_PILL.length * 34 + 120);
       text(FINAL_SUB, W / 2, hy + 95, 32, 800, 'rgba(255,255,255,.9)', 5, prog(t, D2 + 0.4, D2 + 0.7) * (1 - prog(t, 38.6, 39.2)), 'center', 'rgba(0,0,0,.9)');
       for (const [a, b, s, c, sz, dy] of FINAL_TEXT) text(s, W / 2, hy + (dy || 160), sz || 40, 900, c || '#fff', 4, prog(t, a, a + 0.3) * (1 - prog(t, b - 0.4, b)), 'center', c === RED ? REDA(.85) : 'rgba(0,0,0,.9)'); }
@@ -651,7 +709,7 @@ const TAIL = makeChain(44, tailM); const TAILB = makeChain(20, bellyM);const TFI
 const medEye = [new THREE.Vector3(), new THREE.Vector3()];
 const eyeC = () => medEye[0].clone().add(medEye[1]).multiplyScalar(0.5);
 const headW = c => { c.root.updateMatrixWorld(true); const v = new THREE.Vector3(0, 0.17, 0); c.neck.localToWorld(v); return v; };
-function poseMed(x, tm, st, rear) { const reach = 0.5 + 0.5 * Math.sin(tm * 2.1);
+function poseMed(x, tm, st, rear) { MED.st = st; MED.tm = tm; const reach = 0.5 + 0.5 * Math.sin(tm * 2.1);
   const p = { lean: 0.25 - 0.35 * rear + 0.06 * Math.sin(tm * 3), head: -0.15 - 0.1 * rear, py: 0, L: [0, 0, 0], R: [0, 0, 0],
     aL: [lerp(0.9, 1.6, reach) + 0.6 * rear, 0.5 + 0.3 * rear, 0.6, 0], aR: [lerp(1.4, 0.8, reach) + 0.7 * rear, 0.5 + 0.3 * rear, 0.5, 0] };
   applyPose(MED, p); const y = 0.45 + 0.1 * Math.sin(tm * 3.2) + 0.4 * rear; const zz = -0.45 + 0.25 * Math.sin(tm * 1.3);
@@ -729,3 +787,21 @@ const CAPS3 = [[0.4, 4.75, 'RUN. MEDUSA IS COMING.', '#fff'], [5.1, 9.3, "DON'T 
   [15.3, 19.5, 'EGO WANTS TO FACE HER.', '#d3a6ff'], [19.8, 23.6, 'EGO IS STONE.', '#d3a6ff'], [23.8, 27.6, 'FOCUS NEVER TURNS AROUND.', '#ffb0b8'], [27.8, 32.75, "SHE'S RIGHT BEHIND HIM...", '#ff2a3d']];
 const FINAL_PILL = 'FOCUS', FINAL_SUB = 'EYES ON THE GOAL.';
 const FINAL_TEXT = [[33.4, 35.3, 'HE NEVER LOOKED BACK.', '#fff', 42, 160], [34.3, 35.3, 'SHE SAW HERSELF.', RED, 50, 218], [35.7, 39.2, "DON'T LOOK BACK.", RED, 58, 170]];
+// ---------- 2D toon Medusa ----------
+hideMeshes(MED.root); hideMeshes(TAIL.g); hideMeshes(TAILB.g);
+function drawMedusa() { if (!MED.root.visible) return; const g = MED.st || 0; const SK = greyed('#74b45c', g), TL = greyed('#4e8c3c', g), BL = greyed('#e0d080', g), GD = greyed('#f2b632', g), HR = greyed('#2e6a2a', g);
+  const eyeK = eyeM.emissiveIntensity / 4;
+  toonGiant(MED, { col: SK, legs: false, armW: 0.085, hipW: 0.3, chestW: 0.27, neckW: 0.12, headR: 0.17, shadowR: 0.5,
+    back: C => { const pts = chainPts(TAIL); const rr = TAIL.L.map(mm => mm.scale.x); const tl = toonChain(pts, u => rr[Math.round(u * (rr.length - 1))], TL);
+      const sp = pts.map(PS), w = pts.map((p, i) => 2 * rr[i] * kAt(SP(p))); tdo(() => { octx.strokeStyle = shade(TL, 0.6); octx.lineWidth = Math.max(2, C.ol * 0.8);
+        for (let i = 2; i < sp.length - 2; i += 2) { const a = sp[i - 1], b = sp[i + 1]; const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; const nx = -dy / L, ny = dx / L, ww = w[i] * 0.42; octx.beginPath(); octx.moveTo(sp[i][0] + nx * ww, sp[i][1] + ny * ww); octx.quadraticCurveTo(sp[i][0] + dx / L * ww * 0.5, sp[i][1] + dy / L * ww * 0.5, sp[i][0] - nx * ww, sp[i][1] - ny * ww); octx.stroke(); } });
+      const bsp = sp.map((p, i) => [p[0], p[1] + w[i] * 0.22]); tcap(bsp.slice(0, -3), w.slice(0, -3).map(x => x * 0.42), BL, { no: true }); },
+    mid: C => { const c0 = PS(C.pel.clone().lerp(C.nk, 0.62)), c1 = PS(C.nk); let dx = c1[0] - c0[0], dy = c1[1] - c0[1]; const L = Math.hypot(dx, dy) || 1; const hw = C.m(0.14); tcap([[c0[0] + dy / L * hw, c0[1] - dx / L * hw], [c0[0] - dy / L * hw, c0[1] + dx / L * hw]], C.m(0.06), GD); },
+    hand: (C, sd, hd) => { const e = WPo(MED.arms[sd].el); tcap([PS(e.clone().lerp(hd, 0.3)), PS(e.clone().lerp(hd, 0.42))], C.m(0.095), GD); },
+    head: C => { const { H, r, fs } = C; // snake hair
+      for (const sn of SNAKES) { const pts = sn.ch.L.map(mm => MED.headG.localToWorld(mm.position.clone())); const sp = pts.map(PS); tcap(sp, u => C.m(lerp(0.065, 0.04, u)), HR); const hd = MED.headG.localToWorld(sn.hd.position.clone()); const q = PS(hd); tell(q[0], q[1], C.m(0.045), C.m(0.032), Math.atan2(sp[6][1] - sp[4][1], sp[6][0] - sp[4][0]), HR);
+        tdo(() => { octx.fillStyle = g > 0.5 ? '#777' : '#ff3a2a'; octx.beginPath(); octx.arc(q[0] + C.m(0.012), q[1] - C.m(0.008), Math.max(1.5, C.m(0.011)), 0, 7); octx.fill(); }); }
+      tell(H[0], H[1], r, r * 1.08, 0, SK); toonFace(C, { grey: g, eye: '#d8ff6a', glow: 'rgba(140,255,90,1)', glowK: 0.6 + 2.5 * eyeK, slit: true, fangs: true, smile: false, frown: true, open: 0.25 }); } });
+  tend(3.5); }
+function TOON(t, ph) { if (ph === 0) drawMedusa(); }
+window.TOON = TOON;

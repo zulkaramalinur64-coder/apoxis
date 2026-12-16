@@ -52,7 +52,7 @@ const TAIL = makeChain(44, tailM); const TAILB = makeChain(20, bellyM);const TFI
 const medEye = [new THREE.Vector3(), new THREE.Vector3()];
 const eyeC = () => medEye[0].clone().add(medEye[1]).multiplyScalar(0.5);
 const headW = c => { c.root.updateMatrixWorld(true); const v = new THREE.Vector3(0, 0.17, 0); c.neck.localToWorld(v); return v; };
-function poseMed(x, tm, st, rear) { const reach = 0.5 + 0.5 * Math.sin(tm * 2.1);
+function poseMed(x, tm, st, rear) { MED.st = st; MED.tm = tm; const reach = 0.5 + 0.5 * Math.sin(tm * 2.1);
   const p = { lean: 0.25 - 0.35 * rear + 0.06 * Math.sin(tm * 3), head: -0.15 - 0.1 * rear, py: 0, L: [0, 0, 0], R: [0, 0, 0],
     aL: [lerp(0.9, 1.6, reach) + 0.6 * rear, 0.5 + 0.3 * rear, 0.6, 0], aR: [lerp(1.4, 0.8, reach) + 0.7 * rear, 0.5 + 0.3 * rear, 0.5, 0] };
   applyPose(MED, p); const y = 0.45 + 0.1 * Math.sin(tm * 3.2) + 0.4 * rear; const zz = -0.45 + 0.25 * Math.sin(tm * 1.3);
@@ -130,3 +130,21 @@ const CAPS3 = [[0.4, 4.75, 'RUN. MEDUSA IS COMING.', '#fff'], [5.1, 9.3, "DON'T 
   [15.3, 19.5, 'EGO WANTS TO FACE HER.', '#d3a6ff'], [19.8, 23.6, 'EGO IS STONE.', '#d3a6ff'], [23.8, 27.6, 'FOCUS NEVER TURNS AROUND.', '#ffb0b8'], [27.8, 32.75, "SHE'S RIGHT BEHIND HIM...", '#ff2a3d']];
 const FINAL_PILL = 'FOCUS', FINAL_SUB = 'EYES ON THE GOAL.';
 const FINAL_TEXT = [[33.4, 35.3, 'HE NEVER LOOKED BACK.', '#fff', 42, 160], [34.3, 35.3, 'SHE SAW HERSELF.', RED, 50, 218], [35.7, 39.2, "DON'T LOOK BACK.", RED, 58, 170]];
+// ---------- 2D toon Medusa ----------
+hideMeshes(MED.root); hideMeshes(TAIL.g); hideMeshes(TAILB.g);
+function drawMedusa() { if (!MED.root.visible) return; const g = MED.st || 0; const SK = greyed('#74b45c', g), TL = greyed('#4e8c3c', g), BL = greyed('#e0d080', g), GD = greyed('#f2b632', g), HR = greyed('#2e6a2a', g);
+  const eyeK = eyeM.emissiveIntensity / 4;
+  toonGiant(MED, { col: SK, legs: false, armW: 0.085, hipW: 0.3, chestW: 0.27, neckW: 0.12, headR: 0.17, shadowR: 0.5,
+    back: C => { const pts = chainPts(TAIL); const rr = TAIL.L.map(mm => mm.scale.x); const tl = toonChain(pts, u => rr[Math.round(u * (rr.length - 1))], TL);
+      const sp = pts.map(PS), w = pts.map((p, i) => 2 * rr[i] * kAt(SP(p))); tdo(() => { octx.strokeStyle = shade(TL, 0.6); octx.lineWidth = Math.max(2, C.ol * 0.8);
+        for (let i = 2; i < sp.length - 2; i += 2) { const a = sp[i - 1], b = sp[i + 1]; const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; const nx = -dy / L, ny = dx / L, ww = w[i] * 0.42; octx.beginPath(); octx.moveTo(sp[i][0] + nx * ww, sp[i][1] + ny * ww); octx.quadraticCurveTo(sp[i][0] + dx / L * ww * 0.5, sp[i][1] + dy / L * ww * 0.5, sp[i][0] - nx * ww, sp[i][1] - ny * ww); octx.stroke(); } });
+      const bsp = sp.map((p, i) => [p[0], p[1] + w[i] * 0.22]); tcap(bsp.slice(0, -3), w.slice(0, -3).map(x => x * 0.42), BL, { no: true }); },
+    mid: C => { const c0 = PS(C.pel.clone().lerp(C.nk, 0.62)), c1 = PS(C.nk); let dx = c1[0] - c0[0], dy = c1[1] - c0[1]; const L = Math.hypot(dx, dy) || 1; const hw = C.m(0.14); tcap([[c0[0] + dy / L * hw, c0[1] - dx / L * hw], [c0[0] - dy / L * hw, c0[1] + dx / L * hw]], C.m(0.06), GD); },
+    hand: (C, sd, hd) => { const e = WPo(MED.arms[sd].el); tcap([PS(e.clone().lerp(hd, 0.3)), PS(e.clone().lerp(hd, 0.42))], C.m(0.095), GD); },
+    head: C => { const { H, r, fs } = C; // snake hair
+      for (const sn of SNAKES) { const pts = sn.ch.L.map(mm => MED.headG.localToWorld(mm.position.clone())); const sp = pts.map(PS); tcap(sp, u => C.m(lerp(0.065, 0.04, u)), HR); const hd = MED.headG.localToWorld(sn.hd.position.clone()); const q = PS(hd); tell(q[0], q[1], C.m(0.045), C.m(0.032), Math.atan2(sp[6][1] - sp[4][1], sp[6][0] - sp[4][0]), HR);
+        tdo(() => { octx.fillStyle = g > 0.5 ? '#777' : '#ff3a2a'; octx.beginPath(); octx.arc(q[0] + C.m(0.012), q[1] - C.m(0.008), Math.max(1.5, C.m(0.011)), 0, 7); octx.fill(); }); }
+      tell(H[0], H[1], r, r * 1.08, 0, SK); toonFace(C, { grey: g, eye: '#d8ff6a', glow: 'rgba(140,255,90,1)', glowK: 0.6 + 2.5 * eyeK, slit: true, fangs: true, smile: false, frown: true, open: 0.25 }); } });
+  tend(3.5); }
+function TOON(t, ph) { if (ph === 0) drawMedusa(); }
+window.TOON = TOON;

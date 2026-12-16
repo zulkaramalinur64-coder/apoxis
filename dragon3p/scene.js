@@ -9,7 +9,7 @@ const rockM = std(0x4a3a34, 0.95, 0, { flatShading: true }), rock2 = std(0x2e262
 { const gr = new THREE.Mesh(new THREE.PlaneGeometry(2400, 60), std(0xffffff, 0.9, 0, { map: rockT, emissive: 0xffffff, emissiveMap: rockT, emissiveIntensity: 0.18 })); gr.rotation.x = -Math.PI / 2; gr.position.set(800, 0, 0); gr.receiveShadow = true; scene.add(gr); }
 { const sr = [], sp = [], gp = [], lv = [], bn = [], fs = [];
   for (let i = 0; i < 500; i++) { const x = -60 + i * 3.6 + R(i) * 3; sr.push([x, 0.1, -3.4 - R(i + 1) * 3, R(i + 2) * 3, R(i + 3), 0, 0.3 + R(i + 4) * 0.6, 0.6]); if (i % 2) sr.push([x + 1, 0.1, 3.0 + R(i + 5) * 3, R(i + 6) * 3, 0, 0, 0.3 + R(i + 7) * 0.5, 0.6]); }
-  for (let i = 0; i < 220; i++) { const z = i % 3 ? -10 - R(i + 10) * 30 : 22 + R(i + 10) * 16; sp.push([-60 + i * 8 + R(i + 9) * 6, 0, z, 0, R(i + 11) * 3, 0, 1.5 + R(i + 12) * 2, 6 + R(i + 13) * 14, 1.5 + R(i + 12) * 2]); }
+  for (let i = 0; i < 220; i++) { const z = -10 - R(i + 10) * 30; sp.push([-60 + i * 8 + R(i + 9) * 6, 0, z, 0, R(i + 11) * 3, 0, 1.5 + R(i + 12) * 2, 6 + R(i + 13) * 14, 1.5 + R(i + 12) * 2]); }
   for (let i = 0; i < 260; i++) gp.push([-60 + i * 6.5 + R(i + 30) * 4, 0, (R(i + 31) < 0.7 ? -2.6 - R(i + 32) * 4 : 2.4 + R(i + 32) * 3), 0, R(i + 33) * 3, 0, 0.3 + R(i + 34) * 0.5, 0.25 + R(i + 35) * 0.3, 0.3 + R(i + 34) * 0.5]);
   for (let i = 0; i < 90; i++) lv.push([-60 + i * 19 + R(i + 40) * 10, 0.03, -7 - R(i + 41) * 10, 0, R(i + 42) * 3, 0, 2 + R(i + 43) * 3, 1, 1 + R(i + 44) * 1.5]);
   for (let i = 0; i < 200; i++) bn.push([-60 + i * 9 + R(i + 60) * 6, 0.08, -2.4 - R(i + 61) * 2.5, R(i + 62), R(i + 63) * 3, 1.57, 0.6, 0.6, 0.6]);
@@ -125,3 +125,32 @@ const CAPS3 = [[0.4, 4.75, 'THEY STOLE THE DRAGON\'S GOLD.', '#fff'], [5.1, 7.5,
   [15.6, 19.8, 'EGO TURNED TO FIGHT A DRAGON.', '#d3a6ff'], [20.0, 23.3, 'BRAVE. AND STUPID.', '#d3a6ff'], [23.5, 27.6, 'LET GO IS SLOWING DOWN TOO.', '#ffb0b8'], [27.8, 32.75, 'THE GOLD IS GETTING HIM KILLED...', '#ff2a3d']];
 const FINAL_PILL = 'LET GO', FINAL_SUB = 'WHAT YOU HOLD, HOLDS YOU.';
 const FINAL_TEXT = [[33.4, 35.0, 'HE THREW IT BACK.', '#fff', 40, 160], [35.3, 39.2, 'DROP WHAT SLOWS YOU DOWN.', RED, 52, 170]];
+// ---------- 2D toon dragon ----------
+hideMeshes(DR.root); hideMeshes(DR.tail.g); DR.tip.visible = false;
+const WING = [[0.05, 0], [0.02, 0.85], [-0.2, 0.62], [-0.3, 0.75], [-0.38, 0.45], [-0.5, 0.5], [-0.45, 0.15], [-0.2, 0]];
+function drawDragon(t) { if (!DR.root.visible) return; DR.root.updateMatrixWorld(true); const BD = '#c8342a', BD2 = '#9a2220', BL = '#f4c878', WG = '#7a1a1e', HN = '#f2e6c8';
+  const wingDraw = (piv, C) => { const m = piv.children[0]; const pts = WING.map(([x, y]) => L2S(m, x, y, 0)); tpoly(pts, WG); const r0 = pts[0];
+    tdo(() => { octx.strokeStyle = BD2; octx.lineWidth = Math.max(3, C.m(0.035)); octx.lineCap = 'round'; for (const i of [1, 3, 5]) { octx.beginPath(); octx.moveTo(r0[0], r0[1]); octx.lineTo(pts[i][0], pts[i][1]); octx.stroke(); } }); };
+  const wd = DR.wings.map(w => ({ w, d: WPo(w).distanceTo(camera.position) })).sort((a, b) => b.d - a.d);
+  toonGiant(DR, { col: BD, armW: 0.06, legW: 0.17, hipW: 0.32, chestW: 0.3, neckW: 0.18, headR: 0.14, footL: 0.16, shadowR: 0.6,
+    back: C => { wingDraw(wd[0].w, C); const pts = chainPts(DR.tail); const ww = pts.map((p, i) => 2 * DR.tail.L[i].scale.x * kAt(SP(p))); tcap(pts.map(PS), ww, BD);
+      const e = PS(pts[pts.length - 1]), e2 = PS(pts[pts.length - 3]); const dx = e[0] - e2[0], dy = e[1] - e2[1], L = Math.hypot(dx, dy) || 1, s2 = C.m(0.16);
+      tpoly([[e[0] - dy / L * s2, e[1] + dx / L * s2], [e[0] + dx / L * s2 * 2.2, e[1] + dy / L * s2 * 2.2], [e[0] + dy / L * s2, e[1] - dx / L * s2]], BD2);
+      // back spikes along tail
+      tdo(() => { octx.fillStyle = HN; octx.strokeStyle = TOL; octx.lineWidth = Math.max(2, C.ol * 0.8); for (let i = 1; i < pts.length - 3; i += 2) { const p = PS(pts[i]), q = PS(pts[i + 1]); const ddx = q[0] - p[0], ddy = q[1] - p[1], LL = Math.hypot(ddx, ddy) || 1; const h = ww[i] * 0.45; const nx = ddy / LL, ny = -ddx / LL; const sg = ny < 0 ? 1 : -1;
+        octx.beginPath(); octx.moveTo(p[0] + sg * nx * ww[i] * 0.45, p[1] + sg * ny * ww[i] * 0.45); octx.lineTo(p[0] + sg * nx * (ww[i] * 0.45 + h) + ddx * 0.3, p[1] + sg * ny * (ww[i] * 0.45 + h) + ddy * 0.3); octx.lineTo(q[0] + sg * nx * ww[i] * 0.45, q[1] + sg * ny * ww[i] * 0.45); octx.closePath(); octx.fill(); octx.stroke(); } }); },
+    mid: C => { const a = PS(C.pel.clone().lerp(C.nk, 0.1)), b = PS(C.pel.clone().lerp(C.nk, 0.85)); const off = C.fs * C.m(0.08); tcap([[a[0] + off, a[1]], [b[0] + off, b[1]]], C.m(0.16), BL, { no: true });
+      tdo(() => { octx.strokeStyle = shade(BL, 0.7); octx.lineWidth = Math.max(2, C.ol * 0.7); for (let i = 1; i < 6; i++) { const u = i / 6; const x = lerp(a[0], b[0], u) + off, y = lerp(a[1], b[1], u); octx.beginPath(); octx.moveTo(x - C.m(0.07), y); octx.lineTo(x + C.m(0.07), y); octx.stroke(); } });
+      const hd = PS(WPo(DR.headG)); tcap([PS(C.nk), hd], C.m(0.16), BD); },
+    head: C => { const hg = DR.headG, jw = DR.jaw; const op = -DR.jaw.rotation.z;
+      for (const z of [-0.07, 0.07]) tpoly([L2S(hg, -0.04, 0.1, z), L2S(hg, -0.3, 0.22, z), L2S(hg, -0.1, 0.06, z)], HN);
+      tcap([L2S(jw, 0.0, -0.02, 0), L2S(jw, 0.28, -0.02, 0)], C.m(0.08), BL);
+      if (op > 0.15) tcap([L2S(hg, 0.08, -0.06, 0), L2S(hg, 0.3, -0.06, 0)], C.m(0.05), '#ffb040', { glow: 'rgba(255,140,30,1)' });
+      tell(...L2S(hg, 0.02, 0.02, 0), C.m(0.14), C.m(0.12), 0, BD); tcap([L2S(hg, 0.04, 0.0, 0), L2S(hg, 0.34, -0.01, 0)], [C.m(0.17), C.m(0.11)], BD);
+      tdo(() => { const e = L2S(hg, 0.09, 0.06, 0), n = L2S(hg, 0.32, 0.03, 0); octx.fillStyle = '#ffd040'; octx.shadowColor = 'rgba(255,200,40,1)'; octx.shadowBlur = C.m(0.1); octx.beginPath(); octx.ellipse(e[0], e[1], C.m(0.04), C.m(0.03), 0, 0, 7); octx.fill(); octx.shadowBlur = 0;
+        octx.fillStyle = TOL; octx.beginPath(); octx.ellipse(e[0] + C.fs * C.m(0.01), e[1], C.m(0.01), C.m(0.026), 0, 0, 7); octx.fill(); octx.strokeStyle = TOL; octx.lineWidth = C.m(0.025); octx.beginPath(); octx.moveTo(e[0] - C.fs * C.m(0.05), e[1] - C.m(0.05)); octx.lineTo(e[0] + C.fs * C.m(0.06), e[1] - C.m(0.02)); octx.stroke();
+        octx.beginPath(); octx.arc(n[0], n[1], C.m(0.015), 0, 7); octx.fill(); }); },
+    front: C => wingDraw(wd[1].w, C) });
+  tend(3.5); }
+function TOON(t, ph) { if (ph === 0) drawDragon(t); }
+window.TOON = TOON;

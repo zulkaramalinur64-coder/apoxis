@@ -29,7 +29,7 @@ function renderPanel(i, P, t, offY, hh) {
   camera.position.set(cam.cp[0] + (rnd(kk + i) - 0.5) * shk, cam.cp[1] + (rnd(kk + 3 + i) - 0.5) * shk, cam.cp[2]); camera.lookAt(...cam.look);
   bloom.strength = BLOOM; composer.render(); octx.drawImage(renderer.domElement, 0, offY, W, hh);
   octx.save(); octx.beginPath(); octx.rect(0, offY, W, hh); octx.clip(); HH = hh; OFFY = offY; T_ = t;
-  drawFx(t); drawClipped(P.ch, t); drawFx2(t); if (window.PANEL_POST) PANEL_POST(P, t, offY, hh);
+  drawFx(t); if (window.TOON) TOON(t, 0, P); drawClipped(P.ch, t); if (window.TOON) TOON(t, 1, P); drawFx2(t); if (window.PANEL_POST) PANEL_POST(P, t, offY, hh);
   const v = octx.createRadialGradient(W / 2, offY + hh / 2, hh * 0.25, W / 2, offY + hh / 2, Math.max(W, hh) * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); octx.fillStyle = v; octx.fillRect(0, offY, W, hh);
   octx.restore();
 }
@@ -48,7 +48,7 @@ window.renderFrame = function (t) {
     overlay('#fff', 0.35 * pulse(t, D1, 0.25));
   } else {
     fx = []; fx2 = []; const cam = FINAL_WORLD(t); render3D(cam, 0.06 * pulse(t, D2, 0.4) + 0.025 + SHAKE(t), BLOOM + 0.1);
-    drawFx(t); drawClipped(FINAL_CH, t); drawFx2(t); if (window.POST) POST(t); vignette(0.5);
+    drawFx(t); if (window.TOON) TOON(t, 0, null); drawClipped(FINAL_CH, t); if (window.TOON) TOON(t, 1, null); drawFx2(t); if (window.POST) POST(t); vignette(0.5);
     if (!CLEAN) { const hy = TT ? 230 : 190; ppill(FINAL_PILL, hy, RED, prog(t, D2 + 0.1, D2 + 0.3) * (1 - prog(t, 38.6, 39.2)), lerp(1.4, 1, easeOut(prog(t, D2 + 0.1, D2 + 0.45))), FINAL_PILL.length * 34 + 120);
       text(FINAL_SUB, W / 2, hy + 95, 32, 800, 'rgba(255,255,255,.9)', 5, prog(t, D2 + 0.4, D2 + 0.7) * (1 - prog(t, 38.6, 39.2)), 'center', 'rgba(0,0,0,.9)');
       for (const [a, b, s, c, sz, dy] of FINAL_TEXT) text(s, W / 2, hy + (dy || 160), sz || 40, 900, c || '#fff', 4, prog(t, a, a + 0.3) * (1 - prog(t, b - 0.4, b)), 'center', c === RED ? REDA(.85) : 'rgba(0,0,0,.9)'); }
