@@ -560,10 +560,19 @@ const tpoly = (pts, col, o = {}) => (TS.push({ p: pts, col, ...o }), TS[TS.lengt
 const tell = (x, y, rx, ry, rot, col, o = {}) => (TS.push({ e: [x, y, rx, ry, rot], col, ...o }), TS[TS.length - 1]);
 const tdo = fn => TS.push({ fn });  // custom draw call (details), in order
 function tpath(s) { octx.beginPath(); if (s.e) octx.ellipse(s.e[0], s.e[1], Math.max(0.1, s.e[2]), Math.max(0.1, s.e[3]), s.e[4], 0, 7); else { octx.moveTo(s.p[0][0], s.p[0][1]); for (let i = 1; i < s.p.length; i++) octx.lineTo(s.p[i][0], s.p[i][1]); octx.closePath(); } }
-function tend(ol, glow, alpha = 1) { octx.save(); octx.globalAlpha *= alpha; octx.lineJoin = 'round'; octx.lineCap = 'round';
+// volume shading + fur/scale texture inside a shape (clipped): darker belly side, rim light on top, short strokes
+function tbox(s) { if (s.e) { const r = Math.max(s.e[2], s.e[3]); return [s.e[0] - r, s.e[1] - r, s.e[0] + r, s.e[1] + r]; } let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of s.p) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } return [a, b, c, d]; }
+let TBB = null;
+function tshade(s, ol, idx) { const [x0, y0, x1, y1] = tbox(s); const w = x1 - x0, h = y1 - y0; if (Math.max(w, h) < ol * 5 || typeof s.col !== 'string' || s.col[0] !== '#') return; const [X0, Y0, X1, Y1] = TBB; const H = Y1 - Y0;
+  octx.save(); tpath(s); octx.clip(); const g = octx.createLinearGradient(X0, Y0, X0 + (X1 - X0) * 0.25, Y1); g.addColorStop(0, 'rgba(255,248,230,0.26)'); g.addColorStop(0.2, 'rgba(255,248,230,0.0)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(0.62, 'rgba(12,8,24,0.22)'); g.addColorStop(1, 'rgba(12,8,24,0.48)'); octx.fillStyle = g; octx.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
+  if (s.tex !== false) { const sp = Math.max(ol * 4.2, Math.max(X1 - X0, H) / 34); octx.strokeStyle = 'rgba(10,6,16,0.22)'; octx.lineWidth = Math.max(1.2, ol * 0.42); octx.lineCap = 'round';
+    for (let gy = Math.floor((y0 - Y0) / sp); gy * sp + Y0 < y1; gy++) for (let gx = Math.floor((x0 - X0) / sp); gx * sp + X0 < x1; gx++) { const r1 = rnd(gx * 7.3 + gy * 13.1), r2 = rnd(gx * 3.1 + gy * 5.7 + 2); if (r1 < 0.35) continue; const px = X0 + (gx + r2) * sp, py = Y0 + (gy + r1) * sp * (gy % 2 ? 1 : 0.9), L = sp * (0.45 + 0.3 * r2);
+      octx.beginPath(); octx.moveTo(px, py); octx.quadraticCurveTo(px + L * 0.55, py + L * 0.1, px + L * 0.9, py + L * 0.5); octx.stroke(); } }
+  octx.restore(); }
+function tend(ol, glow, alpha = 1) { { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of TS) if (!q.fn && !q.flat) { const B = tbox(q); a = Math.min(a, B[0]); b = Math.min(b, B[1]); c = Math.max(c, B[2]); d = Math.max(d, B[3]); } TBB = [a, b, c, d]; } octx.save(); octx.globalAlpha *= alpha; octx.lineJoin = 'round'; octx.lineCap = 'round';
   if (glow) { octx.shadowColor = glow; octx.shadowBlur = ol * 6; } octx.fillStyle = TOL; octx.strokeStyle = TOL; octx.lineWidth = ol * 2;
   for (const s of TS) if (!s.fn && !s.no) { tpath(s); octx.fill(); octx.stroke(); } octx.shadowBlur = 0;
-  for (const s of TS) { if (s.fn) { octx.save(); s.fn(); octx.restore(); continue; } tpath(s); if (!s.no) { octx.strokeStyle = TOL; octx.lineWidth = ol * (s.olk || 1.6); octx.stroke(); } if (s.glow) { octx.shadowColor = s.glow; octx.shadowBlur = ol * 5; } octx.fillStyle = s.col; octx.fill(); octx.shadowBlur = 0; }
+  for (const s of TS) { if (s.fn) { octx.save(); s.fn(); octx.restore(); continue; } tpath(s); if (!s.no) { octx.strokeStyle = TOL; octx.lineWidth = ol * (s.olk || 0.9); octx.stroke(); } if (s.glow) { octx.shadowColor = s.glow; octx.shadowBlur = ol * 5; } octx.fillStyle = s.col; octx.fill(); octx.shadowBlur = 0; if (!s.flat && window.TSHADE !== false) tshade(s, ol, TS.indexOf(s)); }
   octx.restore(); TS = []; }
 // draw a humanoid-skeleton giant (makeGiant / makeChar) as a 2D toon. o: colours/widths (metres, unscaled) + callbacks back/mid/head/front
 function toonGiant(ch, o) { ch.root.updateMatrixWorld(true); const s = ch.root.scale.x; const pel = WPo(ch.pelvis), nk = WPo(ch.neck); const qp = SP(pel); if (qp.z > 1) return; const k = kAt(qp); const m = w => w * s * k;
@@ -598,6 +607,29 @@ function toonFace(C, o = {}) { const { H, r, fs } = C; const g = o.grey || 0; co
     if (o.mouth !== false) { const mx = H[0] + sh * r * 1.1, my = H[1] + r * (o.my ?? 0.42), mw = r * (o.mw || 0.34), op = o.open || 0; octx.fillStyle = '#3a0c10'; octx.strokeStyle = TOL; octx.lineWidth = Math.max(2, r * 0.07);
       octx.beginPath(); octx.moveTo(mx - mw, my); octx.quadraticCurveTo(mx, my + r * (0.06 + 0.5 * op) * (o.smile === false ? 0 : 1) - (o.frown ? r * 0.14 : 0), mx + mw, my); if (op > 0.05) { octx.quadraticCurveTo(mx, my - r * 0.04, mx - mw, my); octx.fill(); } octx.stroke();
       if (o.fangs) { octx.fillStyle = '#fff'; for (const s2 of [-0.55, 0.55]) { octx.beginPath(); octx.moveTo(mx + s2 * mw - r * 0.05, my - r * 0.01); octx.lineTo(mx + s2 * mw, my + r * (0.14 + 0.1 * op)); octx.lineTo(mx + s2 * mw + r * 0.05, my - r * 0.01); octx.closePath(); octx.fill(); octx.lineWidth = Math.max(1.5, r * 0.03); octx.stroke(); } } } }); }
+const L2S = (o, x, y, z) => PS(o.localToWorld(new THREE.Vector3(x, y, z)));
+// ---------- generic 2D quadruped (dog / lion / bull ...). Q: {x, y, z, s, d(+1 faces +x), ph, run(0..1), lie(0..1), leap} ----------
+function toonQuad(Q, o) { const s = Q.s, d = Q.d ?? 1, run = Q.run ?? 1, lie = Q.lie || 0;
+  const L = (lx, ly) => PS(new THREE.Vector3(Q.x + d * lx * s, (Q.y || 0) + ly * s, Q.z)); const q0 = SP(new THREE.Vector3(Q.x, (Q.y || 0) + 0.5 * s, Q.z)); if (q0.z > 1) return; const k = kAt(q0) * s; const m = w => w * k;
+  const ph = Q.ph || 0, c = Math.cos(ph), sn = Math.sin(ph); const flex = 0.5 * (1 - c) * run; const bob = 0.04 * Math.sin(2 * ph) * run;
+  const Hh = [-0.5 + 0.1 * flex, lerp(0.72 + bob + 0.03 * sn * run, 0.3, lie)], Sh = [0.45 - 0.06 * flex, lerp(0.8 + bob - 0.02 * sn * run, 0.36, lie)];
+  const leg = (root, a, b, l1, l2, back) => { const e = [root[0] + l1 * Math.sin(a), root[1] - l1 * Math.cos(a)]; const a2 = back ? a + b : a - b; return [root, e, [e[0] + l2 * Math.sin(a2), e[1] - l2 * Math.cos(a2)]]; };
+  const legs = []; for (const [far, off] of [[1, 0.45], [0, 0]]) { let fa, fb, ra, rb;
+    if (Q.leap) { fa = 1.2; fb = 0.3; ra = -1.0; rb = 0.3; } else { const pf = ph + off, pr = ph + off + 0.3; fa = 0.8 * Math.cos(pf) * run + (far ? 0.06 : -0.03) * (1 - run); fb = 0.15 + 1.3 * Math.max(0, -Math.sin(pf)) * run; ra = -0.8 * Math.cos(pr) * run + 0.08; rb = 0.45 + 0.8 * Math.max(0, Math.sin(pr)) * run; }
+    let F = leg([Sh[0] - 0.05, Sh[1] - 0.2], fa, fb, 0.36, 0.34, true), Rr = leg([Hh[0] + 0.06, Hh[1] - 0.12], ra, rb, 0.36, 0.38, false);
+    if (lie > 0) { const Fl = [F[0], [Sh[0] + 0.15, 0.12], [Sh[0] + 0.5 - far * 0.08, 0.05]], Rl = [Rr[0], [Hh[0] + 0.32, 0.14], [Hh[0] + 0.05 + far * 0.05, 0.05]]; F = F.map((p, i) => [lerp(p[0], Fl[i][0], lie), lerp(p[1], Fl[i][1], lie)]); Rr = Rr.map((p, i) => [lerp(p[0], Rl[i][0], lie), lerp(p[1], Rl[i][1], lie)]); }
+    legs.push({ far, F, R: Rr }); }
+  const C = { L, k, m, Hh, Sh, d, s, ol: Math.max(2.5, 0.022 * k), Q };
+  const col = o.col, col2 = o.col2 || shade(o.col), lw = o.legW || 0.15;
+  const drawLegs = (lg, cc) => { tcap(lg.R.map(p => L(...p)), [m(lw * 1.4), m(lw), m(lw * 0.7)], cc); tcap(lg.F.map(p => L(...p)), [m(lw * 1.1), m(lw * 0.85), m(lw * 0.7)], cc);
+    for (const p of [lg.R[2], lg.F[2]]) { const q = L(p[0] + 0.04, p[1] - 0.01); tell(q[0], q[1], m(lw * 0.6), m(lw * 0.38), 0, o.pawCol || cc); } };
+  if (o.shadow !== false) { const g = L(0, -(Q.y || 0) / s + 0.01); tdo(() => { octx.globalAlpha *= 0.3 * (1 - clamp((Q.y || 0) / 1.5)); octx.fillStyle = '#000'; octx.beginPath(); octx.ellipse(g[0], g[1], m(0.75), m(0.08), 0, 0, 7); octx.fill(); }); }
+  if (o.back) o.back(C); drawLegs(legs[0], col2);
+  const tb = [Hh[0] - 0.05, Hh[1] + 0.02]; const sw = run ? sn : Math.sin(T_ * 2.2) * 0.6; const tl = o.tailL || 0.6;
+  if (o.tail !== false) tcap([tb, [tb[0] - tl * 0.45, tb[1] + 0.1 + 0.06 * sw], [tb[0] - tl * 0.8, tb[1] + 0.05 + 0.14 * sw - 0.2 * lie], [tb[0] - tl, tb[1] - 0.05 + 0.18 * sw - 0.25 * lie]].map(p => L(...p)), [m(0.1), m(0.08), m(0.06), m(0.04)], o.tailCol || col);
+  if (o.behind) o.behind(C);
+  const Mm = [(Hh[0] + Sh[0]) / 2, (Hh[1] + Sh[1]) / 2 + 0.05 * (1 - lie)]; C.body = tcap([Hh, Mm, Sh].map(p => L(...p)), [m(o.hipW || 0.36), m(o.midW || 0.36), m(o.chestW || 0.44)], col);
+  if (o.mid) o.mid(C); drawLegs(legs[1], col); if (o.front) o.front(C); return C; }
 // ================= 3-PANEL MYTH LAYOUT (Stampede format): three windows, same beast, one survives =================
 // scene defines: PANELS [{name, sub, col, glow, stamp, outT, ch, meters(t)}], PANEL_WORLD(P, t) -> cam, FINAL_WORLD(t) -> cam,
 //                FINAL_CH, CAPS3 [[a,b,text,col]], FINAL_TEXT [[a,b,text,col,size,dy]], FINAL_PILL, FINAL_SUB
