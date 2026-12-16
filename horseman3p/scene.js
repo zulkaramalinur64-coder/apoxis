@@ -44,12 +44,14 @@ function PANEL_POST(P, t, y0, hh) { paintFG(t, P.TH); filmFX(t, y0, hh, 'rgba(12
 const FINAL_CH = STD.ch;
 function FINAL_WORLD(t) { PANELS.forEach(Q => Q.ch.root.visible = false); setHM(STD, t); const x = placeRunner(STD, t);
   if (t < 35.0) return { cp: [x + 3.6, 1.3, 7.6], look: [x - 2.6, 2.2, 0], fov: 54 };
-  const u = ease(prog(t, 35.0, 35.9)); const ax = Math.min(x, XB + 4); return mixCam({ cp: [x + 3.6, 1.3, 7.6], look: [x - 2.6, 2.2, 0], fov: 54 }, { cp: [x - 1.0, 1.5, 8.6], look: [x - 1.5, 1.75, 0], fov: 54 }, u); }
+  const C0 = { cp: [x + 3.6, 1.3, 7.6], look: [x - 2.6, 2.2, 0], fov: 54 }, CB = { cp: [XB + 1.4, 1.6, 11.6], look: [XB - 2.0, 2.0, 0], fov: 54 };
+  if (t < 36.6) return mixCam(C0, CB, ease(prog(t, 35.0, 35.7)));
+  return mixCam(CB, { cp: [x - 1.0, 1.5, 8.6], look: [x - 1.5, 1.75, 0], fov: 54 }, ease(prog(t, 36.7, 37.1))); }
 function POST(t) { paintFG(t, TH_S); filmFX(t, 0, H, 'rgba(200,120,120,.10)'); }
 // ---------- bridge ----------
 function drawBridge(t, front) { const [a, b] = xRange(0.9); if (b < XB - 2 || a > XB + 44) return; const zs = front ? [1.7] : [0.0];
   if (!front) { const w1 = G(XB - 0.4, 0, -1.6), w2 = G(XB + 40, 0, 3.0); const wl = Math.max(0, w1.x), wy = G(XB, 0, -1.4).y; octx.fillStyle = '#0c1a24'; octx.fillRect(wl, wy, W - wl, OFFY + HH - wy); octx.fillStyle = 'rgba(255,220,190,.12)'; for (let i = 0; i < 9; i++) { const yy = wy + 30 + i * 26, ww = 160 - i * 12; octx.fillRect(W * 0.62 - ww / 2 + Math.sin(T_ * 2 + i) * 10, yy, ww, 5); }
-    const d1 = G(XB - 0.4, 0.32, 0.0), d2 = G(XB + 40, 0.32, 0.0), d3 = G(XB + 40, 0.32, 1.8), d4 = G(XB - 0.4, 0.32, 1.8); octx.fillStyle = '#4a3020'; octx.beginPath(); octx.moveTo(d1.x, d1.y); octx.lineTo(d2.x, d2.y); octx.lineTo(d3.x, d3.y); octx.lineTo(d4.x, d4.y); octx.fill();
+    const xa = Math.max(XB - 0.4, a - 1), xb = Math.min(XB + 40, b + 1); const d1 = G(xa, 0.32, 0.0), d2 = G(xb, 0.32, 0.0), d3 = G(xb, 0.32, 1.8), d4 = G(xa, 0.32, 1.8); octx.fillStyle = '#4a3020'; octx.beginPath(); octx.moveTo(d1.x, d1.y); octx.lineTo(d2.x, d2.y); octx.lineTo(d3.x, d3.y); octx.lineTo(d4.x, d4.y); octx.fill();
     octx.strokeStyle = '#2a180c'; octx.lineWidth = 2; for (let i = 0; i < 162; i++) { const x = XB - 0.4 + i * 0.25; if (x < a - 1 || x > b + 1) continue; const p = G(x, 0.32, 0), q = G(x, 0.32, 1.8); octx.beginPath(); octx.moveTo(p.x, p.y); octx.lineTo(q.x, q.y); octx.stroke(); } }
   for (const z of zs) { const k = kAt(G(XB, 1, z)); octx.strokeStyle = '#1a0e08'; octx.fillStyle = '#5a3a22'; for (let i = 0; i <= 25; i++) { const x = XB - 0.3 + i * 1.6; const p = G(x, 0.3, z), q = G(x, 1.35, z); octx.lineWidth = 0.16 * k; octx.beginPath(); octx.moveTo(p.x, p.y); octx.lineTo(q.x, q.y); octx.strokeStyle = '#1a0e08'; octx.stroke(); octx.lineWidth = 0.1 * k; octx.strokeStyle = '#6a4428'; octx.stroke(); }
     const r1 = G(XB - 0.3, 1.25, z), r2 = G(XB + 39.7, 1.25, z); octx.lineWidth = 0.14 * k; octx.strokeStyle = '#1a0e08'; octx.beginPath(); octx.moveTo(r1.x, r1.y); octx.lineTo(r2.x, r2.y); octx.stroke(); octx.lineWidth = 0.08 * k; octx.strokeStyle = '#7a5030'; octx.stroke(); }

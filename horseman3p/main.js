@@ -702,6 +702,12 @@ function pPumpkin(gx, gy, k, h, col, sd) { const r = h * k * 0.5, cy = gy - r * 
   octx.fillStyle = '#3a5a1a'; octx.fillRect(gx - r * 0.08, cy - r * 1.15, r * 0.16, r * 0.35); octx.fillStyle = '#ffe070'; octx.beginPath(); octx.moveTo(gx - r * 0.45, cy - r * 0.15); octx.lineTo(gx - r * 0.2, cy - r * 0.4); octx.lineTo(gx - r * 0.1, cy - r * 0.1); octx.fill(); octx.beginPath(); octx.moveTo(gx + r * 0.45, cy - r * 0.15); octx.lineTo(gx + r * 0.2, cy - r * 0.4); octx.lineTo(gx + r * 0.1, cy - r * 0.1); octx.fill();
   octx.beginPath(); octx.moveTo(gx - r * 0.5, cy + r * 0.2); for (let i = 0; i <= 6; i++) octx.lineTo(gx - r * 0.5 + i * r / 6, cy + r * (i % 2 ? 0.32 : 0.5)); octx.lineTo(gx + r * 0.5, cy + r * 0.2); octx.quadraticCurveTo(gx, cy + r * 0.7, gx - r * 0.5, cy + r * 0.2); octx.fill(); }
 PAINTERS.pumpkin = pPumpkin;
+// generic curve / ribbon helpers (metre space) and fire stream
+const qpt = (a, b, c, n) => { const r = []; for (let i = 0; i <= n; i++) { const u = i / n, v = 1 - u; r.push([v * v * a[0] + 2 * v * u * b[0] + u * u * c[0], v * v * a[1] + 2 * v * u * b[1] + u * u * c[1]]); } return r; };
+const ribb = (pts, wf) => () => { const n = pts.length, L = [], R = []; for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; const w = (typeof wf === 'number' ? wf : wf(i / (n - 1))) / 2; L.push([pts[i][0] - dy / l * w, pts[i][1] + dx / l * w]); R.push([pts[i][0] + dy / l * w, pts[i][1] - dx / l * w]); } octx.moveTo(...L[0]); for (const p of L) octx.lineTo(...p); for (const p of R.reverse()) octx.lineTo(...p); octx.closePath(); };
+function fireStream(t, from, to, a, n = 28, r0 = 0.15, r1 = 1.0) { const q0 = G(...from), q1 = G(...to); if (q0.z > 1 || q1.z > 1) return; const k = kAt(q0); octx.save(); octx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) { const u = (t * 2.4 + i / n) % 1; const r = lerp(r0, r1, u) * k; const x = lerp(q0.x, q1.x, u) + Math.sin(t * 13 + i * 2.1) * r * 0.3 * u, y = lerp(q0.y, q1.y, u) + Math.cos(t * 11 + i) * r * 0.3 * u;
+    const g = octx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,240,180,${0.8 * a})`); g.addColorStop(0.35, `rgba(255,150,40,${0.6 * a})`); g.addColorStop(1, 'rgba(255,40,10,0)'); octx.fillStyle = g; octx.fillRect(x - r, y - r, 2 * r, 2 * r); } octx.restore(); }
 // ================= 3-PANEL MYTH LAYOUT (Stampede format): three windows, same beast, one survives =================
 // scene defines: PANELS [{name, sub, col, glow, stamp, outT, ch, meters(t)}], PANEL_WORLD(P, t) -> cam, FINAL_WORLD(t) -> cam,
 //                FINAL_CH, CAPS3 [[a,b,text,col]], FINAL_TEXT [[a,b,text,col,size,dy]], FINAL_PILL, FINAL_SUB
@@ -805,12 +811,14 @@ function PANEL_POST(P, t, y0, hh) { paintFG(t, P.TH); filmFX(t, y0, hh, 'rgba(12
 const FINAL_CH = STD.ch;
 function FINAL_WORLD(t) { PANELS.forEach(Q => Q.ch.root.visible = false); setHM(STD, t); const x = placeRunner(STD, t);
   if (t < 35.0) return { cp: [x + 3.6, 1.3, 7.6], look: [x - 2.6, 2.2, 0], fov: 54 };
-  const u = ease(prog(t, 35.0, 35.9)); const ax = Math.min(x, XB + 4); return mixCam({ cp: [x + 3.6, 1.3, 7.6], look: [x - 2.6, 2.2, 0], fov: 54 }, { cp: [x - 1.0, 1.5, 8.6], look: [x - 1.5, 1.75, 0], fov: 54 }, u); }
+  const C0 = { cp: [x + 3.6, 1.3, 7.6], look: [x - 2.6, 2.2, 0], fov: 54 }, CB = { cp: [XB + 1.4, 1.6, 11.6], look: [XB - 2.0, 2.0, 0], fov: 54 };
+  if (t < 36.6) return mixCam(C0, CB, ease(prog(t, 35.0, 35.7)));
+  return mixCam(CB, { cp: [x - 1.0, 1.5, 8.6], look: [x - 1.5, 1.75, 0], fov: 54 }, ease(prog(t, 36.7, 37.1))); }
 function POST(t) { paintFG(t, TH_S); filmFX(t, 0, H, 'rgba(200,120,120,.10)'); }
 // ---------- bridge ----------
 function drawBridge(t, front) { const [a, b] = xRange(0.9); if (b < XB - 2 || a > XB + 44) return; const zs = front ? [1.7] : [0.0];
   if (!front) { const w1 = G(XB - 0.4, 0, -1.6), w2 = G(XB + 40, 0, 3.0); const wl = Math.max(0, w1.x), wy = G(XB, 0, -1.4).y; octx.fillStyle = '#0c1a24'; octx.fillRect(wl, wy, W - wl, OFFY + HH - wy); octx.fillStyle = 'rgba(255,220,190,.12)'; for (let i = 0; i < 9; i++) { const yy = wy + 30 + i * 26, ww = 160 - i * 12; octx.fillRect(W * 0.62 - ww / 2 + Math.sin(T_ * 2 + i) * 10, yy, ww, 5); }
-    const d1 = G(XB - 0.4, 0.32, 0.0), d2 = G(XB + 40, 0.32, 0.0), d3 = G(XB + 40, 0.32, 1.8), d4 = G(XB - 0.4, 0.32, 1.8); octx.fillStyle = '#4a3020'; octx.beginPath(); octx.moveTo(d1.x, d1.y); octx.lineTo(d2.x, d2.y); octx.lineTo(d3.x, d3.y); octx.lineTo(d4.x, d4.y); octx.fill();
+    const xa = Math.max(XB - 0.4, a - 1), xb = Math.min(XB + 40, b + 1); const d1 = G(xa, 0.32, 0.0), d2 = G(xb, 0.32, 0.0), d3 = G(xb, 0.32, 1.8), d4 = G(xa, 0.32, 1.8); octx.fillStyle = '#4a3020'; octx.beginPath(); octx.moveTo(d1.x, d1.y); octx.lineTo(d2.x, d2.y); octx.lineTo(d3.x, d3.y); octx.lineTo(d4.x, d4.y); octx.fill();
     octx.strokeStyle = '#2a180c'; octx.lineWidth = 2; for (let i = 0; i < 162; i++) { const x = XB - 0.4 + i * 0.25; if (x < a - 1 || x > b + 1) continue; const p = G(x, 0.32, 0), q = G(x, 0.32, 1.8); octx.beginPath(); octx.moveTo(p.x, p.y); octx.lineTo(q.x, q.y); octx.stroke(); } }
   for (const z of zs) { const k = kAt(G(XB, 1, z)); octx.strokeStyle = '#1a0e08'; octx.fillStyle = '#5a3a22'; for (let i = 0; i <= 25; i++) { const x = XB - 0.3 + i * 1.6; const p = G(x, 0.3, z), q = G(x, 1.35, z); octx.lineWidth = 0.16 * k; octx.beginPath(); octx.moveTo(p.x, p.y); octx.lineTo(q.x, q.y); octx.strokeStyle = '#1a0e08'; octx.stroke(); octx.lineWidth = 0.1 * k; octx.strokeStyle = '#6a4428'; octx.stroke(); }
     const r1 = G(XB - 0.3, 1.25, z), r2 = G(XB + 39.7, 1.25, z); octx.lineWidth = 0.14 * k; octx.strokeStyle = '#1a0e08'; octx.beginPath(); octx.moveTo(r1.x, r1.y); octx.lineTo(r2.x, r2.y); octx.stroke(); octx.lineWidth = 0.08 * k; octx.strokeStyle = '#7a5030'; octx.stroke(); }
