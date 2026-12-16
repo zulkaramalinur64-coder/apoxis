@@ -26,6 +26,7 @@ const mode = process.argv[2] || 'video';
 
   if (mode === 'events') {
     fs.writeFileSync(path.join(__dirname, 'out', process.env.EVOUT || 'events.json'), JSON.stringify(await page.evaluate(() => window.EVENTS()), null, 1));
+    fs.writeFileSync(path.join(__dirname, 'out', 'beats.json'), JSON.stringify(await page.evaluate(() => ({dur: window.OUTDUR, beats: window.BEATS()}))));
   } else if (mode === 'preview') {
     await page.evaluate(()=>{window.__S=1});
     const dir = path.join(__dirname, process.env.PREV || 'preview');
