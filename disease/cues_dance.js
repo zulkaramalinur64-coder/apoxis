@@ -1,8 +1,8 @@
 // события для звука
 window.getCues = function () {
   const c = { dur: DUR, trans: START.slice(1), types: TRANS, pops: [], stamps: [], whoosh: [], errors: [], wins: [], confetti: [], ticks: [], disco: [], drums: [], thuds: [], bells: [] };
-  const tickRun = (t0, t1, RF) => { let last = 0; for (let t = t0; t < t1; t += 1 / 120) { const n = Math.floor((wheelRD(t, t0, t1, RF) + DSEG / 2) / DSEG); if (n !== last) { c.ticks.push(t); last = n; } } };
-  tickRun(.3, P[0].e - .1, RFD); tickRun(P[11].s, P[11].e, 4 * PI + 2.2);
+  const tickRun = (t0, t1, E) => { let last = 0; for (let t = t0; t < t1; t += 1 / 120) { const n = Math.floor(stripP(t, t0, t1, E) + .5); if (n !== last) { c.ticks.push(t); last = n; } } };
+  tickRun(.25, P[0].e - .1, STRIP_END); tickRun(P[11].s, P[11].e, 20);
   c.whoosh.push(.05); c.wins.push(P[0].e - .05); c.confetti.push(P[0].e);
   c.stamps.push(wt(1, 'но не та')); c.whoosh.push(wt(1, 'но не та')); c.disco.push([wt(1, 'танцевальная'), P[1].e + .3]); c.confetti.push(wt(1, 'танцевальная'));
   c.pops.push(P[2].s + .1, wt(2, 'фрау'), wt(2, 'без музыки'), wt(2, 'без причины'));

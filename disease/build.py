@@ -21,5 +21,7 @@ HL = "const HL = { 'ЧУМА...': C.coral, 'ЧУМА.': C.toxic, 'ТАНЦЕВА
 tail = re.sub(r"const HL = \{.*?\};", HL, tail)
 tail = tail.replace("C.lime", "C.toxic")
 cues = open('cues_dance.js').read()
+tail = tail.replace('captions(t);\n  progressBar(t);', 'captions2(t);')
+tail = tail.replace("const TRANS = ['glitch', 'iris', 'slab', 'zoom', 'push', 'glitch', 'slab', 'iris', 'zoom', 'glitch', 'iris'];", "const TRANS = ['glitch', 'zoom', 'push', 'zoom', 'glitch', 'zoom', 'push', 'zoom', 'glitch', 'zoom', 'glitch'];")
 tail = re.sub(r"// события для звука\nwindow.getCues = function \(\) \{.*?\n\};\n", cues, tail, flags=re.S)
-open('ep_dance.js', 'w').write(head + '\n' + open('scenes_dance.js').read() + '\n' + tail)
+open('ep_dance.js', 'w').write(head + '\n' + open('scenes_v2.js').read() + '\n' + tail)
