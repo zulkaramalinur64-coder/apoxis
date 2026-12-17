@@ -117,6 +117,7 @@ function fig(x, y, s, o = {}) {
   const shirt = o.shirt || '#d8ccb4', pants = o.pants || '#4a3b30', female = !!o.female;
   // ноги
   [-1, 1].forEach((d, k) => { const [a, b] = leg[k]; const [fx, fy, fa] = limb(d * 22, hipY, a, 145, a - d * b, 140, 34, female ? '#d8cfc0' : pants, lw); save(() => { ctx.translate(fx, fy); ctx.rotate(-fa); ell(d * 14, 6, 26, 13); fs(o.shoe || '#3a2a20', 0); st(lw, OL2); }); });
+  if (o.trunks) [-1, 1].forEach((d, k) => { const [a] = leg[k]; limb(d * 22, hipY, a, 64, a, .01, 40, o.trunks, lw); });
   // туловище в наклоне
   ctx.save(); ctx.translate(0, hipY); ctx.rotate(p.lean || 0);
   if (female) { const sw = p.sway || 0; ctx.beginPath(); ctx.moveTo(-40, -70); ctx.lineTo(40, -70); ctx.quadraticCurveTo(60 + sw * 10, 80, 92 + sw * 24, 230); ctx.quadraticCurveTo(0, 246, -92 + sw * 24, 230); ctx.quadraticCurveTo(-60 + sw * 10, 80, -40, -70); ctx.closePath(); fs(o.dress || '#8a2b3b', 0); st(lw, OL2);
