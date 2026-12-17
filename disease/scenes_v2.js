@@ -67,12 +67,20 @@ function head(o, lw) {
     if (tired) { ctx.beginPath(); ctx.moveTo(x - ew, y - 1); ctx.lineTo(x + ew, y - 1); st(lw, OL2); ctx.beginPath(); ctx.arc(x, y + 6, 10, .3, PI - .3); st(lw * 1.2, 'rgba(110,50,70,.45)'); }
   });
   // брови
-  const bt = { neutral: 0, happy: -.05, tired: .18, pain: .3, scared: -.25, open: -.1, closed: 0 }[ex] || 0;
+  const bt = { neutral: 0, happy: -.05, tired: .18, pain: .3, scared: -.25, open: -.1, closed: 0, sardonic: -.32 }[ex] || 0;
   [-1, 1].forEach(d => { save(() => { ctx.translate(d * 17, -16 - (scared ? 4 : 0)); ctx.rotate(-d * bt); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.quadraticCurveTo(0, -4, 10, 0); st(lw * 1.3, o.browCol || '#3a2418'); }); });
   // нос
   ctx.beginPath(); ctx.moveTo(3, 6); ctx.quadraticCurveTo(-4, 20, -2, 24); ctx.quadraticCurveTo(2, 26, 6, 24); st(lw * .8, 'rgba(60,30,25,.7)');
   // рот
   const op = Math.max(talk, ex === 'scared' || ex === 'open' ? .7 : 0, ex === 'pain' ? .35 : 0);
+  if (ex === 'sardonic' || ex === 'clench') { // сжатые зубы / сардоническая улыбка
+    const wd = ex === 'sardonic' ? 22 : 15, up = ex === 'sardonic' ? -6 : 0;
+    ctx.beginPath(); ctx.moveTo(-wd, 34 + up); ctx.quadraticCurveTo(0, 48, wd, 34 + up); ctx.quadraticCurveTo(0, 38, -wd, 34 + up); ctx.closePath(); ctx.fillStyle = '#f4efe4'; ctx.fill();
+    for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(k * wd / 4, 34); ctx.lineTo(k * wd / 4, 44); st(lw * .5, 'rgba(60,40,40,.6)'); }
+    ctx.beginPath(); ctx.moveTo(-wd, 34 + up); ctx.quadraticCurveTo(0, 41, wd, 34 + up); st(lw * .6, 'rgba(60,40,40,.6)');
+    ctx.beginPath(); ctx.moveTo(-wd, 34 + up); ctx.quadraticCurveTo(0, 48, wd, 34 + up); ctx.quadraticCurveTo(0, 38, -wd, 34 + up); ctx.closePath(); st(lw, OL2);
+    [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(d * (wd + 4), 28 + up); ctx.quadraticCurveTo(d * (wd + 10), 36, d * (wd + 2), 46); st(lw * .7, 'rgba(90,40,40,.5)'); });
+  } else
   if (op > .05) { ell(0, 38, 8 + op * 2, 2 + op * 8); ctx.fillStyle = '#5a1f25'; ctx.fill(); st(lw * .8, OL2); }
   else if (ex === 'happy') { ctx.beginPath(); ctx.arc(0, 32, 12, .3, PI - .3); st(lw, OL2); }
   else if (tired) { ctx.beginPath(); ctx.moveTo(-9, 40); ctx.quadraticCurveTo(0, 36, 9, 40); st(lw, OL2); }
