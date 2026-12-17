@@ -199,7 +199,7 @@ function diseaseCard(x, y, key, name, o = {}) {
     rr(-CW / 2, -CH / 2, CW, CH, 22); st(3, o.win ? C.red : 'rgba(255,255,255,.12)');
     if (o.win) { ctx.fillStyle = rg(0, -40, 10, 160, ['rgba(255,60,60,.35)', 'rgba(255,60,60,0)']); ctx.fillRect(-CW / 2, -CH / 2, CW, CH); }
     save(() => { ctx.translate(0, -40); ctx.scale(1.25, 1.25); (o.mystery ? DIS.mystery : (o.draw || DIS[key]))(o.t); });
-    if (!o.mystery) { const fsz = name.length > 12 ? 18 : 24; const w = Math.min(CW - 30, tw(name, fsz, 800) + 34); rr(-w / 2, CH / 2 - 84, w, 50, 10); ctx.fillStyle = o.win ? C.red2 : '#d9d4c8'; ctx.fill(); text(name, 0, CH / 2 - 58, fsz, o.win ? '#fff' : '#1a1418', { w: 800 }); }
+    if (!o.mystery) { const fsz = name.length > 16 ? 16 : name.length > 12 ? 19 : 24; const w = Math.min(CW - 30, tw(name, fsz, 800) + 34); rr(-w / 2, CH / 2 - 84, w, 50, 10); ctx.fillStyle = o.win ? C.red2 : '#d9d4c8'; ctx.fill(); text(name, 0, CH / 2 - 58, fsz, o.win ? '#fff' : '#1a1418', { w: 800 }); }
   });
 }
 function brackets(col, k = 1) {
