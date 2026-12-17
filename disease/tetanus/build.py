@@ -20,6 +20,7 @@ tail = re.sub(r"const TRANS = \[.*?\];", "const TRANS = ['glitch', 'zoom', 'push
 HL = "const HL = { 'БОЛЕЗНЕЙ': 1, 'КРУТИМ!': 1, 'СТОЛБНЯК.': 1, 'ГВОЗДЯ': 1, 'РОТ.': 1, 'ГВОЗДЬ': 1, 'КРОВИ.': 1, 'ЗАБЫВАЕШЬ.': 1, 'СПОРЫ.': 1, 'ВОЗДУХА.': 1, 'СЕДЬМОЙ.': 1, 'ЧЕЛЮСТЬ.': 1, 'УЛЫБКУ.': 1, 'САРДОНИЧЕСКАЯ': 1, 'ТОКСИН.': 1, 'ЯДОВ': 1, 'ТОРМОЗА': 1, 'РАССЛАБИТЬСЯ.': 1, 'ДЕСЯТЫЙ.': 1, 'КАМЕННОЕ.': 1, 'СУДОРОГИ.': 1, 'ДУГОЙ': 1, 'КОСТИ.': 1, 'СОЗНАНИИ.': 1, 'ДЫХАНИЕ.': 1, 'ВДОХНУТЬ.': 1, 'РЕАНИМАЦИЯ:': 1, 'АНТИТОКСИН.': 1, 'НЕДЕЛЯМИ.': 1, 'ВСЕ.': 1, 'ПОВОРОТ:': 1, 'ИММУНИТЕТ.': 1, 'СНОВА.': 1, 'ПРИВИВКА': 1, 'ДЕСЯТЬ': 1, 'ЛЕТ.': 1, 'СВОЮ?': 1, 'КОММЕНТАРИЯХ.': 1 };"
 tail = re.sub(r"const HL = \{.*?\};", HL, tail)
 tail = tail.replace("C.lime", "C.toxic")
-tail = tail.replace('captions(t);\n  progressBar(t);', 'captions2(t);')
+tail = tail.replace('captions(t);\n  progressBar(t);', 'captions3(t);')
+tail = tail.replace("then(() => document.fonts.load('50px Russo'))", "then(() => document.fonts.load('50px Russo')).then(() => document.fonts.load('700 50px Osw'))")
 tail = re.sub(r"// события для звука\nwindow.getCues = function \(\) \{.*?\n\};\n", open('cues_tet.js').read(), tail, flags=re.S)
-open('ep_tet.js', 'w').write(head + '\n' + open(D + 'scenes_v2.js').read() + '\n' + open(D + 'icons_v2.js').read() + '\n' + open('scenes_tet.js').read() + '\n' + tail)
+open('ep_tet.js', 'w').write(head + '\n' + open(D + 'scenes_v2.js').read() + '\n' + open(D + 'icons_v2.js').read() + '\n' + open('scenes_tet2.js').read() + '\n' + tail)
