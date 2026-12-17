@@ -208,20 +208,70 @@ const items = {
 };
 
 // ---------- UI-элементы ----------
+// свой телефон: металлическая рамка, толщина корпуса, кнопки, камера, статус-бар
 function phone(x, y, w, h, o, content) {
   save(() => {
     ctx.translate(x, y); ctx.rotate(o.rot || 0); const s = o.s ?? 1; ctx.scale(s, s);
-    // тень и свечение
-    save(() => { ctx.shadowColor = (o.glow || C.violet) + 'aa'; ctx.shadowBlur = 90; rr(-w / 2, -h / 2, w, h, 70); ctx.fillStyle = '#000'; ctx.fill(); });
-    rr(-w / 2, -h / 2, w, h, 70); fs('#262046', 10);
-    rr(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 64); st(4, 'rgba(255,255,255,.18)');
-    rr(-w / 2 + 22, -h / 2 + 22, w - 44, h - 44, 52); ctx.fillStyle = '#0f0c22'; ctx.fill();
-    save(() => { rr(-w / 2 + 22, -h / 2 + 22, w - 44, h - 44, 52); ctx.clip(); ctx.translate(-w / 2 + 22, -h / 2 + 22); content(w - 44, h - 44); });
-    rr(-70, -h / 2 + 40, 140, 40, 20); ctx.fillStyle = '#000'; ctx.fill();
-    // блик
-    save(() => { rr(-w / 2 + 22, -h / 2 + 22, w - 44, h - 44, 52); ctx.clip(); ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(-w / 2 + 200, -h / 2); ctx.lineTo(-w / 2 - 200, h / 2); ctx.lineTo(-w / 2 - 400, h / 2); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fill(); });
+    const R = 92, ry = o.ry ?? Math.sin((o.t || 0) * .7) * .25; // поворот «в 3D»
+    const th = 26 * ry; // толщина корпуса
+    const acc = o.glow || C.violet;
+    // мягкая тень на полу и цветное свечение
+    save(() => { ctx.shadowColor = acc + 'cc'; ctx.shadowBlur = 120; rr(-w / 2, -h / 2, w, h, R); ctx.fillStyle = '#000'; ctx.fill(); });
+    ell(0, h / 2 + 70, w * .45, 34); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill();
+    // толщина
+    rr(-w / 2 + th, -h / 2 + 4, w, h, R); ctx.fillStyle = lg(-w / 2, 0, w / 2, 0, ['#3b3f63', '#171a30']); ctx.fill();
+    // кнопки
+    const side = th >= 0 ? 1 : -1;
+    [[-h * .28, 110], [-h * .12, 110], [-h * .38, 60]].forEach(([by, bh], k) => { rr(k < 2 ? -w / 2 - 12 : -w / 2 - 12, by, 16, bh, 8); fs('#6b7099', 0); });
+    rr(w / 2 - 4, -h * .25, 16, 180, 8); fs('#6b7099', 0);
+    // рамка-металл
+    rr(-w / 2, -h / 2, w, h, R); ctx.fillStyle = lg(-w / 2, -h / 2, w / 2, h / 2, ['#c9cee8', '#6d7299', '#2b2e4a', '#8a90b8', '#e2e6ff']); ctx.fill();
+    rr(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, R - 3); st(3, 'rgba(255,255,255,.55)');
+    rr(-w / 2 + 12, -h / 2 + 12, w - 24, h - 24, R - 12); ctx.fillStyle = '#05040c'; ctx.fill();
+    // экран
+    const sx = -w / 2 + 26, sy = -h / 2 + 26, sw = w - 52, sh = h - 52;
+    save(() => {
+      rr(sx, sy, sw, sh, R - 26); ctx.clip(); ctx.translate(sx, sy);
+      content(sw, sh);
+      // статус-бар
+      text('9:41', 90, 62, 34, '#fff', { w: 700 });
+      save(() => { ctx.translate(sw - 160, 62); for (let k = 0; k < 4; k++) { rr(k * 12, 10 - k * 7, 8, 8 + k * 7, 2); ctx.fillStyle = '#fff'; ctx.fill(); }
+        ctx.translate(70, 6); for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(0, 4, 6 + k * 8, -PI * .75, -PI * .25); st(4, '#fff'); }
+        ctx.translate(32, -12); rr(0, 0, 46, 24, 7); st(3, 'rgba(255,255,255,.8)'); rr(4, 4, 32, 16, 4); ctx.fillStyle = C.lime; ctx.fill(); rr(48, 8, 4, 8, 2); ctx.fillStyle = '#fff'; ctx.fill(); });
+      // полоска «домой»
+      rr(sw / 2 - 90, sh - 30, 180, 10, 5); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill();
+      // блик стекла
+      ctx.beginPath(); ctx.moveTo(sw * (.1 + ry * .3), 0); ctx.lineTo(sw * (.45 + ry * .3), 0); ctx.lineTo(sw * (.05 + ry * .3), sh); ctx.lineTo(-sw * (.3 - ry * .3), sh); ctx.closePath();
+      ctx.fillStyle = lg(0, 0, sw, 0, ['rgba(255,255,255,0)', 'rgba(255,255,255,.07)', 'rgba(255,255,255,0)']); ctx.fill();
+    });
+    // динамический остров с камерой
+    rr(-95, sy + 22, 190, 52, 26); ctx.fillStyle = '#000'; ctx.fill();
+    circ(58, sy + 48, 14); ctx.fillStyle = '#141a3a'; ctx.fill(); circ(58, sy + 48, 6); ctx.fillStyle = '#2b4fd8'; ctx.fill(); circ(61, sy + 45, 2.5); ctx.fillStyle = '#fff'; ctx.fill();
+    // световой кант по краю
+    rr(-w / 2, -h / 2, w, h, R); st(4, acc + '99');
   });
 }
+// крутящиеся цифры (одометр)
+function odometer(x, y, v, size, col, digits = 3) {
+  const dw = size * .66, total = dw * digits;
+  save(() => {
+    ctx.translate(x - total / 2, y);
+    for (let p = 0; p < digits; p++) {
+      const place = Math.pow(10, digits - 1 - p);
+      let d = (v / place) % 10;
+      // старшие разряды крутятся только когда младшие переходят через 9
+      if (place > 1) { const low = v % place; const fr = clamp((low - (place - 1)) / 1); d = Math.floor(v / place) % 10 + fr; }
+      const base = Math.floor(d), fr = d - base;
+      if (v < place && p < digits - 1) continue;
+      save(() => {
+        ctx.beginPath(); ctx.rect(p * dw, -size * .46, dw, size * .92); ctx.clip();
+        text(String(base % 10), p * dw + dw / 2, -fr * size * 1.1, size, col);
+        text(String((base + 1) % 10), p * dw + dw / 2, (1 - fr) * size * 1.1, size, col);
+      });
+    }
+  });
+}
+function heartPath(s) { ctx.beginPath(); ctx.moveTo(0, s * .35); ctx.bezierCurveTo(-s, -s * .2, -s * .5, -s, 0, -s * .45); ctx.bezierCurveTo(s * .5, -s, s, -s * .2, 0, s * .35); }
 function pill(x, y, label, bgc, fg = C.ink, size = 46, k = 1) {
   if (k <= 0) return; const b = back(k);
   save(() => { ctx.translate(x, y); ctx.scale(b, b); const w = tw(label, size) + size * 1.2; rr(-w / 2, -size * .78, w, size * 1.56, size * .78); fs(bgc, 7); text(label, 0, 3, size, fg); });
@@ -265,35 +315,69 @@ function hook(x, y, s, col, sway) { // рыболовный крючок
 }
 
 // ---------- сцены ----------
-// 0. 300 просмотров
+// 0. 300 просмотров — зацепка с первой секунды: график бьётся о стеклянный потолок
 function s0(t) {
-  bg(t, C.coral, C.violet);
-  const t0 = P[0].s;
-  const k = eo(seg(t, t0 - .2, t0 + .5));
-  const n = Math.round(300 * eo(seg(t, t0 + .1, t0 + 1.6)));
-  phone(540, lerp(1300, 900, k), 640, 1260, { rot: Math.sin(t * .8) * .03 - (1 - k) * .2, glow: C.coral }, (w, h) => {
-    ctx.fillStyle = lg(0, 0, 0, h, ['#1a1438', '#0f0c22']); ctx.fillRect(0, 0, w, h);
-    text('Статистика видео', w / 2, 140, 34, 'rgba(255,255,255,.6)', { w: 600 });
-    playIcon(150, 300, 90, '#fff');
-    text(String(n), 380, 304, 150, '#fff', { align: 'center' });
-    text('просмотров', w / 2, 400, 34, 'rgba(255,255,255,.55)', { w: 600 });
-    // график
-    const gk = seg(t, t0 + .2, t0 + 1.8);
-    ctx.beginPath(); ctx.moveTo(60, 820); ctx.lineTo(w - 50, 820); st(3, 'rgba(255,255,255,.15)');
-    save(() => { ctx.setLineDash([16, 14]); ctx.beginPath(); ctx.moveTo(60, 600); ctx.lineTo(w - 50, 600); st(4, C.coral + 'aa'); });
-    text('ПОТОЛОК', w - 130, 570, 28, C.coral, { w: 800 });
-    ctx.beginPath(); const pts = [[60, 800], [150, 760], [230, 650], [290, 605], [380, 600], [470, 603], [w - 50, 601]];
-    const total = pts.length - 1, upto = gk * total;
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i <= Math.floor(upto); i++) ctx.lineTo(pts[i][0], pts[i][1]);
-    const fi = Math.floor(upto), fr = upto - fi; if (fi < total) ctx.lineTo(lerp(pts[fi][0], pts[fi + 1][0], fr), lerp(pts[fi][1], pts[fi + 1][1], fr));
-    st(12, C.coral);
-    // пустые кнопки
-    rr(60, 900, w - 120, 110, 30); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill(); text('Лайки · 12   Комментарии · 1', w / 2, 955, 32, 'rgba(255,255,255,.5)', { w: 600 });
+  const hit = 1.25; // момент удара о потолок
+  const shake = t > hit ? Math.exp(-(t - hit) * 7) * 28 : 0;
+  save(() => {
+    ctx.translate(Math.sin(t * 87) * shake, Math.cos(t * 73) * shake);
+    bg(t, C.coral, C.violet);
+    // красная вспышка тревоги
+    if (t > hit) { const a = Math.exp(-(t - hit) * 3) * .5 + .08 * Math.max(0, Math.sin(t * 6)); ctx.fillStyle = rg(540, 960, 200, 1300, ['rgba(255,60,80,0)', `rgba(255,60,80,${a})`]); ctx.fillRect(0, 0, W, H); }
+    const k = eo(seg(t, 0, .55));
+    const v = t < hit ? 300 * Math.pow(seg(t, .15, hit), .55) : 300;
+    phone(540, lerp(1700, 960, k), 700, 1380, { t, rot: lerp(.35, 0, k) + Math.sin(t * .8) * .02, ry: lerp(-.8, 0, k) + Math.sin(t * .7) * .15, glow: t > hit ? C.coral : C.violet }, (w, h) => {
+      ctx.fillStyle = lg(0, 0, 0, h, ['#17122f', '#0d0a1f']); ctx.fillRect(0, 0, w, h);
+      // шапка приложения
+      text('‹', 50, 150, 60, '#fff', { w: 500 }); text('Аналитика', w / 2, 152, 40, '#fff', { w: 800 });
+      ['Обзор', 'Зрители', 'Вовлечение'].forEach((lb, j) => { const x = 110 + j * 200; text(lb, x, 230, 30, j ? 'rgba(255,255,255,.45)' : '#fff', { w: 700 }); if (!j) { rr(x - 50, 254, 100, 6, 3); ctx.fillStyle = C.lime; ctx.fill(); } });
+      // карточка видео
+      rr(36, 290, w - 72, 150, 28); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill();
+      rr(56, 308, 86, 114, 16); ctx.fillStyle = lg(0, 308, 0, 422, [C.violet, C.coral]); ctx.fill(); playIcon(102, 365, 34, '#fff');
+      text('Моё новое видео', 166, 345, 32, '#fff', { align: 'left', w: 700 }); text('Опубликовано 2 ч назад', 166, 390, 26, 'rgba(255,255,255,.5)', { align: 'left', w: 500 });
+      // большое число
+      save(() => { ctx.translate(70, 520); ell(0, 0, 30, 20); st(6, 'rgba(255,255,255,.7)'); circ(0, 0, 9); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fill(); });
+      text('Просмотры', 120, 522, 32, 'rgba(255,255,255,.7)', { align: 'left', w: 600 });
+      const numCol = t > hit ? (Math.floor(t * 4) % 2 ? C.coral : '#fff') : '#fff';
+      odometer(w / 2, 650, v, 190, numCol);
+      if (t > hit) pill(w / 2, 790, '+0 за последний час', 'rgba(255,90,100,.18)', C.coral, 30, seg(t, hit + .2, hit + .5));
+      // метрики
+      const met = [['♥', '12', C.coral], ['●', '1', C.cyan], ['➦', '0', C.gold], ['■', '0', C.lime]];
+      met.forEach(([ic, n, col], j) => {
+        const x = 40 + j * ((w - 80) / 4), ww = (w - 80) / 4 - 14;
+        rr(x, 850, ww, 120, 24); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fill();
+        save(() => { ctx.translate(x + ww / 2, 890); if (j === 0) { heartPath(22); ctx.fillStyle = col; ctx.fill(); } else if (j === 1) { ell(0, 0, 22, 17); ctx.fillStyle = col; ctx.fill(); ctx.beginPath(); ctx.moveTo(-8, 12); ctx.lineTo(-16, 24); ctx.lineTo(4, 14); ctx.fill(); } else if (j === 2) { ctx.beginPath(); ctx.moveTo(-18, 12); ctx.quadraticCurveTo(-14, -10, 8, -10); ctx.lineTo(8, -20); ctx.lineTo(24, -4); ctx.lineTo(8, 12); ctx.lineTo(8, 2); ctx.quadraticCurveTo(-8, 0, -18, 12); ctx.fillStyle = col; ctx.fill(); } else { ctx.beginPath(); ctx.moveTo(-14, -20); ctx.lineTo(14, -20); ctx.lineTo(14, 20); ctx.lineTo(0, 9); ctx.lineTo(-14, 20); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); } });
+        text(n, x + ww / 2, 942, 34, '#fff', { w: 800 });
+      });
+      // график
+      const gx = 50, gw = w - 100, gy0 = 1240, ceil = 1060;
+      for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.moveTo(gx, gy0 - j * 60); ctx.lineTo(gx + gw, gy0 - j * 60); st(2, 'rgba(255,255,255,.07)'); }
+      ['0ч', '6ч', '12ч', '18ч', '24ч'].forEach((lb, j) => text(lb, gx + j * gw / 4, gy0 + 34, 24, 'rgba(255,255,255,.4)', { w: 600 }));
+      const prog = clamp(seg(t, .15, hit) * .62 + seg(t, hit, hit + 2.5) * .38);
+      const f = x => { if (x < .62) { const q = x / .62; return gy0 - (gy0 - ceil) * Math.pow(q, 1.8); } return ceil + Math.sin(x * 40) * 3; };
+      const pts = []; for (let q = 0; q <= prog + 1e-6; q += .01) pts.push([gx + q * gw, f(q)]);
+      if (pts.length > 1) {
+        ctx.beginPath(); ctx.moveTo(pts[0][0], gy0); pts.forEach(([a, b]) => ctx.lineTo(a, b)); ctx.lineTo(pts[pts.length - 1][0], gy0); ctx.closePath();
+        ctx.fillStyle = lg(0, ceil, 0, gy0, [(t > hit ? C.coral : C.lime) + '66', (t > hit ? C.coral : C.lime) + '00']); ctx.fill();
+        ctx.beginPath(); pts.forEach(([a, b], j) => j ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); st(8, t > hit ? C.coral : C.lime);
+        const [ex, ey] = pts[pts.length - 1]; circ(ex, ey, 14); fs('#fff', 0); circ(ex, ey, 24 + Math.sin(t * 8) * 4); st(4, (t > hit ? C.coral : C.lime) + '88');
+      }
+      // стеклянный потолок
+      rr(gx - 10, ceil - 34, gw + 20, 22, 8); ctx.fillStyle = 'rgba(160,230,255,.25)'; ctx.fill(); rr(gx - 10, ceil - 34, gw + 20, 22, 8); st(3, 'rgba(200,240,255,.7)');
+      ctx.beginPath(); ctx.moveTo(gx + 20, ceil - 28); ctx.lineTo(gx + 120, ceil - 28); st(3, 'rgba(255,255,255,.8)');
+      text('ПОТОЛОК · 300', gx + gw - 120, ceil - 62, 26, 'rgba(200,240,255,.9)', { w: 800 });
+      if (t > hit) { // трещины
+        const hx = gx + .62 * gw, hy = ceil - 23, ck = eo(seg(t, hit, hit + .18)); const r = rng(21);
+        for (let j = 0; j < 9; j++) { const a = r() * TAU, L = (30 + r() * 110) * ck; ctx.beginPath(); ctx.moveTo(hx, hy); const mx = hx + Math.cos(a) * L * .5 + (r() - .5) * 20, my = hy + Math.sin(a) * L * .25; ctx.lineTo(mx, my); ctx.lineTo(hx + Math.cos(a) * L, hy + Math.sin(a) * L * .35); st(3, '#fff'); }
+        for (let j = 0; j < 8; j++) { const dt = t - hit, vx = (r() - .5) * 400, vy = -200 - r() * 200; const px = hx + vx * dt, py = hy + vy * dt + 900 * dt * dt; if (dt < 1.2) save(() => { ctx.translate(px, py); ctx.rotate(dt * 8 + j); ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(10, -2); ctx.lineTo(-2, 9); ctx.closePath(); ctx.fillStyle = 'rgba(200,240,255,.8)'; ctx.fill(); }); }
+      }
+    });
+    // всплывающие «+просмотры» до удара
+    const r = rng(4);
+    for (let i = 0; i < 7; i++) { const t1 = .2 + i * .14, kk = seg(t, t1, t1 + .35); if (kk <= 0 || t > hit + .3) continue; const x = 90 + r() * 900, y = 360 + r() * 1100; if (Math.abs(x - 540) < 330) continue; save(() => { ctx.globalAlpha = 1 - seg(t, hit, hit + .3); ctx.translate(x, y - kk * 80); ctx.scale(back(kk), back(kk)); rr(-90, -40, 180, 80, 40); fs(C.lime, 0); text('+' + (20 + i * 13), 0, 2, 40, C.ink); }); }
+    // табличка тревоги
+    if (t > hit) save(() => { const kk = back(seg(t, hit + .05, hit + .4)); ctx.translate(540, 210); ctx.scale(kk, kk); ctx.rotate(-.04); rr(-300, -62, 600, 124, 30); fs(C.coral, 8); text('⚠ ЗАСТРЯЛО', 0, 4, 66, '#fff', { f: 'Russo', w: 400 }); });
   });
-  // всплывающие "глаза"
-  const r = rng(4); for (let i = 0; i < 6; i++) { const kk = seg(t, t0 + .2 + i * .18, t0 + .6 + i * .18); if (kk <= 0) continue; const x = 120 + r() * 840, y = 300 + r() * 1100; save(() => { ctx.globalAlpha = 1 - seg(t, t0 + 1.6, t0 + 2.2); ctx.translate(x, y - kk * 60); ctx.scale(back(kk), back(kk)); rr(-70, -34, 140, 68, 34); fs('rgba(255,255,255,.12)', 0); text('+' + (10 + i * 7), 10, 2, 34, '#fff'); }); }
-  stamp(540, 1460, 'ЗАСТРЯЛ', C.coral, seg(t, P[0].e - .6, P[0].e - .3), -.1, 110);
 }
 
 // 1. Снимаешь, стараешься, выкладываешь
@@ -308,16 +392,18 @@ function s1(t) {
     if (k <= 0 || t > wt(i, 'а там') + .2) return;
     save(() => { ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.rotate(Math.sin(t * 2 + x) * .04); const w = tw(lb, 40) + 130; rr(-w / 2, -48, w, 96, 48); fs(col, 7); circ(-w / 2 + 50, 0, 30); fs('#fff', 5); text(ic === '⬆' ? '↑' : ic === '🎥' ? '●' : '•', -w / 2 + 50, 2, 36, col); text(lb, 30, 3, 40, C.ink); });
   });
-  // уведомления
+  // уведомления в стиле «стекло»
   [['триста', '300', 0], ['пятьсот', '500', 1]].forEach(([w, n, j]) => {
-    const k = pk(t, i, w, .4); if (k <= 0) return;
-    const y = 230 + j * 160;
+    const k = pk(t, i, w, .45); if (k <= 0) return;
+    const y = 230 + j * 170;
     save(() => {
-      const away = sad ? eo(seg(t, wt(i, 'и всё'), wt(i, 'и всё') + .4)) : 0; ctx.translate(540 + (1 - eo(k)) * 900 - away * 1100, y);
-      rr(-380, -70, 760, 140, 40); fs('rgba(30,24,64,.95)', 6, sad ? '#555' : C.coral);
-      circ(-300, 0, 44); fs(C.coral, 0); playIcon(-296, 0, 46, '#fff');
-      text('Твоё видео', -220, -22, 32, 'rgba(255,255,255,.6)', { align: 'left', w: 600 });
-      text(n + ' просмотров', -220, 22, 46, '#fff', { align: 'left' });
+      const away = sad ? eo(seg(t, wt(i, 'и всё'), wt(i, 'и всё') + .4)) : 0;
+      ctx.translate(540 - away * 1100, y + (1 - eo(k)) * -260); ctx.globalAlpha = clamp(k * 2);
+      save(() => { ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14; rr(-400, -74, 800, 148, 44); ctx.fillStyle = 'rgba(40,34,80,.92)'; ctx.fill(); });
+      rr(-400, -74, 800, 148, 44); st(3, 'rgba(255,255,255,.2)');
+      rr(-370, -44, 88, 88, 22); ctx.fillStyle = lg(0, -44, 0, 44, [C.coral, C.violet]); ctx.fill(); playIcon(-322, 0, 40, '#fff');
+      text('АНАЛИТИКА', -258, -28, 26, 'rgba(255,255,255,.55)', { align: 'left', w: 800 }); text('сейчас', 360, -28, 26, 'rgba(255,255,255,.45)', { align: 'right', w: 600 });
+      text('Видео набрало ' + n + ' просмотров', -258, 18, 36, '#fff', { align: 'left', w: 800 });
     });
   });
   if (sad) { const k = seg(t, wt(i, 'и всё'), wt(i, 'и всё') + .4); save(() => { ctx.globalAlpha = k; ctx.translate(540, 330 - 40 * (1 - k)); for (let j = 0; j < 8; j++) { const yy = 70 + ((t * 300 + j * 40) % 140); ctx.beginPath(); ctx.moveTo(-120 + j * 34, yy); ctx.lineTo(-130 + j * 34, yy + 30); st(6, C.cyan); } ctx.beginPath(); ctx.arc(-80, 30, 70, PI, 0); ctx.arc(20, 0, 90, PI, 0); ctx.arc(110, 40, 60, PI, 0); ctx.closePath(); fs('#4b4675', 8); }); }
@@ -508,9 +594,9 @@ function s9(t) {
   const k = eo(seg(t, t0 - .2, t0 + .4));
   const kViews = pk(t, i, 'не на просмотры', .4);
   const kM1 = pk(t, i, 'среднее', .4), kM2 = pk(t, i, 'досмотрели', .4);
-  phone(470, lerp(1500, 960, k), 620, 1200, { rot: -.04, glow: C.lime }, (w, h) => {
-    ctx.fillStyle = '#120e2a'; ctx.fillRect(0, 0, w, h);
-    text('Аналитика видео', w / 2, 140, 38, '#fff', { w: 800 });
+  phone(470, lerp(1500, 960, k), 640, 1260, { t, rot: -.04, ry: .2 + Math.sin(t * .6) * .1, glow: C.lime }, (w, h) => {
+    ctx.fillStyle = lg(0, 0, 0, h, ['#17122f', '#0d0a1f']); ctx.fillRect(0, 0, w, h);
+    text('Аналитика видео', w / 2, 150, 38, '#fff', { w: 800 });
     // просмотры
     save(() => { ctx.globalAlpha = lerp(1, .35, kViews); rr(40, 210, w - 80, 170, 28); fs('rgba(255,255,255,.07)', 0); text('Просмотры', 80, 265, 32, 'rgba(255,255,255,.6)', { align: 'left', w: 600 }); text('312', 80, 325, 64, '#fff', { align: 'left' }); });
     if (kViews > 0) { ctx.beginPath(); ctx.moveTo(60, 300); ctx.lineTo(60 + (w - 120) * eo(kViews), 290); st(10, C.coral); }
@@ -711,12 +797,13 @@ window.renderFrame = function (t) {
 // события для звука
 window.getCues = function () {
   const c = { dur: DUR, trans: START.slice(1), types: TRANS, pops: [], stamps: [], counters: [], whoosh: [], errors: [], wins: [], confetti: [] };
-  c.counters.push([P[0].s + .1, P[0].s + 1.6]);
-  c.stamps.push(P[0].e - .6, wt(3, 'тест'));
+  c.counters.push([.15, 1.25]); c.glass = [1.25];
+  c.stamps.push(1.25, wt(3, 'тест'));
+  c.whoosh.push(0.02);
   ['снимаешь', 'стараешься', 'выкладываешь'].forEach(w => c.pops.push(wt(1, w)));
   ['триста', 'пятьсот'].forEach(w => c.whoosh.push(wt(1, w)));
-  c.errors.push(wt(1, 'и всё'), wt(4, 'не цепляет'), wt(11, 'гадать') + .2);
-  c.pops.push(wt(2, 'тогда'), wt(3, 'провал'), wt(5, 'первых'), wt(5, 'секундах'), wt(6, 'правило'), wt(6, 'трёх'));
+  c.errors.push(1.45, wt(1, 'и всё'), wt(4, 'не цепляет'), wt(11, 'гадать') + .2);
+  c.pops.push(wt(1, 'триста'), wt(1, 'пятьсот'), wt(2, 'тогда'), wt(3, 'провал'), wt(5, 'первых'), wt(5, 'секундах'), wt(6, 'правило'), wt(6, 'трёх'));
   for (let j = 0; j < 12; j++) c.pops.push(wt(4, 'первым') + j * .05);
   ['одну идею', 'первое', 'второе', 'третье'].forEach(w => c.pops.push(wt(7, w)));
   [0, 1, 2].forEach(j => c.whoosh.push(P[8].s + .3 + j * .35));

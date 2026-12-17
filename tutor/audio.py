@@ -88,7 +88,14 @@ for a, b in c['counters']:
     tcur = a; step = .03
     while tcur < b: add(tick(), tcur, .5); step *= 1.12; tcur += step
 add(riser(2.0), c['trans'][-1] - 2.0, .8)
-add(impact(), 0.25, .7)
+def glass():
+    out = np.zeros(int(SR * 1.2))
+    for k in range(40):
+        f = rs.uniform(2500, 9000); d = rs.uniform(.05, .3); x = tt(d); s0 = int(rs.uniform(0, .5) * SR)
+        sig = np.sin(2 * np.pi * f * x) * np.exp(-x / (d / 3)) * rs.uniform(.05, .2); out[s0:s0 + len(sig)] += sig[:len(out) - s0]
+    out[:int(.2 * SR)] += filt(noise(.2), 'highpass', 3000) * np.exp(-tt(.2) / .03) * .6
+    return out
+for t0 in c.get('glass', []): add(glass(), t0, .9); add(impact(), t0, 1.0)
 
 mix = np.stack([L, R], 1)
 mix = np.tanh(mix * 1.2) / np.tanh(1.2)
