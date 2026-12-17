@@ -68,7 +68,7 @@ function wt(i, word, nth = 0) {
   let idx = -1; for (let k = 0; k <= nth; k++) idx = low.indexOf(word.toLowerCase(), idx + 1);
   if (idx < 0) idx = 0;
   if (p.words) { // реальные тайминги слов
-    const before = low.slice(0, idx).split(/\s+/).filter(Boolean).length;
+    const before = low.slice(0, idx).split(/\s+/).filter(w => w && w !== '—').length;
     const w = p.words[Math.min(before, p.words.length - 1)]; return w ? w[0] : p.s;
   }
   return p.s + (p.e - p.s) * (idx / p.text.length);
