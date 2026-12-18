@@ -37,7 +37,16 @@ const coneM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, 
 const CONEM = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 1.4, 12, 32, 1, true), coneM); scene.add(CONEM);
 // ---------- characters ----------
 const DIS = hero, OBS = makeChar(false), MOT = makeChar(false); setBulk(OBS, 0.1); setBulk(MOT, 0.1);
-OBS.glowCol = 'rgba(190,100,255,0.75)'; MOT.glowCol = 'rgba(255,160,40,0.8)'; ALL = [DIS, OBS, MOT]; for (const c of ALL) { c.root.scale.setScalar(1.15); c.sz = 1.15; }
+OBS.glowCol = 'rgba(190,100,255,0.75)'; MOT.glowCol = 'rgba(255,160,40,0.8)'; ALL = [DIS, OBS, MOT]; for (const c of ALL) { c.root.scale.setScalar(1.15); c.sz = 1.15; c.armDepth = true; }
+const hx = (a, b, t) => { const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16)); return '#' + pa.map((v, i) => Math.round(lerp(v, pb[i], t)).toString(16).padStart(2, '0')).join(''); };
+const OUTFIT = new Map([[DIS, { torso: '#1f2129', sl: '#1f2129', sl2: '#1f2129', pants: '#15161c', shoe: '#ffffff', trim: '#ff2a3d' }], [OBS, { torso: '#5a2a9e', sl: '#5a2a9e', sl2: '#5a2a9e', pants: '#2e1752', shoe: '#e8e0ff', trim: '#d9b8ff' }], [MOT, { torso: '#ff8a1e', sl: '#ff8a1e', sl2: null, pants: null, shorts: '#27324a', shoe: '#ffcf3a', trim: '#ffffff' }]]);
+function dressAll() { for (const [c, o] of OUTFIT) { const g = c.grey || 0, G = '#74777e'; c.torsoCol = hx(o.torso, G, g); c.sleeveCol = hx(o.sl, G, g); c.sleeveCol2 = o.sl2 ? hx(o.sl2, G, g) : null; c.pantsCol = o.pants ? hx(o.pants, G, g) : null; c.pantsW = 1.06; c.shortsCol = o.shorts ? hx(o.shorts, G, g) : null; c.shoeCol = hx(o.shoe, '#9a9da3', g); c.trimCol = hx(o.trim, '#9a9da3', g); } }
+for (const c of ALL) c.dress = (P, k, ol) => { const N = P.neck, Pv = P.pel; const dx = Pv.x - N.x, dy = Pv.y - N.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, nx = -uy, ny = ux; const at = (tt, o) => [N.x + ux * len * tt + nx * o, N.y + uy * len * tt + ny * o];
+  octx.save(); octx.lineCap = 'round'; octx.strokeStyle = c.trimCol; octx.lineWidth = 0.018 * k;
+  if (c === DIS) { for (const sg of [-1, 1]) { octx.beginPath(); octx.moveTo(...at(0.03, sg * 0.04 * k)); octx.lineTo(...at(0.24, sg * 0.05 * k)); octx.stroke(); } octx.beginPath(); octx.moveTo(...at(0.9, -0.12 * k)); octx.lineTo(...at(0.9, 0.12 * k)); octx.stroke(); }
+  if (c === OBS) { octx.beginPath(); octx.moveTo(...at(0.02, 0)); octx.lineTo(...at(0.95, 0)); octx.stroke(); }
+  if (c === MOT) { octx.font = `900 ${Math.round(0.11 * k)}px Inter, sans-serif`; const ang = Math.atan2(uy, ux) - Math.PI / 2, [cx, cy] = at(0.42, 0); octx.translate(cx, cy); octx.rotate(ang); octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = c.trimCol; octx.fillText('HYPE', 0, 0); }
+  octx.restore(); };
 const xOf = s => (s - 0.5) * STW;
 const yOf = s => { if (s <= 0) return 0; if (s >= NS) return TOPY2; const i = Math.floor(s), fr = s - i; return STH * (i + ease(clamp((fr - 0.35) / 0.3))); };
 const nrm3 = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -48,7 +57,12 @@ function disS(t) { if (t < T_GO) return 0; if (t < T_TOP - 0.3) return NS * (t -
 const M_SLOW = 3.6, M_SIT = 5.4; function motS(t) { if (t < T_GO) return 0; if (t < M_SLOW) return 3.4 * (t - T_GO); if (t < M_SIT) return 3.4 * (M_SLOW - T_GO) + 1.6 * (t - M_SLOW) - 0.4 * (t - M_SLOW) ** 2; return motS(M_SIT - 0.001); }
 const battery = t => 1 - prog(t, T_GO, M_SIT);
 // OBSESSION: frantic run, trips, then crawls on hands and knees, bleeding red, collapses two steps from the top
-const O_TRIP = 3.0, O_CRAWL = 3.7, O_DOWN = 14.6; function obsS(t) { if (t < T_GO) return 0; if (t < O_TRIP) return 2.9 * (t - T_GO); if (t < O_CRAWL) return 2.9 * (O_TRIP - T_GO); return Math.min(2.9 * (O_TRIP - T_GO) + 1.6 * (t - O_CRAWL) - 0.02 * (t - O_CRAWL) ** 2, NS - 2); }
+const O_TRIP = 2.6, O_SLID = 3.3, O_CRAWL = 4.0, O_WIN = 13.77, O_UP = O_WIN + 0.15;
+function obsS(t) { if (t < T_GO) return 0; if (t < O_TRIP) return 2.9 * (t - T_GO); const s0 = 2.9 * (O_TRIP - T_GO); if (t < O_SLID) return lerp(s0, 3.0, easeOut(prog(t, O_TRIP + 0.1, O_SLID))); if (t < O_CRAWL) return 3.0;
+  if (t < DROP) return 3.0 + 1.6 * (t - O_CRAWL); const sD = 3.0 + 1.6 * (DROP - O_CRAWL); if (t < O_WIN) return Math.min(NS, sD + 3.0 * (t - DROP)); return lerp(NS, NS + 1.4, ease(prog(t, O_UP, O_UP + 0.8))); }
+const CRAWLS = (ph, k = 1) => { const s = Math.sin(ph), c2 = Math.cos(ph); return { lean: 1.0 + 0.04 * c2, head: -0.75, py: 0, L: [0.12 - 0.32 * s * k, -1.55 + 0.25 * Math.max(0, s) * k, 0.12], R: [0.12 + 0.32 * s * k, -1.55 + 0.25 * Math.max(0, -s) * k, 0.12],
+  aL: [1.12 + 0.36 * s * k, 0.15, 0.3 - 0.25 * Math.max(0, s) * k, 0], aR: [1.12 - 0.36 * s * k, 0.15, 0.3 - 0.25 * Math.max(0, -s) * k, 0] }; };
+const WINP = t => ({ ...STAND, lean: -0.12, head: -0.35, L: [0.1, -0.05, 0.2], R: [-0.1, 0, 0.2], aL: [0.3, 1.0, 0.2, 2.6], aR: [0.3, 1.0, 0.2, 2.6] });
 function placeAll(t) {
   for (const c of ALL) c.tagA = 1;
   { const c = DIS; c.tag = 'DISCIPLINE'; c.tagCol = RED; c.glowK = 0.45 + 0.4 * prog(t, T_TOP, T_TOP + 0.6); const s = disS(t); let pose = gaitPose(t * 6.8, false); pose.lean = 0.16; pose.head = -0.05;
@@ -60,21 +74,22 @@ function placeAll(t) {
     c.glowCol = c.aura > 0.05 ? 'rgba(255,150,30,0.85)' : 'rgba(255,255,255,0.2)'; c.glowK = 0.3 + 0.6 * c.aura; c.grey = prog(t, DROP, DROP + 0.8) * 0.85;
     if (t > DROP && !CLEAN) { c.tag = 'OUT OF FUEL'; c.tagCol = t > DROP + 0.7 ? '#a8adb4' : '#fff'; c.tagA = win(t, DROP, TEND, 0.25); }
     runAt(c, xOf(s) - 1.7 * (1 - prog(t, 0, T_GO)) - (t > M_SIT ? 0.15 : 0), LANES.M, pose, t > M_SIT ? nrm3([-0.3, 0, 1]) : [1, 0, 0], yOf(s) - (t > M_SIT ? 0.1 : 0)); }
-  { const c = OBS; c.tag = 'OBSESSION'; c.tagCol = '#c58cff'; const s = obsS(t); let pose, y = yOf(s);
-    if (t < T_GO) pose = { ...STAND, lean: 0.25, head: 0.1 }; else if (t < O_TRIP) { pose = gaitPose(t * 13, true); pose.lean = 0.5; pose.head = -0.25; }
-    else if (t < O_CRAWL) pose = mixPose(FLAIL_P, PRONE, ease(prog(t, O_TRIP, O_TRIP + 0.4)));
-    else if (t < O_DOWN) { pose = CRAWL(t * 7.5); y = STH * s + 0.05; }
-    else pose = mixPose(CRAWL(O_DOWN * 7.5), FLOP, ease(prog(t, O_DOWN, O_DOWN + 0.5)));
-    if (t >= O_TRIP && t < O_CRAWL) { const u = ease(prog(t, O_TRIP, O_TRIP + 0.4)); pelAt(c, [xOf(s) + 0.2 * u, yOf(s) + lerp(0.55, 0.2, u), LANES.O], pose, [1, 0, 0], nrm3([lerp(0, -0.9, u), lerp(1, 0.3, u), 0])); }
-    else runAt(c, xOf(s) - 1.4 * (1 - prog(t, 0, T_GO)), LANES.O, pose, [1, 0, 0], t >= O_CRAWL ? STH * s + 0.05 : y);
-    c.glowK = t > O_CRAWL ? 0.35 + 0.25 * Math.sin(t * 9) ** 2 : 0.45; c.flash = 0;
-    if (t > O_DOWN + 0.3) { c.grey = prog(t, O_DOWN + 0.3, O_DOWN + 1.1) * 0.8; if (!CLEAN) { c.tag = 'BURNED OUT'; c.tagCol = t > O_DOWN + 1 ? '#a8adb4' : '#fff'; } } } }
-// ---------- world ----------
-function worldAnim(t) { const s = obsS(t); for (const m of MARKS) m.visible = t > O_CRAWL && s > m.userData.s - 0.2; }
+  { const c = OBS; c.tag = 'OBSESSION'; c.tagCol = '#c58cff'; const s = obsS(t); const z = LANES.O; c.glowK = 0.45;
+    if (t < T_GO) runAt(c, xOf(0) - 1.4 * (1 - prog(t, 0, T_GO)), z, { ...STAND, lean: 0.25, head: 0.1 }, [1, 0, 0], 0);
+    else if (t < O_TRIP) { const p = gaitPose(t * 13, true); p.lean = 0.5; p.head = -0.25; runAt(c, xOf(s), z, p, [1, 0, 0], yOf(s)); }
+    else if (t < O_SLID) { const u = ease(prog(t, O_TRIP, O_TRIP + 0.3)); pelAt(c, [xOf(s), STH * s + lerp(0.5, 0.16, u), z], mixPose(FLAIL_P, PRONE, u), [1, 0, 0], nrm3([lerp(0, -0.85, u), lerp(1, 0.45, u), 0])); }
+    else if (t < O_UP) { const k = t < O_CRAWL ? 0 : (t < DROP ? 1 : 1.25); const ph = t < DROP ? (t - O_CRAWL) * 2 * Math.PI * 0.8 : (DROP - O_CRAWL) * 2 * Math.PI * 0.8 + (t - DROP) * 2 * Math.PI * 1.5;
+      const into = ease(prog(t, O_SLID, O_CRAWL)); const pose = t < O_CRAWL ? mixPose(PRONE, CRAWLS(0, 0), into) : CRAWLS(ph, k);
+      const bob = 0.03 * Math.abs(Math.sin(ph)); pelAt(c, [xOf(s) - 0.05, STH * s + 0.33 + bob - 0.2 * (1 - into), z], pose, [1, 0, 0], t < O_CRAWL ? nrm3([lerp(-0.85, 0, into), lerp(0.45, 1, into), 0]) : [0, 1, 0]);
+      c.glowK = 0.4 + 0.25 * Math.sin(t * 9) ** 2 + (t > DROP ? 0.25 * prog(t, DROP, DROP + 0.4) : 0); }
+    else { const u = ease(prog(t, O_UP, O_UP + 0.6)); const pose = t < O_UP + 0.6 ? mixPose(CRAWLS(0, 0), STAND, u) : WINP(t); c.glowK = 0.7;
+      runAt(c, xOf(s), z, pose, t > O_UP + 0.6 ? nrm3([-0.4, 0, 1]) : [1, 0, 0], TOPY2); } }
+  dressAll(); }
+function worldAnim(t) { const s = obsS(t); for (const m of MARKS) m.visible = t > O_CRAWL && s > m.userData.s - 0.2 && m.userData.s < NS; }
 // ---------- camera: low front-left, looking up the three staircases ----------
-const FX = smoothTable(t => { const d = xOf(disS(t)); if (t < 5) return lerp(d, xOf(Math.max(motS(t), obsS(t))), 0.5); if (t < 10) return lerp(d, xOf(motS(t)), 0.6 * win(t, 6, 10, 1.2)); return Math.min(d - 0.6 * (1 - prog(t, T_TOP, T_TOP + 1.5)), TOPX + 0.6); }, 30);
-function CAMF(t) { const fx2 = tb(FX, t); const fy = yOf(clamp(fx2 / STW + 0.5, 0, NS)); const end = ease(prog(t, T_TOP - 0.5, TEND)); const dp = ease(prog(t, DROP - 0.2, DROP + 0.6));
-  const back = lerp(6.8, 7.4, dp) - 1.6 * end, side = lerp(6.2, 7.2, dp) - 0.6 * end;
+const FX = smoothTable(t => { const d = xOf(disS(t)); if (t < 5) return lerp(d, xOf(Math.max(motS(t), obsS(t))), 0.5); if (t < 10) return lerp(d, xOf(motS(t)), 0.6 * win(t, 6, 10, 1.2)); return Math.min(lerp(d, xOf(obsS(t)), 0.5) - 0.3, TOPX + 0.4); }, 30);
+function CAMF(t) { const fx2 = tb(FX, t); const fy = yOf(clamp(fx2 / STW + 0.5, 0, NS)); const end = ease(prog(t, O_WIN - 0.5, TEND)); const dp = ease(prog(t, DROP - 0.2, DROP + 0.6));
+  const back = lerp(6.8, 3.4, dp) - 0.6 * end, side = lerp(6.2, 8.4, dp) - 1.4 * end;
   return { cp: [fx2 - back, fy + lerp(3.6, 4.4, dp) + 0.2 * end, side], look: [fx2 + lerp(1.2, 0.2, dp) + 0.8 * end, fy + 0.5, 0.2], fov: 50 }; }
 const KX2 = window.EXTRA;
 window.EXTRA = (c, P, r, k, ol) => { KX2(c, P, r, k, ol); const t = T_;
@@ -85,23 +100,25 @@ window.EXTRA = (c, P, r, k, ol) => { KX2(c, P, r, k, ol); const t = T_;
   if (c === MOT && T_ > 0.5 && T_ < M_SIT + 1 && !CLEAN) { const w = r * 2.6, h = r * 0.5, x = P.head.x - w / 2, y = P.head.y - r - 0.42 * k; const b = c.bat; octx.save(); octx.globalAlpha = 1 - prog(T_, M_SIT + 0.4, M_SIT + 1);
     octx.fillStyle = 'rgba(0,0,0,.75)'; octx.strokeStyle = '#fff'; octx.lineWidth = 2; octx.beginPath(); octx.roundRect(x, y, w, h, h / 3); octx.fill(); octx.stroke(); octx.fillRect(x + w, y + h * 0.25, h * 0.25, h * 0.5);
     octx.fillStyle = b > 0.5 ? '#3ad07a' : b > 0.2 ? '#ffcf3a' : (Math.sin(T_ * 20) > 0 ? '#ff2a3d' : '#600'); octx.fillRect(x + 3, y + 3, Math.max(0, (w - 6) * b), h - 6); octx.restore(); }
-  if (c === OBS && T_ > O_CRAWL && T_ < O_DOWN + 0.5) { octx.save(); for (let i = 0; i < 3; i++) { const p = (T_ * 1.7 + i / 3) % 1; octx.globalAlpha = 0.9 * (1 - p); octx.fillStyle = '#ff2a3d'; octx.beginPath(); octx.arc(P.head.x + (i - 1) * r * 0.5, P.head.y + r * (0.6 + 1.4 * p), r * 0.12, 0, 7); octx.fill(); } octx.restore(); } };
+  if (false) { octx.save(); for (let i = 0; i < 3; i++) { const p = (T_ * 1.7 + i / 3) % 1; octx.globalAlpha = 0.9 * (1 - p); octx.fillStyle = '#ff2a3d'; octx.beginPath(); octx.arc(P.head.x + (i - 1) * r * 0.5, P.head.y + r * (0.6 + 1.4 * p), r * 0.12, 0, 7); octx.fill(); } octx.restore(); } };
 function events(t) { if (t > O_TRIP && t < O_TRIP + 1) fx.push(['dust', xOf(obsS(O_TRIP)), yOf(obsS(O_TRIP)), LANES.O, O_TRIP + 0.3, 0.6, '120,110,130']);
   if (t > M_SIT && t < M_SIT + 1) fx.push(['dust', xOf(motS(M_SIT)), yOf(motS(M_SIT)) + 0.3, LANES.M, M_SIT, 0.5, '90,90,90']);
   if (t > DROP && t < DROP + 0.9) fx.push(['burst', xOf(disS(DROP)), yOf(disS(DROP)) + 0.8, LANES.D, DROP, 40, '#ff4a5a', 0.8]);
-  if (t > O_DOWN && t < O_DOWN + 1) fx.push(['dust', xOf(obsS(O_DOWN)), STH * obsS(O_DOWN), LANES.O, O_DOWN + 0.3, 0.7, '120,100,130']);
-  if (t > T_TOP && t < T_TOP + 1) fx.push(['burst', xOf(NS + 2.2), TOPY2 + 0.2, LANES.D, T_TOP, 50, '#ffffff', 0.9]); }
-SHAKE = t => 0.005 + 0.05 * pulse(t, DROP, 0.3) + 0.02 * pulse(t, O_TRIP + 0.3, 0.2) + 0.015 * pulse(t, O_DOWN + 0.3, 0.2);
+  if (t > DROP && t < DROP + 0.9) fx.push(['burst', xOf(obsS(DROP)), yOf(obsS(DROP)) + 0.4, LANES.O, DROP, 40, '#c58cff', 0.8]);
+  if (t > O_WIN && t < O_WIN + 1) fx.push(['burst', xOf(NS + 1.4), TOPY2 + 0.2, LANES.O, O_WIN, 60, '#e0c0ff', 1.0]);
+}
+SHAKE = t => 0.005 + 0.05 * pulse(t, DROP, 0.3) + 0.02 * pulse(t, O_TRIP + 0.3, 0.2) + 0.03 * pulse(t, O_WIN, 0.25);
 function setEnv(t) { const fx2 = tb(FX, t), fy = yOf(clamp(fx2 / STW + 0.5, 0, NS)); keyL.position.set(fx2 - 6, fy + 10, 8); keyL.target.position.set(fx2, fy, 0); keyL.shadow.camera.updateProjectionMatrix();
   for (const [k, sf] of [['O', obsS], ['D', disS], ['M', motS]]) { const s = Math.min(sf(t), NS); LL[k].position.set(xOf(s), yOf(s) + 1.0, LANES[k]); }
-  LL.M.intensity = 8 * Math.max(0.2, battery(t)) * (1 - 0.7 * prog(t, DROP, DROP + 0.6)); LL.O.intensity = t > O_DOWN ? 8 * (1 - prog(t, O_DOWN, O_DOWN + 1)) + 1.5 : 8;
-  EDGE.M.emissiveIntensity = 1.6 * (1 - 0.75 * prog(t, DROP, DROP + 0.6)); EDGE.O.emissiveIntensity = 1.6 * (1 - 0.6 * prog(t, O_DOWN, O_DOWN + 1)); EDGE.D.emissiveIntensity = 1.6 + 1.2 * pulse(t, DROP, 0.5);
-  const sp = prog(t, T_TOP + 0.1, T_TOP + 0.6); const tx = xOf(NS + 2.2); SPOTL.intensity = 260 * sp; SPOTL.position.set(tx, TOPY2 + 11, LANES.D + 0.3); SPOTL.target.position.set(tx, TOPY2, LANES.D); CONEM.position.set(tx, TOPY2 + 6, LANES.D); coneM.opacity = 0.08 * sp; hemi.intensity = lerp(0.45, 0.28, sp); }
+  LL.M.intensity = 8 * Math.max(0.2, battery(t)) * (1 - 0.7 * prog(t, DROP, DROP + 0.6)); LL.O.intensity = 8 + 8 * prog(t, DROP, DROP + 0.4);
+  EDGE.M.emissiveIntensity = 1.6 * (1 - 0.75 * prog(t, DROP, DROP + 0.6)); EDGE.O.emissiveIntensity = 1.6 + 1.0 * prog(t, DROP, DROP + 0.4) + 1.5 * pulse(t, O_WIN, 0.6); EDGE.D.emissiveIntensity = 1.6 + 1.2 * pulse(t, DROP, 0.5);
+  const sp = prog(t, O_WIN + 0.1, O_WIN + 0.6); const tx = xOf(NS + 1.4); SPOTL.intensity = 200 * sp; SPOTL.position.set(tx, TOPY2 + 11, LANES.O + 0.3); SPOTL.target.position.set(tx, TOPY2, LANES.O); CONEM.position.set(tx, TOPY2 + 6, LANES.O); coneM.opacity = 0.08 * sp; hemi.intensity = lerp(0.45, 0.28, sp); }
 function UI(t) { if (CLEAN) return; const cy = TT ? 300 : 230; const a = win(t, 0.15, 2.8, 0.3); if (a > 0) { topShade(); cap('3 STAIRS. 3 MINDSETS.', a, cy, '#fff', 52); cap('WHO GETS TO THE TOP?', a, cy + 66, RED, 54); }
-  const b = win(t, T_TOP + 0.6, TEND, 0.3); if (b > 0) { topShade(); cap('MOTIVATION FADES. OBSESSION BREAKS.', b, cy, '#fff', 40); cap('DISCIPLINE STAYS.', b, cy + 66, RED, 60); } }
+  const b = win(t, T_TOP + 0.3, TEND, 0.3); if (b > 0) { topShade(); cap('DISCIPLINE GETS YOU THERE.', b, cy, '#fff', 46); cap('OBSESSION GETS YOU THERE FIRST.', b, cy + 64, '#c58cff', 46); } }
 window.renderFrame = function (t) {
   frameBegin(t); fx = []; fx2 = []; reset(); worldAnim(t); placeAll(t); setEnv(t); events(t);
-  render3D(CAMF(t), SHAKE(t), BLOOMK);
+  const DBG = qs.get('dbg') === '1'; if (DBG) { OBS.root.updateMatrixWorld(true); OBS.pelvis.getWorldPosition(V3); }
+  render3D(DBG ? { cp: [V3.x + 0.3, V3.y + 0.5, V3.z + 3.2], look: [V3.x + 0.3, V3.y, V3.z], fov: 40 } : CAMF(t), SHAKE(t), BLOOMK);
   drawFx(t); drawChars(t); drawFx2(t);
   vignette(0.5); UI(t);
   frameEnd(t, 0.3 * pulse(t, DROP, 0.12) + 0.25 * pulse(t, T_TOP, 0.25)); overlay('#000', prog(t, 17.4, 18.0));
