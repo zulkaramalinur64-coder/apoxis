@@ -183,7 +183,8 @@ function drawSticks(list, R, t) {
       shapes.push({ line: [lp(-0.7, 0.72), lp(0, 1.02), lp(0.7, 0.72)], w: 0.01 * k });
     };
     if (ch.armDepth) { const dOf = q => q.w.clone().sub(camera.position).dot(_f); const dp = dOf(P.neck); const back = s => dOf(P['h' + s]) > dp + 0.12 && dOf(P['e' + s]) > dp + 0.04;
-      legS(far, shade); for (const s of ['L', 'R']) if (back(s)) armS(s, shade); torso(ch.torsoCol || base); if (ch.dress) shapes.push({ fn: () => ch.dress(P, k, ol) }); legS(near, base); for (const s of [far, near]) if (!back(s)) armS(s, s === far ? (ch.armColF || base) : base); }
+      const dk = { L: dOf(P.kL) + dOf(P.fL), R: dOf(P.kR) + dOf(P.fR) }; const lf = dk.L > dk.R ? 'L' : 'R', ln = lf === 'L' ? 'R' : 'L'; const lcol = Math.abs(dk.L - dk.R) > 0.25 ? shade : base;
+      legS(lf, lcol); for (const s of ['L', 'R']) if (back(s)) armS(s, shade); torso(ch.torsoCol || base); if (ch.dress) shapes.push({ fn: () => ch.dress(P, k, ol) }); legS(ln, base); for (const s of [far, near]) if (!back(s)) armS(s, base); }
     else { legS(far, shade); armS(far, shade); ch._bellyBack = true; belly(); ch._bellyBack = false; torso(base); legS(near, base); belly(); armS(near, base); }
     const rHead = 0.165 * k * (1 + 0.1 * fat);
     octx.save(); octx.globalAlpha = ch.alpha === undefined ? 1 : ch.alpha; octx.lineCap = 'round'; octx.lineJoin = 'round';
