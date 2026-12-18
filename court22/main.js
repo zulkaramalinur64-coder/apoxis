@@ -592,7 +592,7 @@ const SPOTL = new THREE.SpotLight(0xffffff, 60, 16, 0.42, 0.55, 1.2); SPOTL.posi
 const redL = new THREE.PointLight(0xff2a3d, 0, 5, 1.5); scene.add(redL);
 // ---------- hero ----------
 const HR = hero; ALL = [HR]; HR.root.scale.setScalar(1.25); HR.sz = 1.25; for (const s of ['L', 'R']) HR.arms[s].sho.position.z = HR.arms[s].s * 0.125;
-const O = { jer: '#d81e30', sh: '#8e101e', shoe: '#ffffff', num: '1', hair: 'spikes' }; HR.armDepth = true; HR.torsoCol = O.jer; HR.shortsCol = O.sh; HR.shoeCol = O.shoe; HR.acc = null; HR.dress = (P, k, ol) => dressJersey(HR, O, P, k, ol);
+const O = { jer: '#d81e30', sh: '#8e101e', shoe: '#ffffff', num: '67', hair: 'spikes' }; HR.armDepth = true; HR.torsoCol = O.jer; HR.shortsCol = O.sh; HR.shoeCol = O.shoe; HR.acc = null; HR.dress = (P, k, ol) => dressJersey(HR, O, P, k, ol);
 const SHB = ballM(0.13); scene.add(SHB);
 // ---------- choreography in beats ----------
 const CH = [[-1, 8, 'CROSS', 1], [8, 12, 'CROSS', 0.5], [12, 16, 'DRIB', 0.5], [16, 20, 'CROSS', 0.5], [20, 24, 'AROUND', 1], [24, 28, 'FAST', 0.5], [28, 32, 'CROSS', 0.5], [32, 35, 'FREEZE', 1], [35, 36, 'LOAD', 1], [36, 99, 'FINAL', 1]];
@@ -715,7 +715,7 @@ function dressJersey(c, O, P, k, ol) { const N = P.neck, Pv = P.pel; const dx = 
   // armhole trims
   for (const sg of [-1, 1]) { octx.beginPath(); octx.moveTo(...at(0.02, sg * 0.11 * k)); octx.quadraticCurveTo(...at(0.22, sg * 0.1 * k), ...at(0.36, sg * 0.15 * k)); octx.stroke(); }
   // number
-  const ang = Math.atan2(uy, ux) - Math.PI / 2, [cx, cy] = at(0.5, 0); octx.translate(cx, cy); octx.rotate(ang); octx.font = `900 ${Math.round(0.2 * k)}px Inter, sans-serif`; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+  const ang = Math.atan2(uy, ux) - Math.PI / 2, [cx, cy] = at(0.5, 0); octx.translate(cx, cy); octx.rotate(ang); octx.font = `900 ${Math.round((O.num.length > 1 ? 0.16 : 0.2) * k)}px Inter, sans-serif`; octx.textAlign = 'center'; octx.textBaseline = 'middle';
   octx.lineWidth = 0.03 * k; octx.strokeStyle = DARK; octx.strokeText(O.num, 0, 0); octx.fillStyle = '#ffffff'; octx.fillText(O.num, 0, 0); octx.restore(); }
 const HAIRC = '#17141d';
 function drawHair(style, P, r, ol, i) { const H0 = P.head, x = H0.x, y = H0.y, t = T_; octx.save(); octx.lineJoin = 'round'; octx.lineCap = 'round'; octx.strokeStyle = DARK; octx.lineWidth = ol * 2; octx.fillStyle = HAIRC;
