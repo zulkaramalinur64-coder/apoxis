@@ -131,8 +131,10 @@ function drawSticks(list, R, t) {
     };
     const shapes = []; const add = (pts, col) => shapes.push({ pts, col });
     const circ = (c, r, col) => { const pts = []; for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2; pts.push([c.x + Math.cos(an) * r, c.y + Math.sin(an) * r]); } shapes.push({ pts, col }); };
-    const legS = (sd, col) => { add(limbPoly(P['p' + sd], P['k' + sd], (0.13 + 0.075 * b + 0.11 * fat) * k, (0.1 + 0.03 * b + 0.05 * fat) * k, 0.05 * b * k, 0.35, 0.4), col); add(limbPoly(P['k' + sd], P['f' + sd], (0.1 + 0.035 * b + 0.06 * fat) * k, (0.078 + 0.012 * b + 0.025 * fat) * k, 0.045 * b * k, 0.28, -0.5), col); };
-    const armS = (sd, col) => { add(limbPoly(P['s' + sd], P['e' + sd], (0.1 + 0.07 * b + 0.06 * fat) * k, (0.082 + 0.028 * b + 0.035 * fat) * k, 0.075 * b * k, 0.5, 0.7), col); add(limbPoly(P['e' + sd], P['h' + sd], (0.088 + 0.05 * b + 0.035 * fat) * k, (0.066 + 0.014 * b + 0.015 * fat) * k, 0.035 * b * k, 0.22), col);
+    const legS = (sd, col) => { add(limbPoly(P['p' + sd], P['k' + sd], (0.13 + 0.075 * b + 0.11 * fat) * k, (0.1 + 0.03 * b + 0.05 * fat) * k, 0.05 * b * k, 0.35, 0.4), col); add(limbPoly(P['k' + sd], P['f' + sd], (0.1 + 0.035 * b + 0.06 * fat) * k, (0.078 + 0.012 * b + 0.025 * fat) * k, 0.045 * b * k, 0.28, -0.5), col);
+      if (ch.shoeCol) { const f = P['f' + sd], kn = P['k' + sd]; const dx = f.x - kn.x, dy = f.y - kn.y, Ln = Math.hypot(dx, dy) || 1; const cx = f.x + dx / Ln * 0.01 * k, cy = f.y + dy / Ln * 0.01 * k; const pts = []; for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2; pts.push([cx + Math.cos(an) * 0.085 * k + (sd === 'L' ? 1 : -1) * 0, cy + Math.sin(an) * 0.05 * k * (Math.sin(an) < 0 ? 1.15 : 0.8)]); } add(pts, ch.shoeCol); }
+      if (ch.shortsCol) { const h = P['p' + sd], kn = P['k' + sd]; add(limbPoly({ x: lerp(h.x, kn.x, -0.05), y: lerp(h.y, kn.y, -0.05) }, { x: lerp(h.x, kn.x, 0.82), y: lerp(h.y, kn.y, 0.82) }, 0.2 * k, 0.17 * k, 0, 0.5), ch.shortsCol); } };
+    const armS = (sd, col) => { add(limbPoly(P['s' + sd], P['e' + sd], (0.1 + 0.07 * b + 0.06 * fat) * k, (0.082 + 0.028 * b + 0.035 * fat) * k, 0.075 * b * k, 0.5, 0.7), ch.sleeveCol || col); add(limbPoly(P['e' + sd], P['h' + sd], (0.088 + 0.05 * b + 0.035 * fat) * k, (0.066 + 0.014 * b + 0.015 * fat) * k, 0.035 * b * k, 0.22), col);
       const hd = P['h' + sd], el = P['e' + sd], dx = hd.x - el.x, dy = hd.y - el.y, L = Math.hypot(dx, dy) || 1; circ({ x: hd.x + dx / L * 0.02 * k, y: hd.y + dy / L * 0.02 * k }, (0.04 + 0.01 * b) * k, col); };
     const torso = col => {
       const N = P.neck, Pv = P.pel; const dx = N.x - Pv.x, dy = N.y - Pv.y, len = Math.hypot(dx, dy) || 1e-3, ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
@@ -180,7 +182,9 @@ function drawSticks(list, R, t) {
       shapes.push({ line: [lp(-0.08, 0.28), lp(0, 0.36), lp(0.08, 0.28)], w: 0.014 * k });
       shapes.push({ line: [lp(-0.7, 0.72), lp(0, 1.02), lp(0.7, 0.72)], w: 0.01 * k });
     };
-    legS(far, shade); armS(far, shade); ch._bellyBack = true; belly(); ch._bellyBack = false; torso(base); legS(near, base); belly(); armS(near, base);
+    if (ch.armDepth) { const dOf = q => q.w.clone().sub(camera.position).dot(_f); const dp = dOf(P.neck); const back = s => dOf(P['h' + s]) > dp + 0.12 && dOf(P['e' + s]) > dp + 0.04;
+      legS(far, shade); for (const s of ['L', 'R']) if (back(s)) armS(s, shade); torso(ch.torsoCol || base); if (ch.dress) shapes.push({ fn: () => ch.dress(P, k, ol) }); legS(near, base); for (const s of [far, near]) if (!back(s)) armS(s, s === far ? (ch.armColF || base) : base); }
+    else { legS(far, shade); armS(far, shade); ch._bellyBack = true; belly(); ch._bellyBack = false; torso(base); legS(near, base); belly(); armS(near, base); }
     const rHead = 0.165 * k * (1 + 0.1 * fat);
     octx.save(); octx.globalAlpha = ch.alpha === undefined ? 1 : ch.alpha; octx.lineCap = 'round'; octx.lineJoin = 'round';
     const glow = ch.grey > 0.5 ? 'rgba(0,0,0,0)' : (ch.glowCol || (ch.red ? 'rgba(255,70,80,0.5)' : 'rgba(255,255,255,0.28)'));
@@ -188,6 +192,7 @@ function drawSticks(list, R, t) {
     for (const sh of shapes) if (sh.pts) { poly(sh.pts); octx.fill(); octx.stroke(); }
     octx.beginPath(); octx.arc(P.head.x, P.head.y, rHead + ol, 0, 7); octx.fill(); octx.shadowBlur = 0; octx.shadowColor = 'rgba(0,0,0,0)';
     for (const sh of shapes) {
+      if (sh.fn) { sh.fn(); continue; }
       if (sh.line) { octx.beginPath(); octx.moveTo(...sh.line[0]); octx.quadraticCurveTo(...sh.line[1], ...sh.line[2]); octx.strokeStyle = 'rgba(10,12,16,0.35)'; octx.lineWidth = sh.w; octx.stroke(); continue; }
       poly(sh.pts); octx.strokeStyle = OLC; octx.lineWidth = ol * 2; octx.stroke(); octx.fillStyle = sh.col; octx.fill();
     }

@@ -131,8 +131,10 @@ function drawSticks(list, R, t) {
     };
     const shapes = []; const add = (pts, col) => shapes.push({ pts, col });
     const circ = (c, r, col) => { const pts = []; for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2; pts.push([c.x + Math.cos(an) * r, c.y + Math.sin(an) * r]); } shapes.push({ pts, col }); };
-    const legS = (sd, col) => { add(limbPoly(P['p' + sd], P['k' + sd], (0.13 + 0.075 * b + 0.11 * fat) * k, (0.1 + 0.03 * b + 0.05 * fat) * k, 0.05 * b * k, 0.35, 0.4), col); add(limbPoly(P['k' + sd], P['f' + sd], (0.1 + 0.035 * b + 0.06 * fat) * k, (0.078 + 0.012 * b + 0.025 * fat) * k, 0.045 * b * k, 0.28, -0.5), col); };
-    const armS = (sd, col) => { add(limbPoly(P['s' + sd], P['e' + sd], (0.1 + 0.07 * b + 0.06 * fat) * k, (0.082 + 0.028 * b + 0.035 * fat) * k, 0.075 * b * k, 0.5, 0.7), col); add(limbPoly(P['e' + sd], P['h' + sd], (0.088 + 0.05 * b + 0.035 * fat) * k, (0.066 + 0.014 * b + 0.015 * fat) * k, 0.035 * b * k, 0.22), col);
+    const legS = (sd, col) => { add(limbPoly(P['p' + sd], P['k' + sd], (0.13 + 0.075 * b + 0.11 * fat) * k, (0.1 + 0.03 * b + 0.05 * fat) * k, 0.05 * b * k, 0.35, 0.4), col); add(limbPoly(P['k' + sd], P['f' + sd], (0.1 + 0.035 * b + 0.06 * fat) * k, (0.078 + 0.012 * b + 0.025 * fat) * k, 0.045 * b * k, 0.28, -0.5), col);
+      if (ch.shoeCol) { const f = P['f' + sd], kn = P['k' + sd]; const dx = f.x - kn.x, dy = f.y - kn.y, Ln = Math.hypot(dx, dy) || 1; const cx = f.x + dx / Ln * 0.01 * k, cy = f.y + dy / Ln * 0.01 * k; const pts = []; for (let i = 0; i < 24; i++) { const an = i / 24 * Math.PI * 2; pts.push([cx + Math.cos(an) * 0.085 * k + (sd === 'L' ? 1 : -1) * 0, cy + Math.sin(an) * 0.05 * k * (Math.sin(an) < 0 ? 1.15 : 0.8)]); } add(pts, ch.shoeCol); }
+      if (ch.shortsCol) { const h = P['p' + sd], kn = P['k' + sd]; add(limbPoly({ x: lerp(h.x, kn.x, -0.05), y: lerp(h.y, kn.y, -0.05) }, { x: lerp(h.x, kn.x, 0.82), y: lerp(h.y, kn.y, 0.82) }, 0.2 * k, 0.17 * k, 0, 0.5), ch.shortsCol); } };
+    const armS = (sd, col) => { add(limbPoly(P['s' + sd], P['e' + sd], (0.1 + 0.07 * b + 0.06 * fat) * k, (0.082 + 0.028 * b + 0.035 * fat) * k, 0.075 * b * k, 0.5, 0.7), ch.sleeveCol || col); add(limbPoly(P['e' + sd], P['h' + sd], (0.088 + 0.05 * b + 0.035 * fat) * k, (0.066 + 0.014 * b + 0.015 * fat) * k, 0.035 * b * k, 0.22), col);
       const hd = P['h' + sd], el = P['e' + sd], dx = hd.x - el.x, dy = hd.y - el.y, L = Math.hypot(dx, dy) || 1; circ({ x: hd.x + dx / L * 0.02 * k, y: hd.y + dy / L * 0.02 * k }, (0.04 + 0.01 * b) * k, col); };
     const torso = col => {
       const N = P.neck, Pv = P.pel; const dx = N.x - Pv.x, dy = N.y - Pv.y, len = Math.hypot(dx, dy) || 1e-3, ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
@@ -180,7 +182,9 @@ function drawSticks(list, R, t) {
       shapes.push({ line: [lp(-0.08, 0.28), lp(0, 0.36), lp(0.08, 0.28)], w: 0.014 * k });
       shapes.push({ line: [lp(-0.7, 0.72), lp(0, 1.02), lp(0.7, 0.72)], w: 0.01 * k });
     };
-    legS(far, shade); armS(far, shade); ch._bellyBack = true; belly(); ch._bellyBack = false; torso(base); legS(near, base); belly(); armS(near, base);
+    if (ch.armDepth) { const dOf = q => q.w.clone().sub(camera.position).dot(_f); const dp = dOf(P.neck); const back = s => dOf(P['h' + s]) > dp + 0.12 && dOf(P['e' + s]) > dp + 0.04;
+      legS(far, shade); for (const s of ['L', 'R']) if (back(s)) armS(s, shade); torso(ch.torsoCol || base); if (ch.dress) shapes.push({ fn: () => ch.dress(P, k, ol) }); legS(near, base); for (const s of [far, near]) if (!back(s)) armS(s, s === far ? (ch.armColF || base) : base); }
+    else { legS(far, shade); armS(far, shade); ch._bellyBack = true; belly(); ch._bellyBack = false; torso(base); legS(near, base); belly(); armS(near, base); }
     const rHead = 0.165 * k * (1 + 0.1 * fat);
     octx.save(); octx.globalAlpha = ch.alpha === undefined ? 1 : ch.alpha; octx.lineCap = 'round'; octx.lineJoin = 'round';
     const glow = ch.grey > 0.5 ? 'rgba(0,0,0,0)' : (ch.glowCol || (ch.red ? 'rgba(255,70,80,0.5)' : 'rgba(255,255,255,0.28)'));
@@ -188,6 +192,7 @@ function drawSticks(list, R, t) {
     for (const sh of shapes) if (sh.pts) { poly(sh.pts); octx.fill(); octx.stroke(); }
     octx.beginPath(); octx.arc(P.head.x, P.head.y, rHead + ol, 0, 7); octx.fill(); octx.shadowBlur = 0; octx.shadowColor = 'rgba(0,0,0,0)';
     for (const sh of shapes) {
+      if (sh.fn) { sh.fn(); continue; }
       if (sh.line) { octx.beginPath(); octx.moveTo(...sh.line[0]); octx.quadraticCurveTo(...sh.line[1], ...sh.line[2]); octx.strokeStyle = 'rgba(10,12,16,0.35)'; octx.lineWidth = sh.w; octx.stroke(); continue; }
       poly(sh.pts); octx.strokeStyle = OLC; octx.lineWidth = ol * 2; octx.stroke(); octx.fillStyle = sh.col; octx.fill();
     }
@@ -567,7 +572,9 @@ const COLS = [[170, 70, 255], [255, 42, 61], [40, 150, 255]];             // pur
 const LEFTC = makeChar(false), RIGHTC = makeChar(false); const DAN = [LEFTC, hero, RIGHTC]; ALL = DAN;
 const coneTex = (() => { const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256; const g = cv.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.4, 'rgba(255,255,255,.3)'); gr.addColorStop(1, 'rgba(255,255,255,.85)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); return new THREE.CanvasTexture(cv); })();
 const SPOTS = [], CONES = [], FLOORL = [], SHB = [];
-DAN.forEach((c, i) => { c.root.scale.setScalar(1.25); c.sz = 1.25; const col = new THREE.Color(`rgb(${COLS[i].join(',')})`);
+const OUTFIT = [{ jer: '#6a2ad0', sh: '#4a1a98', shoe: '#e8e8ee', num: '7', hair: 'locs' }, { jer: '#d81e30', sh: '#8e101e', shoe: '#ffffff', num: '1', hair: 'spikes' }, { jer: '#1d6ae0', sh: '#0f3f94', shoe: '#e8e8ee', num: '9', hair: 'afro' }];
+DAN.forEach((c, i) => { c.root.scale.setScalar(1.25); c.sz = 1.25; for (const s of ['L', 'R']) c.arms[s].sho.position.z = c.arms[s].s * 0.125; const O = OUTFIT[i]; c.armDepth = true; c.torsoCol = O.jer; c.shortsCol = O.sh; c.shoeCol = O.shoe; c.acc = null;
+  c.dress = (P, k, ol) => dressJersey(c, O, P, k, ol); const col = new THREE.Color(`rgb(${COLS[i].join(',')})`);
   const sp = new THREE.SpotLight(col, 0, 14, 0.32, 0.6, 1.3); sp.position.set(DX[i], 7, 0.4); sp.target.position.set(DX[i], 0, 0); sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); scene.add(sp, sp.target); SPOTS.push(sp);
   const cm = new THREE.MeshBasicMaterial({ color: col, map: coneTex, alphaMap: coneTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 1.05, 6.5, 32, 1, true), cm); cone.position.set(DX[i], 3.25, 0); scene.add(cone); CONES.push(cone);
@@ -585,29 +592,29 @@ function moveState(t) {
   const [t0, t1, mv, per] = segAt(t); const lt = t - t0, n = Math.floor(lt / per), u = (lt - n * per) / per;
   const S = { hand: 'R', ball: null, behind: false };
   if (mv === 'IDLE' || mv === 'IGNITE') { const ig = mv === 'IGNITE';
-    S.pose = { ...STAND, head: ig ? 0.05 - 0.12 * nod(u) : 0.4, py: -0.03 * nod(u) * (ig ? 1 : 0), lean: 0.04, L: [0, 0, 0.16], R: [0, 0, 0.16], aR: [0.15, 0.32, 1.2, 0], aL: [0.05, 0.18, 0.25, 0] }; S.ball = { hold: 'R', off: [0, 0.02, 0] }; return S; }
+    S.pose = { ...STAND, head: ig ? 0.05 - 0.12 * nod(u) : 0.4, py: -0.03 * nod(u) * (ig ? 1 : 0), lean: 0.04, L: [0, 0, 0.16], R: [0, 0, 0.16], aR: [0.1, 0.55, 0, -0.5], aL: [0.05, 0.25, 0, -0.2] }; S.ball = { hold: 'R', off: [0, 0.02, 0] }; return S; }
   if (mv === 'DRIB' || mv === 'FAST') { const low = mv === 'FAST' ? 1.25 : 1; const dip = Math.max(0, Math.cos(Math.PI * u));
-    S.pose = { ...WIDE(-0.1 * low - 0.04 * nod(u), low), aR: [0.55 + 0.25 * (1 - dip), 0.42, 0.5 + 0.4 * dip, 0], aL: [0.45, 0.6, 0.7, 0], head: 0.2 };
+    S.pose = { ...WIDE(-0.1 * low - 0.04 * nod(u), low), aR: [0.3, 0.32, 0.15, -0.05 + 0.25 * (1 - dip)], aL: [0.2, 0.75, 0, -0.9], head: 0.2 };
     S.ball = { drib: 'R', u }; return S; }
   if (mv === 'CROSS') { const A = n % 2 === 0 ? 'R' : 'L', B = A === 'R' ? 'L' : 'R'; const lead = A === 'R' ? 'L' : 'R';
     const sw = clamp((u - 0.75) / 0.25), lg = l => l === lead ? [0.75 - 1.1 * ease(sw), -1.0 + 0.6 * ease(sw), 0.3] : [-0.35 + 1.1 * ease(sw), -0.4 - 0.6 * ease(sw), 0.3];
-    S.pose = { lean: 0.32, head: 0.15, py: -0.17 - 0.03 * nod(u), L: lg('L'), R: lg('R'), ['a' + A]: [0.35 + 0.4 * u, 0.55 - 0.2 * u, 0.4, 0], ['a' + B]: [0.75 - 0.4 * u, 0.35 + 0.2 * u, 0.4, 0] };
+    S.pose = { lean: 0.32, head: 0.15, py: -0.17 - 0.03 * nod(u), L: lg('L'), R: lg('R'), ['a' + A]: [0.25, 0.42 - 0.15 * u, 0.15, 0.0], ['a' + B]: [0.25, 0.27 + 0.15 * u, 0.15, 0.0] };
     S.ball = { cross: [A, B], u }; return S; }
   if (mv === 'AROUND') { const a = 2 * Math.PI * u;
-    S.pose = { ...WIDE(-0.07 - 0.03 * nod(u), 0.7), aR: [0.9 + 0.5 * Math.sin(a), 0.25 + 0.35 * Math.cos(a), 1.0, 0], aL: [0.9 - 0.5 * Math.sin(a), 0.25 - 0.35 * Math.cos(a), 1.0, 0], head: 0.1 };
+    S.pose = { ...WIDE(-0.07 - 0.03 * nod(u), 0.7), aR: [0.3, 0.35 + 0.25 * Math.cos(a), 0.2, -0.45], aL: [0.3, 0.35 - 0.25 * Math.cos(a), 0.2, -0.45], head: 0.1 };
     S.ball = { around: a }; return S; }
   if (mv === 'SPIN') { const g = lt;
-    S.pose = { ...STAND, lean: -0.08, head: -0.25, py: -0.03 * nod((lt % 0.5) / 0.5), L: [0.1, -0.1, 0.18], R: [-0.05, 0, 0.2], aR: [0.05, 2.75, 0.05, 0], aL: [0.2, 1.1 + 0.15 * Math.sin(g * 3), 0.6, 0] };
+    S.pose = { ...STAND, lean: -0.08, head: -0.25, py: -0.03 * nod((lt % 0.5) / 0.5), L: [0.1, -0.1, 0.18], R: [-0.05, 0, 0.2], aR: [0.05, 2.75, 0.05, 0], aL: [0.1, 1.05, 0, 0.9 + 0.15 * Math.sin(g * 3)] };
     S.ball = { spin: true }; return S; }
   if (mv === 'HOLDUP') { S.pose = { ...STAND, lean: -0.1, head: -0.35, py: 0.03, L: [0, 0, 0.12], R: [0, 0, 0.12], aR: [0.1, 2.6, 0.3, 0], aL: [0.1, 2.6, 0.3, 0] }; S.ball = { mid: true, off: [0, 0.14, 0] }; return S; }
   if (mv === 'FREEZE') { const k = n % 4, hit = 1 - Math.pow(1 - clamp(u / 0.18), 3);
-    const P4 = [{ lean: -0.18, head: -0.2, py: -0.06, L: [0.3, -0.5, 0.3], R: [-0.1, -0.1, 0.3], aR: [1.45, 0.25, 0.05, 0], aL: [0.15, 0.25, 1.4, 0], b: 'L' },
+    const P4 = [{ lean: -0.18, head: -0.2, py: -0.06, L: [0.3, -0.5, 0.3], R: [-0.1, -0.1, 0.3], aR: [0.1, 1.25, 0, 0.1], aL: [0.05, 0.75, 0, -1.5], b: 'L' },
       { lean: 0.05, head: -0.3, py: 0, L: [0.05, 0, 0.35], R: [0.05, 0, 0.35], aR: [0.2, 2.5, 0.5, 0], aL: [0.2, 2.5, 0.5, 0], b: 'M' },
-      { lean: 0.45, head: 0.25, py: -0.24, L: [0.8, -1.4, 0.4], R: [0.8, -1.4, 0.4], aR: [0.8, 0.4, 0.2, 0], aL: [0.3, 0.9, 0.6, 0], b: 'R' },
-      { lean: -0.05, head: -0.15, py: -0.04, L: [0.1, -0.15, 0.32], R: [0.1, -0.15, 0.32], aR: [0.2, 1.4, 0.3, 0], aL: [0.2, 1.4, 0.3, 0], b: 'R' }];
+      { lean: 0.45, head: 0.25, py: -0.24, L: [0.8, -1.4, 0.4], R: [0.8, -1.4, 0.4], aR: [0.3, 0.6, 0.1, 0.2], aL: [0.1, 1.0, 0, -0.8], b: 'R' },
+      { lean: -0.05, head: -0.15, py: -0.04, L: [0.1, -0.15, 0.32], R: [0.1, -0.15, 0.32], aR: [0.1, 1.15, 0, 1.0], aL: [0.1, 1.15, 0, 1.0], b: 'R' }];
     const prev = P4[(k + 3) % 4], cur = P4[k]; S.pose = mixPose(prev, cur, hit); S.ball = cur.b === 'M' ? { mid: true, off: [0, 0.14, 0] } : { hold: cur.b, off: [0, 0, 0] }; return S; }
   // FINAL: ball spinning on finger, other fist down, slow nod
-  S.pose = { ...STAND, lean: -0.1, head: -0.18 + 0.06 * nod((lt % 1) / 1), py: -0.02, L: [0.12, -0.1, 0.3], R: [0, 0, 0.3], aR: [0.05, 2.75, 0.05, 0], aL: [0.25, 0.35, 1.5, 0] };
+  S.pose = { ...STAND, lean: -0.1, head: -0.18 + 0.06 * nod((lt % 1) / 1), py: -0.02, L: [0.12, -0.1, 0.3], R: [0, 0, 0.3], aR: [0.05, 2.75, 0.05, 0], aL: [0.1, 0.5, 0, -0.5] };
   S.ball = { spin: true }; return S;
 }
 // ---------- per-frame placement ----------
@@ -664,7 +671,8 @@ function drawBall(i) { const B = BALLS[i]; if (!B) return; const s = scrW(...B.p
   octx.beginPath(); octx.moveTo(-R, 0); octx.lineTo(R, 0); octx.stroke(); octx.beginPath(); octx.moveTo(0, -R); octx.lineTo(0, R); octx.stroke();
   for (const sg of [-1, 1]) { octx.beginPath(); octx.ellipse(sg * R * 1.05, 0, R * 0.62, R * 1.1, 0, 0, 7); octx.stroke(); } octx.restore();
   octx.fillStyle = 'rgba(255,255,255,.3)'; octx.beginPath(); octx.ellipse(-R * 0.35, -R * 0.4, R * 0.28, R * 0.16, -0.6, 0, 7); octx.fill(); octx.restore(); }
-const KX = window.EXTRA; window.EXTRA = (c, P, r, k, ol) => { KX(c, P, r, k, ol); const i = DAN.indexOf(c); if (i >= 0 && BALLS[i] && !BALLS[i].behind) drawBall(i); };
+const KX = window.EXTRA; window.EXTRA = (c, P, r, k, ol) => { const i = DAN.indexOf(c); if (i < 0) return KX(c, P, r, k, ol); drawHair(OUTFIT[i].hair, P, r, ol, i); if (BALLS[i] && !BALLS[i].behind) drawBall(i); };
+
 // ---------- camera ----------
 function CAMF(t) { let d = 7.9, y = 1.25, x = 0, ly = 0.78, fov = 42;
   d -= 0.9 * ease(prog(t, 0, 5)); if (t >= DROP1 && t < 19) { d = 7.4 - 0.4 * Math.sin((t - 5) * 0.45); x = 0.9 * Math.sin((t - 5) * 0.35); y = 1.1 + 0.3 * Math.sin((t - 5) * 0.6); }
@@ -691,3 +699,26 @@ window.renderFrame = function (t) {
   frameEnd(t, 0.55 * pulse(t, DROP1, 0.18) + 0.7 * pulse(t, DROP2, 0.2) + 0.06 * ((t >= DROP1 && t < 19) || t >= DROP2 ? beatEnv(t, 2, 10) : 0)); overlay('#000', Math.max(prog(t, 29.0, 30.0), win(t, 22.78, 23.0, 0.02) * 0.85));
 };
 window.ready = document.fonts.load('800 40px Inter').then(() => document.fonts.load('900 40px Inter')).then(() => true);
+// ---------- outfits: basketball jersey + hair ----------
+function dressJersey(c, O, P, k, ol) { const N = P.neck, Pv = P.pel; const dx = Pv.x - N.x, dy = Pv.y - N.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, nx = -uy, ny = ux; const at = (tt, o) => [N.x + ux * len * tt + nx * o, N.y + uy * len * tt + ny * o];
+  octx.save(); octx.lineCap = 'round'; octx.lineJoin = 'round';
+  // V-neck collar
+  octx.strokeStyle = '#f4f4f8'; octx.lineWidth = 0.022 * k; octx.beginPath(); octx.moveTo(...at(0.0, -0.065 * k)); octx.lineTo(...at(0.2, 0)); octx.lineTo(...at(0.0, 0.065 * k)); octx.stroke();
+  // armhole trims
+  for (const sg of [-1, 1]) { octx.beginPath(); octx.moveTo(...at(0.02, sg * 0.11 * k)); octx.quadraticCurveTo(...at(0.22, sg * 0.1 * k), ...at(0.36, sg * 0.15 * k)); octx.stroke(); }
+  // number
+  const ang = Math.atan2(uy, ux) - Math.PI / 2, [cx, cy] = at(0.5, 0); octx.translate(cx, cy); octx.rotate(ang); octx.font = `900 ${Math.round(0.2 * k)}px Inter, sans-serif`; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+  octx.lineWidth = 0.03 * k; octx.strokeStyle = DARK; octx.strokeText(O.num, 0, 0); octx.fillStyle = '#ffffff'; octx.fillText(O.num, 0, 0); octx.restore(); }
+const HAIRC = '#17141d';
+function drawHair(style, P, r, ol, i) { const H0 = P.head, x = H0.x, y = H0.y, t = T_; octx.save(); octx.lineJoin = 'round'; octx.lineCap = 'round'; octx.strokeStyle = DARK; octx.lineWidth = ol * 2; octx.fillStyle = HAIRC;
+  const cap = (lo = 0.28) => { octx.beginPath(); octx.arc(x, y, r + ol * 0.4, Math.PI + 0.35, -0.35); octx.quadraticCurveTo(x + r * 0.5, y - r * (lo + 0.1), x, y - r * lo); octx.quadraticCurveTo(x - r * 0.5, y - r * (lo + 0.1), x + (r + ol * 0.4) * Math.cos(Math.PI + 0.35), y + (r + ol * 0.4) * Math.sin(Math.PI + 0.35)); octx.closePath(); };
+  const band = col => { octx.save(); octx.beginPath(); octx.arc(x, y, r, 0, 7); octx.clip(); octx.fillStyle = col; octx.fillRect(x - r, y - r * 0.42, r * 2, r * 0.2); octx.restore(); octx.beginPath(); octx.arc(x, y, r, 0, 7); octx.lineWidth = ol; octx.stroke(); };
+  if (style === 'spikes') { const pts = []; const n = 9; for (let j = 0; j <= n; j++) { const a = Math.PI + 0.25 + (Math.PI - 0.5) * j / n; const rr = j % 2 ? r * 1.5 : r * 0.98; const a2 = a + (j % 2 ? 0.08 * Math.sin(t * 6) : 0); pts.push([x + Math.cos(a2) * rr, y + Math.sin(a2) * rr - (j % 2 ? r * 0.1 : 0)]); }
+    octx.beginPath(); octx.moveTo(...pts[0]); for (const p of pts) octx.lineTo(...p); octx.lineTo(x + r * 0.7, y - r * 0.3); octx.quadraticCurveTo(x, y - r * 0.42, x - r * 0.7, y - r * 0.3); octx.closePath(); octx.stroke(); octx.fill(); band('#ff2a3d'); }
+  else if (style === 'afro') { const blobs = []; for (let j = 0; j < 11; j++) { const a = Math.PI + 0.05 + (Math.PI - 0.1) * j / 10; blobs.push([x + Math.cos(a) * r * 1.02, y + Math.sin(a) * r * 1.0 - r * 0.15, r * (0.42 + 0.08 * rnd(j))]); } blobs.push([x, y - r * 0.95, r * 0.55], [x - r * 0.45, y - r * 0.85, r * 0.5], [x + r * 0.45, y - r * 0.85, r * 0.5]);
+    for (const [bx, by, br] of blobs) { octx.beginPath(); octx.arc(bx, by, br, 0, 7); octx.stroke(); } for (const [bx, by, br] of blobs) { octx.beginPath(); octx.arc(bx, by, br, 0, 7); octx.fill(); } cap(0.3); octx.fill(); band('#2a8cff'); }
+  else { for (const sg of [-1, 1]) for (let j = 0; j < 4; j++) { const a = (sg < 0 ? Math.PI : 0) - sg * (0.05 + 0.2 * j); const sx = x + Math.cos(a) * r * (1.02 + 0.05 * j), sy = y - Math.abs(Math.sin(a)) * r * 0.95; const L = r * (1.3 + 0.12 * (3 - j)), sw = Math.sin(t * 5 + j + sg) * r * 0.12;
+      octx.lineWidth = r * 0.26 + ol * 2; octx.strokeStyle = DARK; octx.beginPath(); octx.moveTo(sx, sy); octx.quadraticCurveTo(sx + sg * r * 0.4, sy + L * 0.45, sx + sg * r * (0.35 + 0.08 * j) + sw, sy + L); octx.stroke();
+      octx.lineWidth = r * 0.26; octx.strokeStyle = HAIRC; octx.stroke(); }
+    octx.lineWidth = ol * 2; octx.strokeStyle = DARK; octx.beginPath(); octx.ellipse(x, y - r * 1.05, r * 0.5, r * 0.36, 0, 0, 7); octx.stroke(); octx.fill(); cap(0.3); octx.stroke(); octx.fill(); octx.fillStyle = '#a046ff'; octx.fillRect(x - r * 0.35, y - r * 0.82, r * 0.7, r * 0.12); }
+  octx.restore(); }
