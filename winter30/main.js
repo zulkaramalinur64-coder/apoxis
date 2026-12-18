@@ -729,24 +729,55 @@ function drawBreath(t, P, r, fx_) { if (PHASE === 'pull') return; const per = PH
 function drawSteam(t, P, k, amt) { if (amt <= 0.01) return; for (let j = 0; j < 14; j++) { const p = (t * (0.35 + 0.25 * rnd(j + 3)) + rnd(j * 7)) % 1; const s = rnd(j * 13 + 1);
     const bx = lerp(P.sL.x, P.sR.x, s), by = lerp(P.neck.y, P.pel.y, rnd(j * 5) * 0.6); const x = bx + Math.sin(t * 2 + j) * k * 0.06 + p * k * 0.1 * (s - 0.5), y = by - p * k * 1.1;
     puff(x, y, k * (0.08 + 0.22 * p), amt * 0.32 * Math.min(1, p * 5) * (1 - p)); } }
-const HC = '#1c1612';
+const HC = '#1c1612', HC2 = '#3a2a20';
 const hairFace = c => { const fr = scr(c.neck, 0.3, 0.17, 0), hd = scr(c.neck, 0, 0.17, 0); const fdx = fr.x - hd.x, fdy = fr.y - hd.y, fl = Math.hypot(fdx, fdy) || 1; return [Math.sign(fdx) || 1, fl]; };
-const hairWind = () => Math.sin(T_ * 2.2) * 0.12 + Math.sin(T_ * 5.3) * 0.05 + (SEGK === 'storm' ? 0.35 : 0) + (PHASE === 'run' ? -0.3 : 0);
-// long hair mass: drawn BEHIND the head (base.js backHair hook)
-function backHair(c, P, r, ol) { const len = c.hair || 0; if (len < 0.18) return; const [fx_, fl] = hairFace(c); const prof = clamp(fl / (r * 0.9)); const x = P.head.x - fx_ * prof * r * 0.35, y = P.head.y, t = T_;
-  const L = r * (0.3 + 2.0 * (len - 0.18) / 0.82), w0 = r * 1.12, wb = r * (1.0 + 0.5 * len), sw = hairWind() * r * len * 1.4 - fx_ * prof * r * 0.25 * len;
-  octx.save(); octx.globalAlpha = c.alpha; octx.lineJoin = 'round'; octx.strokeStyle = DARK; octx.lineWidth = ol * 2; octx.fillStyle = HC;
-  octx.beginPath(); octx.moveTo(x - w0, y - r * 0.2); octx.bezierCurveTo(x - w0 * 1.1, y + L * 0.45, x - wb + sw * 0.5, y + L * 0.8, x - wb * 0.85 + sw, y + L);
-  for (let i = 1; i <= 6; i++) { const f = i / 6; octx.lineTo(lerp(x - wb * 0.85, x + wb * 0.85, f) + sw + Math.sin(t * 4 + i) * r * 0.05 * len, y + L - (i % 2 ? r * 0.25 * len : 0)); }
-  octx.bezierCurveTo(x + wb + sw * 0.5, y + L * 0.8, x + w0 * 1.1, y + L * 0.45, x + w0, y - r * 0.2); octx.arc(x, y - r * 0.1, w0, 0, Math.PI, true); octx.closePath(); octx.stroke(); octx.fill(); octx.restore(); }
+// ---------- hair physics: locks are chains in WORLD space; gravity + wind + follow-through from the head's past positions ----------
+const CUTS = [0, 2.2, 5, 7, 9, 11, 13, 15, 17, 19, 23];
+const LOCKS = []; for (let j = 0; j < 13; j++) { const a = lerp(-1.5, 1.5, j / 12), e = j % 2 ? 0.55 : 0.2; LOCKS.push({ a, e, l: 0.86 + 0.22 * rnd(j * 7 + 3), w: 0.9 + 0.25 * rnd(j * 5 + 1), ph: rnd(j * 11) * 6.28 }); }
+for (const sg of [-1, 1]) LOCKS.push({ a: sg * 1.62, e: -0.05, l: 0.85, w: 0.8, ph: sg }); // temple locks framing the face
+let HAIR = null; const HPAST = [];
+const _hc = new THREE.Vector3(), _hr = new THREE.Vector3(), _hn = new THREE.Vector3();
+function headC(c, out) { return c.neck.localToWorld(out.set(0, 0.17, 0)); }
+function sampleHeadPast(t) { HPAST.length = 0; const cut = CUTS.filter(c => c <= t + 1e-6).pop(); for (const d of [0.05, 0.1, 0.16, 0.24]) { placeHero(Math.max(cut, t - d)); HR.root.updateMatrixWorld(true); HPAST.push(headC(HR, new THREE.Vector3())); } }
+function windVec(t) { const k = SEGK; if (INDOOR(k)) return [0, 0, 0]; if (k === 'storm') { const s = 1 - 0.6 * prog(t, 21.6, 23); return [0.85 * s + 0.2 * Math.sin(t * 7), 0.1 * Math.sin(t * 11), 0.3 * s]; }
+  if (k === 'final') { const b = 0.25 + 0.9 * pulse(t, DROP2, 1.0); return [0.3 + 0.15 * Math.sin(t * 2.3), 0.45 * b, 0.15 * Math.sin(t * 1.7)]; } return [0.35 + 0.2 * Math.sin(t * 1.9), 0.05 * Math.sin(t * 4.1), 0.15 * Math.sin(t * 1.3)]; }
+function simHair(c, t) { const len = c.hair || 0; if (len < 0.16) return null; c.root.updateMatrixWorld(true); headC(c, _hc); const R = 0.165 * (c.sz || 1) * 1.04, Lw = (0.05 + 0.36 * (len - 0.16) / 0.84) * (c.sz || 1), N = 7, wv = windVec(t); const locks = [];
+  for (const lk of LOCKS) { const ca = Math.cos(lk.a), sa = Math.sin(lk.a), ce = Math.cos(lk.e), se = Math.sin(lk.e);
+    c.neck.localToWorld(_hr.set(-ca * ce * 0.165 * 1.02, 0.17 + se * 0.165 * 1.02, sa * ce * 0.165 * 1.02)); _hn.copy(_hr).sub(_hc).normalize();
+    c.neck.localToWorld(_hb.set(-0.3, 0.17, 0)); _hb.sub(_hc).normalize(); const pts = [_hr.clone()]; const seg = Lw * lk.l / N; let p = _hr.clone();
+    for (let i = 1; i <= N; i++) { const f = i / N; const d = new THREE.Vector3(0, -1, 0).addScaledVector(_hn, 0.5 * (1 - f) * (1 - f) + 0.1).addScaledVector(_hb, 0.45 * (1 - 0.5 * f));
+      const flut = Math.sin(t * 6 + lk.ph + i * 0.9) * 0.25 * f; d.x += wv[0] * f * (1 + flut); d.y += wv[1] * f; d.z += wv[2] * f * (1 - flut);
+      const hp = HPAST[Math.min(HPAST.length - 1, Math.floor(f * HPAST.length))]; if (c === HR && hp) d.addScaledVector(_hq.copy(hp).sub(_hc), 7 * f);
+      d.normalize(); p = p.clone().addScaledVector(d, seg); const q = p.clone().sub(_hc), dl = q.length(); if (dl < R) p = _hc.clone().addScaledVector(q.normalize(), R); pts.push(p); }
+    locks.push({ pts, w: lk.w, root: _hr.clone() }); }
+  return locks; }
+const _hq = new THREE.Vector3(), _hb = new THREE.Vector3();
+function drawLock(lk, r, ol, a) { const S = lk.pts.map(v => scrW(v.x, v.y, v.z)); const n = S.length; const W0 = r * 0.36 * lk.w; const Lp = [], Rp = [];
+  for (let i = 0; i < n; i++) { const p0 = S[Math.max(0, i - 1)], p1 = S[Math.min(n - 1, i + 1)]; let dx = p1.x - p0.x, dy = p1.y - p0.y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const w = W0 * Math.pow(1 - i / (n - 1), 0.8) * (i === 0 ? 0.8 : 1) + 0.6; Lp.push([S[i].x - dy * w, S[i].y + dx * w]); Rp.push([S[i].x + dy * w, S[i].y - dx * w]); }
+  octx.beginPath(); octx.moveTo(...Lp[0]); for (let i = 1; i < n; i++) { const m = [(Lp[i - 1][0] + Lp[i][0]) / 2, (Lp[i - 1][1] + Lp[i][1]) / 2]; octx.quadraticCurveTo(Lp[i - 1][0], Lp[i - 1][1], m[0], m[1]); } octx.lineTo(S[n - 1].x, S[n - 1].y);
+  for (let i = n - 1; i >= 1; i--) { const m = [(Rp[i - 1][0] + Rp[i][0]) / 2, (Rp[i - 1][1] + Rp[i][1]) / 2]; octx.quadraticCurveTo(Rp[i][0], Rp[i][1], m[0], m[1]); } octx.lineTo(...Rp[0]); octx.closePath();
+  octx.globalAlpha = a; octx.strokeStyle = DARK; octx.lineWidth = ol * 1.6; octx.stroke(); octx.fillStyle = HC; octx.fill();
+  octx.strokeStyle = 'rgba(255,235,215,.13)'; octx.lineWidth = Math.max(1.5, W0 * 0.28); octx.beginPath(); octx.moveTo(S[0].x, S[0].y); for (let i = 1; i < n - 2; i++) octx.lineTo(S[i].x - 0.25 * W0, S[i].y); octx.stroke(); }
+// locks deeper than the head centre are drawn behind the body/head (backHair hook), the rest after the head (EXTRA)
+function hairPass(c, r, ol, front) { if (!c.hairSim) return; camera.getWorldDirection(_hn); headC(c, _hc); const dc = _hq.copy(_hc).sub(camera.position).dot(_hn);
+  const L = c.hairSim.map(lk => ({ lk, d: _hq.copy(lk.pts[2]).sub(camera.position).dot(_hn) })).filter(o => (o.d < dc - 0.02) === front).sort((x, y) => y.d - x.d);
+  octx.save(); octx.lineJoin = 'round'; octx.lineCap = 'round'; for (const o of L) drawLock(o.lk, r, ol, c.alpha); octx.restore(); }
+function backHair(c, P, r, ol) { hairPass(c, r, ol, false); }
 HR.backHair = (P, r, k, ol) => backHair(HR, P, r, ol); GH.backHair = (P, r, k, ol) => backHair(GH, P, r, ol);
-// top of the hair over the head: buzz cut on day 1, fuller with side bangs later
-function drawHair(c, P, r, ol, len, t, fx_, prof) { const x = P.head.x, y = P.head.y; octx.save(); octx.lineJoin = 'round'; octx.strokeStyle = DARK; octx.lineWidth = ol * 2; octx.fillStyle = HC;
-  const cr = r * (1.0 + 0.08 * Math.min(1, len * 1.5)); const hy = y - r * (0.58 - 0.1 * Math.min(1, len)); const back = -fx_ * prof;
-  octx.beginPath(); const a0 = Math.PI * (1.08 - 0.06 * len), a1 = Math.PI * (1.92 + 0.06 * len); octx.arc(x, y, cr, a0, a1);
-  const ex = x + Math.cos(a1) * cr, sx = x + Math.cos(a0) * cr; octx.quadraticCurveTo(x + r * 0.25 * back, hy + r * 0.15, x - r * 0.1 * back, hy + r * 0.05 * len); octx.quadraticCurveTo(lerp(sx, x, 0.5), hy, sx, y + Math.sin(a0) * cr);
+// scalp cap in the head's own frame (follows head tilt: lying on the bench, push-ups) with swept fringe
+function drawHair(c, P, r, ol, len, t) { const x = P.head.x, y = P.head.y; const up = scr(c.neck, 0, 0.17 + 0.2, 0), fr = scr(c.neck, 0.3, 0.17, 0);
+  const ang = Math.atan2(up.y - y, up.x - x) + Math.PI / 2; const fx = (fr.x - x) * Math.cos(-ang) - (fr.y - y) * Math.sin(-ang), prof = clamp(Math.abs(fx) / (r * 0.9)), side = Math.sign(fx) || 1;
+  octx.save(); octx.translate(x, y); octx.rotate(ang); octx.lineJoin = 'round'; octx.strokeStyle = DARK; octx.lineWidth = ol * 2; octx.fillStyle = HC;
+  const L = Math.min(1, len * 1.4), cr = r * (1.02 + 0.08 * L); const a0 = Math.PI * (1.1 - 0.12 * L), a1 = Math.PI * (1.9 + 0.12 * L);
+  octx.beginPath(); octx.arc(0, 0, cr, a0, a1);
+  if (len < 0.16) { octx.quadraticCurveTo(0, -r * 0.42, Math.cos(a0) * cr, Math.sin(a0) * cr); }
+  else { // fringe: pointed bangs swept toward the face side
+    const n = 5, ex = Math.cos(a1) * cr, sx = Math.cos(a0) * cr, by = -r * (0.36 - 0.18 * L), sw = side * r * (0.25 + 0.35 * prof) + Math.sin(t * 3) * r * 0.04;
+    for (let i = 0; i <= n; i++) { const f = 1 - i / n; const bx = lerp(sx, ex, f); const tipx = bx + sw * (0.6 + 0.4 * f), tipy = by + r * (0.22 + 0.1 * Math.sin(i * 2.1)) * L; if (i > 0) octx.lineTo(tipx, tipy); const nx = lerp(sx, ex, 1 - (i + 0.5) / n); if (i < n) octx.lineTo(nx, by - r * 0.04); }
+    octx.lineTo(Math.cos(a0) * cr, Math.sin(a0) * cr); }
   octx.closePath(); octx.stroke(); octx.fill();
-  if (len > 0.35) { octx.strokeStyle = 'rgba(255,255,255,.09)'; octx.lineWidth = r * 0.05; const w = hairWind(); for (let i = -2; i <= 2; i++) { octx.beginPath(); octx.moveTo(x + i * r * 0.22, y - r * 0.92); octx.quadraticCurveTo(x + i * r * 0.3 + w * r * 0.3, y - r * 0.7, x + i * r * 0.34, y - r * 0.5); octx.stroke(); } }
+  // shine
+  octx.strokeStyle = 'rgba(255,235,215,.18)'; octx.lineWidth = r * 0.07; octx.lineCap = 'round'; octx.beginPath(); octx.arc(0, 0, cr * 0.78, Math.PI * 1.25, Math.PI * 1.5); octx.stroke();
   octx.restore(); }
 function punchText(s, t0, t1, y, col, sz, rot = -0.05) { const t = T_, tt = t - t0; if (tt < 0 || t > t1 + 0.25) return; const al = Math.min(1, tt / 0.04) * (1 - prog(t, t1, t1 + 0.25)); const sc = 1 + 0.6 * Math.exp(-tt * 18);
   octx.save(); octx.globalAlpha = al; octx.translate(W / 2 + (rnd(Math.floor(t * 30)) - 0.5) * 14 * Math.exp(-tt * 10), y); octx.rotate(rot); octx.scale(sc, sc); octx.font = `900 ${sz}px Inter, sans-serif`; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.letterSpacing = '4px';
@@ -764,7 +795,7 @@ function UI(t) { if (CLEAN) return; const top = TT ? 330 : 260; const [s0, s1, k
 function tagAt(s, x, y, col, a) { octx.save(); octx.globalAlpha = a; octx.font = '900 40px Inter, sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; const w = octx.measureText(s).width + 40; octx.fillStyle = 'rgba(10,12,16,.85)'; octx.strokeStyle = col; octx.lineWidth = 4; octx.beginPath(); octx.roundRect(x - w / 2, y - 30, w, 60, 30); octx.fill(); octx.stroke(); octx.fillStyle = col; octx.fillText(s, x, y + 2); octx.restore(); }
 const KX = window.EXTRA; window.EXTRA = (c, P, r, k, ol) => { if (c !== HR && c !== GH) return KX(c, P, r, k, ol);
   const [fx_, fl] = hairFace(c); const prof = clamp(fl / (r * 0.9));
-  octx.save(); octx.globalAlpha = c.alpha; drawHair(c, P, r, ol, c.hair || 0.05, T_, fx_, prof);
+  octx.save(); octx.globalAlpha = c.alpha; drawHair(c, P, r, ol, c.hair || 0.05, T_); hairPass(c, r, ol, true);
   if (c === HR) { HEADS.HR = P.head; const T = T_; if (!INDOOR(SEGK)) drawBreath(T, P, r, fx_ * prof);
     const steam = INDOOR(SEGK) || SEGK === 'read' ? 0 : SEGK === 'final' ? 1 : SEGK === 'day1' ? 0 : SEGK === 'storm' ? 0.2 + 0.6 * prog(T, 21.3, 23) : 0.45; drawSteam(T, P, k, steam);
     if (INDOOR(SEGK)) { octx.fillStyle = 'rgba(150,210,255,.9)'; for (let i = 0; i < 3; i++) { const ph = ((T * 1.6 + i / 3) % 1); octx.globalAlpha = 1 - ph; const x = P.head.x + (i - 1) * r * 0.9, y = P.head.y - r * 0.2 + ph * r * 1.4; octx.beginPath(); octx.moveTo(x, y - r * 0.18); octx.quadraticCurveTo(x + r * 0.12, y, x, y + r * 0.06); octx.quadraticCurveTo(x - r * 0.12, y, x, y - r * 0.18); octx.fill(); } octx.globalAlpha = 1; }
@@ -779,7 +810,7 @@ function drawRope(front) { if (PHASE !== 'rope') return; const th = ROPE * Math.
   octx.save(); octx.lineCap = 'round'; octx.strokeStyle = DARK; octx.lineWidth = 9; octx.beginPath(); octx.moveTo(a.x, a.y); octx.quadraticCurveTo(cx, cy, b.x, b.y); octx.stroke(); octx.strokeStyle = '#ff2a3d'; octx.lineWidth = 4.5; octx.stroke(); octx.restore(); }
 function drawBar2D() { const a = scrW(BARX - 0.62, BARY, BARZ), b = scrW(BARX + 0.62, BARY, BARZ); const w = Math.abs(a.x - b.x) * 0.035 + 4; octx.save(); octx.lineCap = 'round'; octx.strokeStyle = '#111'; octx.lineWidth = w + 6; octx.beginPath(); octx.moveTo(a.x, a.y); octx.lineTo(b.x, b.y); octx.stroke(); octx.strokeStyle = '#b8bec8'; octx.lineWidth = w; octx.stroke(); octx.restore(); }
 window.renderFrame = function (t) {
-  frameBegin(t); fx = []; fx2 = []; reset(); placeHero(t); placeGhost(t); setEnv(t); events(t);
+  frameBegin(t); fx = []; fx2 = []; reset(); sampleHeadPast(t); reset(); placeHero(t); placeGhost(t); HR.hairSim = simHair(HR, t); GH.hairSim = null; setEnv(t); events(t);
   HR.eyes = t >= DROP2 ? '#ffffff' : '#14161b';
   const cut = [2.2, 7, 9, 11, 13, 15, 17, 19].reduce((a, k) => a + pulse(t, k, 0.1), 0);
   render3D(CAMF(t), 0.004 + 0.05 * pulse(t, DROP1, 0.35) + 0.15 * pulse(t, DROP2, 0.6) + (PHASE === 'run' ? 0.012 : 0) + (SEGK === 'storm' ? 0.006 : 0), 0.6);
