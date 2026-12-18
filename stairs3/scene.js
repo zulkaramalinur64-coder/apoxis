@@ -57,12 +57,13 @@ function disS(t) { if (t < T_GO) return 0; if (t < T_TOP - 0.3) return NS * (t -
 const M_SLOW = 3.6, M_SIT = 5.4; function motS(t) { if (t < T_GO) return 0; if (t < M_SLOW) return 3.4 * (t - T_GO); if (t < M_SIT) return 3.4 * (M_SLOW - T_GO) + 1.6 * (t - M_SLOW) - 0.4 * (t - M_SLOW) ** 2; return motS(M_SIT - 0.001); }
 const battery = t => 1 - prog(t, T_GO, M_SIT);
 // OBSESSION: frantic run, trips, then crawls on hands and knees, bleeding red, collapses two steps from the top
-const O_TRIP = 2.6, O_SLID = 3.3, O_CRAWL = 4.0, O_WIN = 13.77, O_UP = O_WIN + 0.15;
+const O_TRIP = 2.6, T_CRACK = 2.86, O_SLID = 3.3, O_CRAWL = 4.2, O_WIN = 13.9, O_UP = O_WIN + 0.15;
 function obsS(t) { if (t < T_GO) return 0; if (t < O_TRIP) return 2.9 * (t - T_GO); const s0 = 2.9 * (O_TRIP - T_GO); if (t < O_SLID) return lerp(s0, 3.0, easeOut(prog(t, O_TRIP + 0.1, O_SLID))); if (t < O_CRAWL) return 3.0;
   if (t < DROP) return 3.0 + 1.6 * (t - O_CRAWL); const sD = 3.0 + 1.6 * (DROP - O_CRAWL); if (t < O_WIN) return Math.min(NS, sD + 3.0 * (t - DROP)); return lerp(NS, NS + 1.4, ease(prog(t, O_UP, O_UP + 0.8))); }
-const CRAWLS = (ph, k = 1) => { const s = Math.sin(ph), c2 = Math.cos(ph); return { lean: 1.0 + 0.04 * c2, head: -0.75, py: 0, L: [0.12 - 0.32 * s * k, -1.55 + 0.25 * Math.max(0, s) * k, 0.12], R: [0.12 + 0.32 * s * k, -1.55 + 0.25 * Math.max(0, -s) * k, 0.12],
-  aL: [1.12 + 0.36 * s * k, 0.15, 0.3 - 0.25 * Math.max(0, s) * k, 0], aR: [1.12 - 0.36 * s * k, 0.15, 0.3 - 0.25 * Math.max(0, -s) * k, 0] }; };
-const WINP = t => ({ ...STAND, lean: -0.12, head: -0.35, L: [0.1, -0.05, 0.2], R: [-0.1, 0, 0.2], aL: [0.3, 1.0, 0.2, 2.6], aR: [0.3, 1.0, 0.2, 2.6] });
+const CRAWLS = (ph, k = 1) => { const s = Math.sin(ph), c2 = Math.cos(ph); return { lean: 1.0 + 0.05 * c2, head: -0.7, py: 0, L: [0.15 - 0.42 * s * k, -1.55 + 0.3 * Math.max(0, s) * k, 0.12], R: [-0.42 + 0.05 * s * k, 0.5 + 0.06 * c2 * k, 0.2],
+  aL: [1.12 + 0.45 * s * k, 0.15, 0.3 - 0.3 * Math.max(0, s) * k, 0], aR: [1.12 - 0.45 * s * k, 0.15, 0.3 - 0.3 * Math.max(0, -s) * k, 0] }; };
+const BROKE = t => ({ ...PRONE, head: -0.6 + 0.05 * Math.sin(t * 30), L: [0.3, -0.8, 0.12], R: [-0.3, 0.6, 0.2], aL: [2.2, 0.4, 0.6, 0], aR: [1.6, 0.6, 1.4, 0] });
+const WINP = t => ({ lean: -0.3, head: 0.25, py: 0, L: [1.25, -0.9, 0.12], R: [1.5, 0.05, 0.25], aL: [-0.75, 0.3, 0.15, 0], aR: [0.35, 2.6 + 0.08 * Math.sin(t * 5), 0, 0.3] }); /* collapsed sitting on the landing, broken leg straight, fist up */
 function placeAll(t) {
   for (const c of ALL) c.tagA = 1;
   { const c = DIS; c.tag = 'DISCIPLINE'; c.tagCol = RED; c.glowK = 0.45 + 0.4 * prog(t, T_TOP, T_TOP + 0.6); const s = disS(t); let pose = gaitPose(t * 6.8, false); pose.lean = 0.16; pose.head = -0.05;
@@ -77,13 +78,14 @@ function placeAll(t) {
   { const c = OBS; c.tag = 'OBSESSION'; c.tagCol = '#c58cff'; const s = obsS(t); const z = LANES.O; c.glowK = 0.45;
     if (t < T_GO) runAt(c, xOf(0) - 1.4 * (1 - prog(t, 0, T_GO)), z, { ...STAND, lean: 0.25, head: 0.1 }, [1, 0, 0], 0);
     else if (t < O_TRIP) { const p = gaitPose(t * 13, true); p.lean = 0.5; p.head = -0.25; runAt(c, xOf(s), z, p, [1, 0, 0], yOf(s)); }
-    else if (t < O_SLID) { const u = ease(prog(t, O_TRIP, O_TRIP + 0.3)); pelAt(c, [xOf(s), STH * s + lerp(0.5, 0.16, u), z], mixPose(FLAIL_P, PRONE, u), [1, 0, 0], nrm3([lerp(0, -0.85, u), lerp(1, 0.45, u), 0])); }
+    else if (t < O_SLID) { const u = ease(prog(t, O_TRIP, O_TRIP + 0.3)); pelAt(c, [xOf(s), STH * s + lerp(0.5, 0.16, u), z], t < T_CRACK ? mixPose(FLAIL_P, PRONE, u) : BROKE(t), [1, 0, 0], nrm3([lerp(0, -0.85, u), lerp(1, 0.45, u), 0])); }
     else if (t < O_UP) { const k = t < O_CRAWL ? 0 : (t < DROP ? 1 : 1.25); const ph = t < DROP ? (t - O_CRAWL) * 2 * Math.PI * 0.8 : (DROP - O_CRAWL) * 2 * Math.PI * 0.8 + (t - DROP) * 2 * Math.PI * 1.5;
-      const into = ease(prog(t, O_SLID, O_CRAWL)); const pose = t < O_CRAWL ? mixPose(PRONE, CRAWLS(0, 0), into) : CRAWLS(ph, k);
+      const into = ease(prog(t, O_SLID, O_CRAWL)); const pose = t < O_CRAWL ? mixPose(BROKE(t), CRAWLS(0, 0), into) : CRAWLS(ph, k);
       const bob = 0.03 * Math.abs(Math.sin(ph)); pelAt(c, [xOf(s) - 0.05, STH * s + 0.33 + bob - 0.2 * (1 - into), z], pose, [1, 0, 0], t < O_CRAWL ? nrm3([lerp(-0.85, 0, into), lerp(0.45, 1, into), 0]) : [0, 1, 0]);
       c.glowK = 0.4 + 0.25 * Math.sin(t * 9) ** 2 + (t > DROP ? 0.25 * prog(t, DROP, DROP + 0.4) : 0); }
-    else { const u = ease(prog(t, O_UP, O_UP + 0.6)); const pose = t < O_UP + 0.6 ? mixPose(CRAWLS(0, 0), STAND, u) : WINP(t); c.glowK = 0.7;
-      runAt(c, xOf(s), z, pose, t > O_UP + 0.6 ? nrm3([-0.4, 0, 1]) : [1, 0, 0], TOPY2); } }
+    else { const K0 = O_UP + 0.8, u = ease(prog(t, K0, K0 + 0.5)); const ph = (DROP - O_CRAWL) * 2 * Math.PI * 0.8 + (Math.min(t, K0) - DROP) * 2 * Math.PI * 1.5;
+      const pose = t < K0 ? CRAWLS(ph, 1.0) : mixPose(CRAWLS(ph, 1.0), WINP(t), u); c.glowK = 0.7;
+      const f = t < K0 ? [1, 0, 0] : nrm3([1 - 0.5 * u, 0, 0.7 * u]); pelAt(c, [xOf(s) - 0.05 + 0.2 * u, TOPY2 + lerp(0.33, 0.14, u), z], pose, f, [0, 1, 0]); } }
   dressAll(); }
 function worldAnim(t) { const s = obsS(t); for (const m of MARKS) m.visible = t > O_CRAWL && s > m.userData.s - 0.2 && m.userData.s < NS; }
 // ---------- camera: low front-left, looking up the three staircases ----------
@@ -93,6 +95,15 @@ function CAMF(t) { const fx2 = tb(FX, t); const fy = yOf(clamp(fx2 / STW + 0.5, 
   return { cp: [fx2 - back, fy + lerp(3.6, 4.4, dp) + 0.2 * end, side], look: [fx2 + lerp(1.2, 0.2, dp) + 0.8 * end, fy + 0.5, 0.2], fov: 50 }; }
 const KX2 = window.EXTRA;
 window.EXTRA = (c, P, r, k, ol) => { KX2(c, P, r, k, ol); const t = T_;
+  if (c === OBS && t > T_CRACK) { const a = P.kR, b = P.fR; const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const d = t - T_CRACK, pop = Math.exp(-d * 3);
+    octx.save(); octx.lineJoin = 'miter'; octx.lineCap = 'round';
+    const zz = (w, col, sc) => { octx.strokeStyle = col; octx.lineWidth = w; octx.beginPath(); for (let i = -3; i <= 3; i++) { const o = (i % 2 ? 1 : -1) * 0.035 * k * sc; const px = mx + nx * i * 0.03 * k * sc + dx / L * o, py = my + ny * i * 0.03 * k * sc + dy / L * o; i === -3 ? octx.moveTo(px, py) : octx.lineTo(px, py); } octx.stroke(); };
+    const g = octx.createRadialGradient(mx, my, 0, mx, my, r * (1.2 + 2 * pop)); g.addColorStop(0, `rgba(255,42,61,${0.35 + 0.25 * Math.sin(t * 8) ** 2 + 0.4 * pop})`); g.addColorStop(1, 'rgba(255,42,61,0)'); octx.fillStyle = g; octx.fillRect(mx - r * 4, my - r * 4, r * 8, r * 8);
+    zz(0.03 * k, DARK, 1 + pop); zz(0.014 * k, d < 0.6 ? '#ffffff' : '#ff4a5a', 1 + pop);
+    if (d < 1.0 && !CLEAN) { const s2 = 1 + 0.5 * Math.exp(-d * 8); octx.translate(mx + nx * r * 1.6, my - r * 2.2); octx.rotate(-0.15); octx.scale(s2, s2); octx.font = `900 ${Math.round(0.22 * k)}px Inter, sans-serif`; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+      octx.globalAlpha = 1 - prog(d, 0.7, 1.0); octx.lineWidth = 0.05 * k; octx.strokeStyle = DARK; octx.strokeText('CRACK!', 0, 0); octx.fillStyle = '#ffffff'; octx.fillText('CRACK!', 0, 0); }
+    octx.restore(); }
   if (c.aura > 0.02) { octx.save(); octx.globalCompositeOperation = 'lighter'; const cx = (P.head.x + P.pel.x) / 2, cy = (P.head.y + P.pel.y) / 2; const R0 = r * 4.2;
     const g = octx.createRadialGradient(cx, cy, r * 0.5, cx, cy, R0); g.addColorStop(0, `rgba(255,170,40,${0.35 * c.aura})`); g.addColorStop(1, 'rgba(255,80,0,0)'); octx.fillStyle = g; octx.fillRect(cx - R0, cy - R0, R0 * 2, R0 * 2);
     for (let i = 0; i < 7; i++) { const p = (t * 2.2 + i / 7) % 1, a = (rnd(i) - 0.5) * 1.6; const fx = cx + Math.sin(a) * r * 1.6 + Math.sin(t * 9 + i) * r * 0.2, fy = cy + r * 1.5 - p * r * 5; const rr = r * (0.9 - 0.7 * p);
@@ -107,7 +118,7 @@ function events(t) { if (t > O_TRIP && t < O_TRIP + 1) fx.push(['dust', xOf(obsS
   if (t > DROP && t < DROP + 0.9) fx.push(['burst', xOf(obsS(DROP)), yOf(obsS(DROP)) + 0.4, LANES.O, DROP, 40, '#c58cff', 0.8]);
   if (t > O_WIN && t < O_WIN + 1) fx.push(['burst', xOf(NS + 1.4), TOPY2 + 0.2, LANES.O, O_WIN, 60, '#e0c0ff', 1.0]);
 }
-SHAKE = t => 0.005 + 0.05 * pulse(t, DROP, 0.3) + 0.02 * pulse(t, O_TRIP + 0.3, 0.2) + 0.03 * pulse(t, O_WIN, 0.25);
+SHAKE = t => 0.005 + 0.05 * pulse(t, DROP, 0.3) + 0.05 * pulse(t, T_CRACK, 0.2) + 0.03 * pulse(t, O_WIN, 0.25);
 function setEnv(t) { const fx2 = tb(FX, t), fy = yOf(clamp(fx2 / STW + 0.5, 0, NS)); keyL.position.set(fx2 - 6, fy + 10, 8); keyL.target.position.set(fx2, fy, 0); keyL.shadow.camera.updateProjectionMatrix();
   for (const [k, sf] of [['O', obsS], ['D', disS], ['M', motS]]) { const s = Math.min(sf(t), NS); LL[k].position.set(xOf(s), yOf(s) + 1.0, LANES[k]); }
   LL.M.intensity = 8 * Math.max(0.2, battery(t)) * (1 - 0.7 * prog(t, DROP, DROP + 0.6)); LL.O.intensity = 8 + 8 * prog(t, DROP, DROP + 0.4);
@@ -121,6 +132,6 @@ window.renderFrame = function (t) {
   render3D(DBG ? { cp: [V3.x + 0.3, V3.y + 0.5, V3.z + 3.2], look: [V3.x + 0.3, V3.y, V3.z], fov: 40 } : CAMF(t), SHAKE(t), BLOOMK);
   drawFx(t); drawChars(t); drawFx2(t);
   vignette(0.5); UI(t);
-  frameEnd(t, 0.3 * pulse(t, DROP, 0.12) + 0.25 * pulse(t, T_TOP, 0.25)); overlay('#000', prog(t, 17.4, 18.0));
+  overlay('#ff2a3d', 0.25 * pulse(t, T_CRACK, 0.1)); frameEnd(t, 0.3 * pulse(t, DROP, 0.12) + 0.25 * pulse(t, T_TOP, 0.25)); overlay('#000', prog(t, 17.4, 18.0));
 };
 window.ready = document.fonts.load('800 40px Inter').then(() => document.fonts.load('900 40px Inter')).then(() => true);

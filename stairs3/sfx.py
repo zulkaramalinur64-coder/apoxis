@@ -2,7 +2,7 @@
 import sys, wave; sys.path.insert(0, '../myth-common')
 from sfxlib import *
 T = 18.0; r = np.random.default_rng(3)
-GO, DROP, TOP = 0.8, 8.5, 15.0; M_SLOW, M_SIT = 3.6, 5.4; O_TRIP, O_CRAWL, O_WIN = 2.6, 4.0, 13.77
+GO, DROP, TOP = 0.8, 8.5, 15.0; M_SLOW, M_SIT = 3.6, 5.4; O_TRIP, T_CRACK, O_CRAWL, O_WIN = 2.6, 2.86, 4.2, 13.9
 n = int(T * SR); tt = np.arange(n) / SR
 put(0, lowpass(bandnoise(n, 30, 300), 120), 0.07)
 # MOTIVATION: fire + sprint, low battery, sits
@@ -15,6 +15,8 @@ put(M_SIT, thud(), 0.35, -0.4); put(M_SIT + 0.2, pant(1.8), 0.18, -0.4)
 # OBSESSION: frantic steps, trip, crawl scrapes + grunts, collapse
 for t0 in np.arange(GO, O_TRIP, 0.13): put(t0, step(0.9), 0.12, 0.4)
 put(O_TRIP, whoosh(0.4, 2000, 300), 0.25, 0.4); put(O_TRIP + 0.3, hit(0.5, 60), 0.6, 0.4); put(O_TRIP + 0.32, thud(), 0.4, 0.4)
+# bone crack + pained moan
+put(T_CRACK, crunch(4), 0.9, 0.4); put(T_CRACK, tick(), 0.6, 0.4); put(T_CRACK + 0.03, hit(0.4, 90), 0.5, 0.4); put(T_CRACK + 0.35, moan(1.4, 120, 2), 0.3, 0.4)
 for t0 in list(np.arange(O_CRAWL, DROP, 0.62)) + list(np.arange(DROP, O_WIN, 0.33)): put(t0, scrape(0.25), 0.11, 0.4); put(t0 + 0.05, step(0.6), 0.12, 0.4)
 for t0 in np.arange(O_CRAWL + 0.5, O_WIN, 1.1): put(t0, breath(1.4, int(t0)), 0.13, 0.4)
 put(DROP + 0.05, roar(0.9, 110, 2, 0.4), 0.12, 0.4)
