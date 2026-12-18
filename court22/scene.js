@@ -1,6 +1,6 @@
 // ================= NIGHT COURT — one hero, a rooftop court above the city, basketball freestyle on a 140 BPM grid. 22.5 s =================
 renderer.toneMappingExposure = 1.15; camera.far = 600; camera.updateProjectionMatrix();
-const BEAT = 60 / 140, T0 = 0.192, Bk = k => T0 + k * BEAT, DROP1 = Bk(8), DROP2 = Bk(48), TEND = 23.0;
+const BEAT = 60 / 140, T0 = 0.192, Bk = k => T0 + k * BEAT, DROP1 = Bk(8), SLAM = Bk(36), DROP2 = SLAM + 0.93, TEND = 17.4;
 const DX = [0], COLS = [[255, 42, 61]];
 scene.background = canvasTex(256, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#04040a'); gr.addColorStop(0.45, '#0b0b1c'); gr.addColorStop(0.62, '#2a1530'); gr.addColorStop(0.7, '#3a1a2a'); gr.addColorStop(1, '#0a0608'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 220; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.5})`; g.fillRect(Math.random() * w, Math.random() * h * 0.45, 1, 1); } });
@@ -46,7 +46,7 @@ const HR = hero; ALL = [HR]; HR.root.scale.setScalar(1.25); HR.sz = 1.25; for (c
 const O = { jer: '#d81e30', sh: '#8e101e', shoe: '#ffffff', num: '1', hair: 'spikes' }; HR.armDepth = true; HR.torsoCol = O.jer; HR.shortsCol = O.sh; HR.shoeCol = O.shoe; HR.acc = null; HR.dress = (P, k, ol) => dressJersey(HR, O, P, k, ol);
 const SHB = ballM(0.13); scene.add(SHB);
 // ---------- choreography in beats ----------
-const CH = [[-1, 4, 'IDLE', 1], [4, 8, 'DRIB', 2], [8, 16, 'DRIB', 1], [16, 24, 'CROSS', 1], [24, 28, 'AROUND', 1], [28, 32, 'FAST', 0.5], [32, 36, 'CROSS', 1], [36, 40, 'FREEZE', 1], [40, 47, 'SPIN', 7], [47, 48, 'LOAD', 1], [48, 99, 'FINAL', 1]];
+const CH = [[-1, 8, 'CROSS', 1], [8, 12, 'CROSS', 0.5], [12, 16, 'DRIB', 0.5], [16, 20, 'CROSS', 0.5], [20, 24, 'AROUND', 1], [24, 28, 'FAST', 0.5], [28, 32, 'CROSS', 0.5], [32, 35, 'FREEZE', 1], [35, 36, 'LOAD', 1], [36, 99, 'FINAL', 1]];
 const nod = u => Math.pow(Math.sin(Math.PI * u), 2);
 const fall = s => { const a = 1.3; return (a * s + 0.5 * s * s) / (a + 0.5); };                       // pushed-down ball under gravity, s: 0..1 of the half-period
 const bounceF = u => u < 0.5 ? 1 - fall(u / 0.5) : 1 - fall((1 - u) / 0.5);                              // 1 at the hand, 0 on the floor
@@ -69,9 +69,9 @@ function moveState(t) { const kb = (t - T0) / BEAT; const seg = CH.find(s => kb 
       { lean: -0.05, head: -0.15, py: -0.04, L: [0.1, -0.15, 0.32], R: [0.1, -0.15, 0.32], aR: [0.1, 1.15, 0, 1.0], aL: [0.1, 1.15, 0, 1.0], b: 'R' }];
     S.pose = mixPose(P4[(k + 3) % 4], P4[k], hit); S.ball = P4[k].b === 'M' ? { mid: 1 } : { hold: P4[k].b }; return S; }
   if (mv === 'SPIN') { S.pose = { ...STAND, lean: -0.08, head: -0.25, py: -0.03 * nod(kb % 1), L: [0.1, -0.1, 0.18], R: [-0.05, 0, 0.2], aR: [0.05, 2.75, 0.05, 0], aL: [0.1, 1.05, 0, 0.9 + 0.15 * Math.sin(t * 3)] }; S.ball = { spin: 1 }; return S; }
-  if (mv === 'LOAD') { const e = ease(u); S.pose = mixPose({ ...STAND, lean: -0.08, head: -0.25, aR: [0.05, 2.75, 0.05, 0], aL: [0.1, 1.05, 0, 0.9] }, { lean: 0.15, head: 0.1, py: -0.1, L: [0.3, -0.6, 0.3], R: [0.3, -0.6, 0.3], aR: [0.2, 0.9, 0, 1.6], aL: [0.2, 0.6, 0, -0.6] }, e); S.ball = { hold: 'R', top: 1 }; return S; }
+  if (mv === 'LOAD') { const e = ease(u); S.pose = mixPose({ lean: 0.45, head: 0.25, py: -0.24, L: [0.8, -1.4, 0.4], R: [0.8, -1.4, 0.4], aR: [0.3, 0.6, 0.1, 0.2], aL: [0.1, 1.0, 0, -0.8] }, { lean: 0.15, head: 0.1, py: -0.1, L: [0.3, -0.6, 0.3], R: [0.3, -0.6, 0.3], aR: [0.2, 0.9, 0, 1.6], aL: [0.2, 0.6, 0, -0.6] }, e); S.ball = { hold: 'R', top: 1 }; return S; }
   // FINAL: slam, ball flies high, lands spinning on the finger
-  const ft = t - DROP2, up = clamp((ft - 0.15) / 0.8); S.pose = mixPose({ lean: 0.35, head: 0.25, py: -0.2, L: [0.45, -0.8, 0.35], R: [0.45, -0.8, 0.35], aR: [0.4, 0.3, 0, 0.1], aL: [0.2, 0.7, 0, -0.6] }, { ...STAND, lean: -0.12, head: -0.4, py: 0, L: [0.12, -0.1, 0.3], R: [0, 0, 0.3], aR: [0.05, 2.75, 0.05, 0], aL: [0.1, 0.5, 0, -0.5] }, ease(up));
+  const ft = t - SLAM, up = clamp((ft - 0.15) / 0.8); S.pose = mixPose({ lean: 0.35, head: 0.25, py: -0.2, L: [0.45, -0.8, 0.35], R: [0.45, -0.8, 0.35], aR: [0.4, 0.3, 0, 0.1], aL: [0.2, 0.7, 0, -0.6] }, { ...STAND, lean: -0.12, head: -0.4, py: 0, L: [0.12, -0.1, 0.3], R: [0, 0, 0.3], aR: [0.05, 2.75, 0.05, 0], aL: [0.1, 0.5, 0, -0.5] }, ease(up));
   S.ball = { final: ft }; return S; }
 // ---------- ball ----------
 const BR = 0.13; const _h = { L: new THREE.Vector3(), R: new THREE.Vector3() }, _p = new THREE.Vector3(); const BALLS = [];
@@ -92,26 +92,28 @@ function placeAll(t) { const S = moveState(t); runAt(HR, 0, 0, S.pose, [0, 0, 1]
   BALLS[0] = { pos, behind, rot, sq }; SHB.position.set(...pos); return S; }
 // ---------- aura ----------
 const beatEnv = (t, p = BEAT, k = 10) => { const f = (((t - T0) % p) + p) % p; return Math.exp(-f * k); };
-function auraI(t) { if (t < DROP1 - 0.05) return 0.18 * prog(t, 1.9, 3.5); let a = 1.0; if (t >= Bk(40) && t < DROP2) a = 0.65 + 0.6 * prog(t, Bk(44), Bk(48)); if (t >= DROP2) a = 1.5;
-  return a + 0.3 * beatEnv(t) + 1.0 * pulse(t, DROP1, 0.5) + 1.4 * pulse(t, DROP2, 0.7); }
+function auraI(t) { if (t < DROP1 - 0.05) return 0.3 + 0.2 * prog(t, 1.9, 3.5); let a = 1.0; if (t >= SLAM - BEAT) a = 1.0 + 0.4 * prog(t, SLAM - BEAT, DROP2); if (t >= DROP2) a = 2.1;
+  return a + 0.3 * beatEnv(t) + 1.0 * pulse(t, DROP1, 0.5) + 2.2 * pulse(t, DROP2, 0.8); }
 // ---------- camera: continuous orbit ----------
 const CK = [ // t, angle(deg), radius, camY, lookY, fov
+  [0, 25, 12, 5, 1.5, 40], [3.4, 10, 5.2, 1.3, 0.8, 42], [3.62, 8, 4.8, 1.1, 0.8, 44], [5.3, -35, 5, 0.9, 0.75, 42], [5.5, -15, 4.8, 1.0, 0.75, 42], [7.05, 35, 5, 1.1, 0.75, 42], [8.76, -30, 5.2, 1.0, 0.75, 42], [10.48, 20, 3.7, 0.35, 0.55, 46], [12.19, -20, 3.8, 0.4, 0.55, 46], [12.5, -30, 5.3, 1.1, 0.8, 42], [13.9, 30, 5.2, 1.2, 0.85, 42], [15.2, 10, 4.2, 0.9, 0.95, 44], [15.62, 5, 4.0, 0.6, 1.0, 46], [16.4, -10, 5.4, 0.5, 1.8, 46], [17.4, -20, 6.4, 0.8, 1.3, 44]];
+const CK_OLD = [
   [0, 25, 13, 5.5, 1.6, 40], [3.0, 12, 5.6, 1.6, 0.85, 42], [3.62, 10, 5.0, 1.2, 0.8, 44], [7.05, -38, 5.2, 0.9, 0.75, 42], [7.3, -10, 4.8, 1.0, 0.75, 42], [10.48, 40, 5.0, 1.2, 0.75, 42],
   [10.9, 25, 3.7, 0.35, 0.55, 46], [13.9, -20, 3.8, 0.35, 0.55, 46], [14.3, -30, 5.4, 1.1, 0.8, 42], [17.33, 35, 5.6, 1.5, 0.85, 42], [20.5, 8, 3.4, 1.3, 1.25, 42], [20.76, 5, 3.6, 0.6, 1.0, 46], [21.5, -15, 5.4, 0.5, 2.0, 46], [23.0, -25, 4.6, 0.9, 1.5, 44]];
 const CAMT = [1, 2, 3, 4, 5].map(i => smoothTable(t => kf(CK, t, i), 8));
-function CAMF(t) { const [ang, R, y, ly, fov0] = CAMT.map(a => tb(a, t)); const a = ang * Math.PI / 180; const hot = t >= DROP1 && t < Bk(40) || t >= DROP2;
+function CAMF(t) { const [ang, R, y, ly, fov0] = CAMT.map(a => tb(a, t)); const a = ang * Math.PI / 180; const hot = t >= DROP1;
   return { cp: [R * Math.sin(a), y, R * Math.cos(a)], look: [0, ly, 0], fov: fov0 - (hot ? 3 * beatEnv(t, BEAT * 4, 7) : 0) - 5 * pulse(t, DROP1, 0.4) - 6 * pulse(t, DROP2, 0.5) }; }
 function setEnv(t) { const I = auraI(t); redL.position.set(0, 0.5, 0.6); redL.intensity = 2.5 * I; for (const [b, s] of BEACONS) b.visible = ((t * 0.8 + s) % 1) < 0.5; hemi.intensity = 0.45 + 0.25 * pulse(t, DROP2, 0.5); }
-function events(t) { for (const d of [DROP1, DROP2]) if (t > d && t < d + 1.2) fx.push(['dust', 0, 0, 0, d, 1.3, '120,110,130']); }
+function events(t) { for (const d of [DROP1, DROP2]) if (t > d && t < d + 1.2) fx.push(['dust', 0, 0, 0, d, 1.3, '120,110,130']); if (t > DROP2 && t < DROP2 + 1) { fx.push(['burst', 0, 1.0, 0, DROP2, 120, '#ff3a4a', 1.6]); fx.push(['burst', 0, 2.2, 0, DROP2 + 0.05, 80, '#ffffff', 1.2]); } }
 function UI(t) { if (CLEAN) return; const cy = TT ? 300 : 230; const a = win(t, 0.3, 3.5, 0.3); if (a > 0) { topShade(); cap('THE CITY SLEEPS.', a, cy, '#fff', 52); cap("HE DOESN'T.", a * prog(t, 1.2, 1.5), cy + 66, RED, 60); } }
 const KX = window.EXTRA; window.EXTRA = (c, P, r, k, ol) => { if (c !== HR) return KX(c, P, r, k, ol); drawHair(O.hair, P, r, ol, 0); if (BALLS[0] && !BALLS[0].behind) drawBall(0); };
 window.renderFrame = function (t) {
-  frameBegin(t); fx = []; fx2 = []; reset(); placeAll(t); setEnv(t); events(t); const hot = t >= DROP1 && t < Bk(40) || t >= DROP2;
-  render3D(CAMF(t), 0.004 + 0.05 * pulse(t, DROP1, 0.35) + 0.08 * pulse(t, DROP2, 0.5) + (hot ? 0.01 * beatEnv(t, BEAT, 12) : 0), 0.6);
+  frameBegin(t); fx = []; fx2 = []; reset(); placeAll(t); setEnv(t); events(t); const hot = t >= DROP1;
+  render3D(CAMF(t), 0.004 + 0.05 * pulse(t, DROP1, 0.35) + 0.14 * pulse(t, DROP2, 0.6) + (hot ? 0.01 * beatEnv(t, BEAT, 12) : 0), 0.6);
   drawFx(t); drawAura(t, 0, HR); if (BALLS[0] && BALLS[0].behind) drawBall(0);
   HR.glowCol = 'rgba(255,42,61,0.95)'; HR.glowK = 0.5 + 0.6 * Math.min(1.5, auraI(t)); HR.eyes = t > DROP1 ? '#ffffff' : null; HR.eyeDir = 0;
   drawChars(t); drawFx2(t); vignette(0.55); UI(t);
-  frameEnd(t, 0.5 * pulse(t, DROP1, 0.18) + 0.7 * pulse(t, DROP2, 0.2) + (hot ? 0.05 * beatEnv(t, BEAT * 4, 10) : 0)); overlay('#000', prog(t, 22.4, TEND));
+  frameEnd(t, 0.5 * pulse(t, DROP1, 0.18) + 0.9 * pulse(t, DROP2, 0.25) + (hot ? 0.05 * beatEnv(t, BEAT * 4, 10) : 0)); overlay('#000', prog(t, 17.05, TEND));
 };
 window.ready = document.fonts.load('800 40px Inter').then(() => document.fonts.load('900 40px Inter')).then(() => true);
 const scrV = v => scrW(v.x, v.y, v.z);
@@ -132,6 +134,12 @@ function drawAura(t, i, c) { const I = auraI(t, i); if (I <= 0.01) return; const
     if (rr < 1) continue; const a = (1 - p) * Math.min(1, p * 6) * 0.95 * Math.min(1.3, I);
     gr = octx.createRadialGradient(fx, fy, 0, fx, fy, rr); gr.addColorStop(0, `rgba(255,255,255,${a * 0.9})`); gr.addColorStop(0.3, `rgba(${r},${g},${b},${a})`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
     octx.fillStyle = gr; octx.beginPath(); octx.ellipse(fx, fy, rr * 0.45, rr * 1.7, Math.sin(t * 5 + j) * 0.15, 0, 7); octx.fill(); }
+  // final burst: flame pillar + expanding glow
+  if (t > DROP2) { const tt = t - DROP2, pa = Math.min(1, tt / 0.12) * (0.75 + 0.25 * Math.sin(t * 30)); const top = hd.y - k * (1.2 + 2.5 * Math.min(1, tt / 0.35));
+    gr = octx.createLinearGradient(0, ft.y, 0, top); gr.addColorStop(0, `rgba(255,255,255,${0.75 * pa})`); gr.addColorStop(0.25, `rgba(${r},${g},${b},${0.7 * pa})`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    octx.fillStyle = gr; const pw = k * (0.38 + 0.08 * Math.sin(t * 23)); octx.beginPath(); octx.moveTo(cx - pw, ft.y); octx.quadraticCurveTo(cx - pw * 0.6, (ft.y + top) / 2, cx, top); octx.quadraticCurveTo(cx + pw * 0.6, (ft.y + top) / 2, cx + pw, ft.y); octx.fill();
+    const R2 = k * (0.6 + 3 * tt); gr = octx.createRadialGradient(cx, by, 0, cx, by, R2); gr.addColorStop(0, `rgba(${r},${g},${b},${0.5 * Math.exp(-tt * 2)})`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); octx.fillStyle = gr; octx.fillRect(cx - R2, by - R2, R2 * 2, R2 * 2);
+    for (let m = 0; m < 3; m++) { const q = tt - m * 0.12; if (q > 0 && q < 0.9) { octx.save(); octx.translate(ft.x, ft.y); octx.scale(1, 0.3); octx.strokeStyle = `rgba(255,${120 + 60 * m},${120 + 60 * m},${1 - q / 0.9})`; octx.lineWidth = k * 0.05 * (1 - q / 0.9) + 2; octx.beginPath(); octx.arc(0, 0, k * (0.4 + 3.2 * q), 0, 7); octx.stroke(); octx.restore(); } } }
   // rising streaks + sparks
   octx.lineCap = 'round'; for (let j = 0; j < 10 + 10 * I; j++) { const p = (t * (1.6 + rnd(j + 40)) + rnd(j * 13 + i)) % 1; const x = cx + (rnd(j * 17 + i) - 0.5) * k * 0.9, y = ft.y - p * k * 1.6;
     octx.strokeStyle = `rgba(${Math.min(255, r + 120)},${Math.min(255, g + 120)},${Math.min(255, b + 120)},${(1 - p) * 0.8})`; octx.lineWidth = 2; octx.beginPath(); octx.moveTo(x, y); octx.lineTo(x, y + k * 0.08 * (0.5 + I)); octx.stroke(); }
