@@ -22,15 +22,17 @@ put(0.1, chatter(2.0), 0.08); put(0.3, exhale(0.8, 0.6), 0.22); put(1.3, exhale(
 for k in (2.65, 3.65): put(k, exhale(1.0, 0.5), 0.3); put(k - 0.05, snowstep(0.5), 0.25)
 put(4.7, thud(), 0.5); put(4.72, crunch(1), 0.35); put(4.8, exhale(1.2, 0.8), 0.25)
 for c in (2.2, 7, 9, 11, 13, 15, 17, 19): put(c - 0.12, whoosh(0.25, 500, 4000), 0.16)
-for s0 in (5, 13):
-    for k in np.arange(s0, s0 + 2, 1 / 2.9): put(k, snowstep(1.0), 0.5, r.random() - 0.5)
-    for k in np.arange(s0, s0 + 2, 0.7): put(k, exhale(0.8), 0.15)
-for s0, per in ((7, 1.0), (15, 0.667)):
-    put(s0, clank(1500), 0.3)
-    for k in np.arange(s0, s0 + 2 - 1e-6, per): put(k + 0.45 * per, exhale(1.2), 0.3); put(k, whoosh(0.4, 300, 1500), 0.08)
-for s0, per in ((9, 0.5), (17, 0.4)):
-    for k in np.arange(s0, s0 + 2 - 1e-6, per): put(k + 0.45 * per, thud(), 0.3); put(k + 0.45 * per, snowstep(0.6), 0.25); put(k + 0.5 * per, exhale(1.0, 0.25), 0.25)
-for n in range(8): p = 11 + n * 0.25 + 0.1; put(p - 0.08, whoosh(0.14, 800, 5000), 0.28, 0.3 if n % 2 else -0.3); put(p, hit(0.22, 110), 0.38)
+def page():
+    n = int(0.25 * SR); tt = np.arange(n) / SR; return bandpass(bandnoise(n, 1500, 9000), 2000, 7000) * np.sin(np.pi * tt / 0.25) ** 2
+for k in np.arange(5, 7, 1 / 2.9): put(k, snowstep(1.0), 0.5, r.random() - 0.5)
+for k in np.arange(5, 7, 0.7): put(k, exhale(0.8), 0.15)
+for k in np.arange(7, 9 - 1e-6, 0.9): put(k + 0.4, exhale(1.2), 0.3); put(k + 0.85, clank(1300), 0.08)   # bench
+put(9.4, page(), 0.35); put(10.4, page(), 0.3)                                                          # reading
+for k in np.arange(11, 13 - 1e-6, 1.0): put(k + 0.45, exhale(1.3, 0.45), 0.32); put(k + 0.95, clank(1100), 0.07)   # squat
+put(13, clank(1500), 0.3)
+for k in np.arange(13, 15 - 1e-6, 0.8): put(k + 0.36, exhale(1.2), 0.3); put(k, whoosh(0.35, 300, 1500), 0.08)   # pull-ups
+for k in np.arange(15, 17 - 1e-6, 0.8): put(k + 0.36, exhale(1.0, 0.3), 0.28)   # curls
+for k in np.arange(17, 19 - 1e-6, 1 / 2.6): put(k + 0.2, whoosh(0.18, 1500, 6000), 0.18); put(k + 0.38, snowstep(0.6), 0.3)   # jump rope
 put(19, wind(4.0, 200, 2500), 0.55); put(19.4, exhale(1.0, 1.0), 0.2)
 for k in np.arange(21.0, 22.8, 0.5): put(k, beat(1.0), 0.5); put(k + 0.18, beat(0.6), 0.4)
 m = int(1.3 * SR); tt = np.arange(m) / SR; put(21.48, lowpass(bandnoise(m, 80, 3000), 2000) * (tt / 1.3) ** 2, 0.45); put(22.0, roar(0.75, 85, 3, 0.4), 0.25)

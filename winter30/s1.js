@@ -1,10 +1,15 @@
 // ---------- hero: shirtless, grey sweatpants, white sneakers; body + hair grow with the days ----------
 const HR = hero; HR.acc = null; HR.root.scale.setScalar(1.22); HR.sz = 1.22;
-HR.armDepth = true; HR.pantsCol = '#2c303a'; HR.shoeCol = '#ffffff';
-const GH = makeChar(false); ALL = [HR, GH]; GH.root.scale.setScalar(1.22); GH.sz = 1.22; GH.armDepth = true; GH.pantsCol = '#2c303a'; GH.shoeCol = '#ffffff';
-function grow(c, g) { setBulk(c, 0.98 * g * g * (3 - 2 * g)); c.fat = 0.12 * Math.pow(1 - g, 2); for (const s of ['L', 'R']) c.arms[s].sho.position.z = c.arms[s].s * (0.115 + 0.075 * c.bulk); c.hair = 0.04 + 0.96 * g; }
+HR.armDepth = true; HR.pantsCol = '#2c303a'; HR.pantsW = 1.04; HR.shoeCol = '#ffffff';
+const GH = makeChar(false); ALL = [HR, GH]; GH.root.scale.setScalar(1.22); GH.sz = 1.22; GH.armDepth = true; GH.pantsCol = '#2c303a'; GH.pantsW = 1.04; GH.shoeCol = '#ffffff';
+function grow(c, g) { setBulk(c, 0.7 * g * g * (3 - 2 * g)); c.fat = 0.12 * Math.pow(1 - g, 2); for (const s of ['L', 'R']) c.arms[s].sho.position.z = c.arms[s].s * (0.115 + 0.075 * c.bulk); c.hair = 0.04 + 0.96 * g; }
 // segments: [t0, t1, kind, day]
-const SEG = [[0, 5, 'day1', 1], [5, 7, 'run', 10], [7, 9, 'pull', 20], [9, 11, 'push', 30], [11, 13, 'box', 45], [13, 15, 'run', 55], [15, 17, 'pull', 65], [17, 19, 'push', 75], [19, 23, 'storm', 80], [23, 99, 'final', 90]];
+const SEG = [[0, 5, 'day1', 1], [5, 7, 'run', 7], [7, 9, 'bench', 14], [9, 11, 'read', 21], [11, 13, 'squat', 30], [13, 15, 'pull', 45], [15, 17, 'curl', 55], [17, 19, 'rope', 70], [19, 23, 'storm', 80], [23, 99, 'final', 90]];
+const LABEL = { run: '5 AM RUN', bench: 'GYM. EVERY DAY.', read: 'READ. LEARN. GROW.', squat: 'HEAVIER EVERY WEEK.', pull: 'PULL-UPS IN THE SNOW', curl: 'NO DAYS OFF.', rope: '1000 JUMPS' };
+const INDOOR = k => k === 'bench' || k === 'squat' || k === 'curl';
+const BENCH_D = { lean: 0, head: 0.05, L: [1.4, -1.5, 0.2], R: [1.4, -1.5, 0.2], aL: [0.55, 0.9, 1.4, 0], aR: [0.55, 0.9, 1.4, 0] }, BENCH_U = { ...BENCH_D, aL: [1.5, 0.25, 0, 0], aR: [1.5, 0.25, 0, 0] };
+const SITR = { lean: 0.12, head: 0.35, L: [1.5, -1.45, 0.14], R: [1.5, -1.45, 0.14], aL: [0.75, 0.2, 1.5, 0], aR: [0.75, 0.2, 1.5, 0] };
+const ROPEP = { ...STAND, lean: 0.04, L: [0.05, -0.15, 0.06], R: [0.05, -0.15, 0.06], aL: [0.25, 0.45, 0.9, 0], aR: [0.25, 0.45, 0.9, 0] };
 const segAt = t => SEG.find(s => t < s[1]) || SEG[SEG.length - 1];
 const nod = u => Math.pow(Math.sin(Math.PI * u), 2);
 const PB = { lean: 0, head: -0.35, L: [0, 0, 0.12], R: [0, 0, 0.12], aL: [0.55, 0.9, 1.6, 0], aR: [0.55, 0.9, 1.6, 0] }, PT = { lean: 0, head: -0.3, L: [0, 0, 0.12], R: [0, 0, 0.12], aL: [1.45, 0.45, 0.05, 0], aR: [1.45, 0.45, 0.05, 0] };
@@ -16,7 +21,7 @@ const CROUCH = { lean: 0.35, head: 0.3, py: -0.2, L: [0.45, -0.85, 0.3], R: [0.4
 const DBI = { lean: -0.04, head: -0.12, py: 0, L: [0, 0, 0.22], R: [0, 0, 0.22], aL: [0, 1.5, 0, 2.0], aR: [0, 1.5, 0, 2.0] };
 const _q = new THREE.Vector3(), _p = new THREE.Vector3();
 let PHASE = 'idle', HX = 0, SEGK = 'day1';
-const PX = 0, PZ = 0.15, FX0 = 1.4, FZ0 = 0.9, RUNS = { 5: [-12, -6.5], 13: [-9, -3.5] };
+const PX = 0, PZ = 0.15, FX0 = 1.4, FZ0 = 0.9, RUNS = { 5: [-12, -6.5] }; let ROPE = 0;
 function pushAt(c, d, sag) { const a = lerp(0.3, 0.1, d); applyPose(c, mixPose(PT, PB, d)); show(c); let ang = a;
   for (let it = 0; it < 6; it++) { orient(c, [0, -1, 0], [Math.cos(ang), Math.sin(ang), 0]); c.root.position.set(0, 0, 0); c.root.updateMatrixWorld(true);
     c.legs.L.foot.getWorldPosition(_q); c.arms.L.hand.getWorldPosition(V3); const dx = Math.max(0.3, V3.x - _q.x); ang = clamp(ang - Math.atan2(V3.y - _q.y, dx) * 0.9, -0.2, 0.9); }
@@ -28,17 +33,18 @@ function pullAt(c, up) { const p = { lean: 0.02, head: -0.2 + 0.25 * up, L: [0.2
 function groundAt(c, x, z, pose, fw) { applyPose(c, pose); show(c); orient(c, fw); c.root.position.set(0, 0, 0); c.root.updateMatrixWorld(true); let m = 9;
   for (const s of ['L', 'R']) { c.legs[s].foot.getWorldPosition(_q); m = Math.min(m, _q.y); c.legs[s].knee.getWorldPosition(_q); m = Math.min(m, _q.y); } c.root.position.set(x, 0.03 - m + (pose.py || 0) * 0, z); }
 const repU = (lt, per) => { const u = (lt % per) / per; return u < 0.45 ? ease(u / 0.45) : 1 - ease((u - 0.45) / 0.55); };
-function placeHero(t) { const [s0, s1, kind, day] = segAt(t); SEGK = kind; const lt = t - s0; grow(HR, (day - 1) / 89); HR.eyeDir = 0.001;
+function placeHero(t) { const [s0, s1, kind, day] = segAt(t); SEGK = kind; const lt = t - s0; HR.bar = 0; HR.dumb = false; HR.book = false; grow(HR, (day - 1) / 89); HR.eyeDir = 0.001;
   if (kind === 'day1') {
     if (t < 2.2) { PHASE = 'idle'; HX = PX; const p = { ...HUG, lean: HUG.lean + 0.02 * Math.sin(t * 47), head: HUG.head + 0.03 * Math.sin(t * 61) }; runAt(HR, PX + 0.008 * Math.sin(t * 83), PZ, p, [0.45, 0, 1], 0); return; }
     PHASE = 'push'; HX = PX; let d, sag = 0; if (t < 4.2) d = repU(t - 2.2, 1.0); else { d = ease(prog(t, 4.2, 4.5)); sag = easeOut(prog(t, 4.45, 4.75)); }
     if (t < 4.2) d = Math.min(d, 0.85) + 0.04 * Math.sin(t * 70) * d; pushAt(HR, d, sag); HR.root.position.x += 0.006 * Math.sin(t * 90); return; }
   if (kind === 'run') { PHASE = 'run'; const [x0, x1] = RUNS[s0]; HX = lerp(x0, x1, lt / 2); const ph = t * Math.PI * 2 * 1.45; const p = gaitPose(ph, true); p.lean = 0.3; runAt(HR, HX, 0, p, [1, 0, 0], 0.04 * Math.abs(Math.sin(ph))); return; }
-  if (kind === 'push') { PHASE = 'push'; HX = PX; pushAt(HR, repU(lt, day < 50 ? 0.5 : 0.4), 0); return; }
-  if (kind === 'pull') { PHASE = 'pull'; HX = BARX; pullAt(HR, repU(lt, day < 50 ? 1.0 : 0.667)); return; }
-  if (kind === 'box') { PHASE = 'box'; HX = FX0; const n = Math.floor(lt * 4), u = lt * 4 - n; const ext = Math.sin(Math.PI * Math.min(1, u / 0.7)); const s = n % 2 ? 'L' : 'R';
-    const p = { ...GUARD, lean: 0.15 + 0.15 * ext, ['a' + s]: [lerp(GUARD['a' + s][0], 1.55, ext), lerp(GUARD['a' + s][1], 0.08, ext), lerp(GUARD['a' + s][2], 0.05, ext), 0] };
-    runAt(HR, FX0, FZ0, p, [1, 0, 0.15], 0); return; }
+  if (kind === 'bench') { PHASE = 'gym'; HX = GX; const c = repU(lt, 0.9); show(HR); applyPose(HR, mixPose(BENCH_U, BENCH_D, c)); orient(HR, [0, 1, 0], [0, 0, -1]); pelvisAt(HR, [GBENCH[0], GBENCH[1], GBENCH[2] + 0.35]); HR.bar = 1; return; }
+  if (kind === 'squat') { PHASE = 'gym'; HX = GX; const c = repU(lt, 1.0); runAt(HR, GSQ[0], GSQ[1], mixPose(RACK, SQ_BOT, c), [0.25, 0, 1], 0); HR.bar = 2; return; }
+  if (kind === 'curl') { PHASE = 'gym'; HX = GX; const c = repU(lt, 0.8); runAt(HR, GCURL[0], GCURL[1], mixPose(CURL_DOWN, CURL_UP, c), [0, 0, 1], 0); HR.dumb = true; return; }
+  if (kind === 'read') { PHASE = 'read'; HX = -10; show(HR); applyPose(HR, { ...SITR, head: SITR.head + 0.03 * Math.sin(t * 2) }); orient(HR, [0, 0, 1]); pelvisAt(HR, [-10.3, 0.6, -1.5]); HR.book = true; return; }
+  if (kind === 'rope') { PHASE = 'rope'; HX = PX; ROPE = lt * 2.6; const f = ROPE % 1; runAt(HR, PX, PZ, ROPEP, [0.2, 0, 1], 0.09 * Math.abs(Math.sin(Math.PI * f))); return; }
+  if (kind === 'pull') { PHASE = 'pull'; HX = BARX; pullAt(HR, repU(lt, 0.8)); return; }
   if (kind === 'storm') { PHASE = 'storm'; HX = FX0; const r = ease(prog(t, 21.3, 22.4)), cr = ease(prog(t, 22.4, 22.95));
     const fw = [lerp(1, 0.25, r), 0, lerp(0.6, 1, r)];
     if (r < 1) { const p = mixPose({ ...KNL, head: KNL.head + 0.04 * Math.sin(t * 3) }, FISTS, r); if (r < 0.02) groundAt(HR, FX0, FZ0, p, fw); else { groundAt(HR, FX0, FZ0, p, fw); } }
@@ -54,15 +60,18 @@ const beatEnv = (t, p = BEAT, k = 10) => { const f = (((t - T0) % p) + p) % p; r
 function auraI(t) { const [s0, , kind, day] = segAt(t); if (kind === 'day1') return 0;
   if (kind === 'storm') return 0.12 + 0.9 * prog(t, 21.3, 22.95) + 0.25 * prog(t, 22.4, 23);
   if (kind === 'final') return 1.25 + 1.8 * pulse(t, DROP2, 0.8) + 0.15 * Math.sin(t * 4);
-  return 0.2 + 0.7 * (day / 90) + 0.6 * pulse(t, DROP1, 0.5); }
+  return (0.2 + 0.7 * (day / 90)) * (INDOOR(kind) ? 0.45 : 1) + 0.6 * pulse(t, DROP1, 0.5); }
 // ---------- camera ----------
 function CAMF(t) { const [s0, s1, kind, day] = segAt(t); const lt = t - s0; let cp, look, fov = 42;
   if (kind === 'day1') { if (t < 2.2) { const u = ease(t / 2.2); cp = [lerp(1.9, 1.0, u), lerp(1.45, 1.15, u), lerp(5.0, 3.4, u)]; look = [PX + 0.05, lerp(1.0, 0.95, u), PZ]; }
     else { const u = (t - 2.2) / 2.8; const a = lerp(1.4, 1.55, u); const R = lerp(3.9, 3.3, u); cp = [0.05 + R * Math.cos(a), lerp(0.7, 0.45, u), PZ + R * Math.sin(a)]; look = [0.05, lerp(0.35, 0.2, u), PZ]; } }
   else if (kind === 'run') { const u = lt / 2; cp = [HX + lerp(2.0, -1.4, u), 0.8, 3.2]; look = [HX + 0.4, 0.8, 0]; fov = 46; }
-  else if (kind === 'push') { const u = lt / 2; const a = lerp(1.3, 1.7, u); cp = [0.05 + 4.2 * Math.cos(a), 0.6 + 0.3 * u, PZ + 4.2 * Math.sin(a)]; look = [0.05, 0.35, PZ]; fov = 44; }
+  else if (kind === 'bench') { const u = lt / 2; cp = [GX + lerp(2.3, 1.9, u), lerp(1.7, 1.55, u), lerp(2.3, 1.9, u)]; look = [GX + 0.2, 0.75, -0.3]; fov = 48; }
+  else if (kind === 'squat') { const u = lt / 2; cp = [GSQ[0] + lerp(0.9, 0.3, u), 1.35, GSQ[1] + lerp(3.0, 2.7, u)]; look = [GSQ[0], 1.0, GSQ[1]]; fov = 48; }
+  else if (kind === 'curl') { const u = lt / 2; cp = [GCURL[0] + lerp(-0.6, 0.5, u), 1.3, GCURL[1] + 2.7]; look = [GCURL[0], 1.05, GCURL[1]]; fov = 46; }
+  else if (kind === 'read') { const u = lt / 2; cp = [-10.3 + lerp(1.6, 1.0, u), 1.1, -1.5 + lerp(3.1, 2.7, u)]; look = [-10.3, 0.8, -1.5]; fov = 44; }
+  else if (kind === 'rope') { const u = lt / 2; const a = lerp(1.25, 1.6, u); cp = [PX + 3.4 * Math.cos(a), 0.9, PZ + 3.4 * Math.sin(a)]; look = [PX, 0.95, PZ]; fov = 46; }
   else if (kind === 'pull') { const u = lt / 2; const a = lerp(1.05, 1.9, u); cp = [BARX + 3.5 * Math.cos(a), 0.5, BARZ + 3.5 * Math.sin(a)]; look = [BARX, 1.5, BARZ]; fov = 48; }
-  else if (kind === 'box') { const u = lt / 2; const a = lerp(1.9, 1.25, u); cp = [FX0 + 3.2 * Math.cos(a), 1.0, FZ0 + 3.2 * Math.sin(a)]; look = [FX0 + 0.2, 0.85, FZ0]; fov = 44; }
   else if (kind === 'storm') { const u = ease(prog(t, 19, 23)); const a = lerp(1.05, 1.45, u); const R = lerp(3.4, 2.7, u); cp = [FX0 + R * Math.cos(a), lerp(1.5, 0.6, u), FZ0 + R * Math.sin(a)]; look = [FX0, lerp(0.55, 1.0, u), FZ0]; fov = 44; }
   else { const u1 = ease(prog(t, 23, 25.6)), u2 = ease(prog(t, 25.6, 27)), u3 = prog(t, 27, 30); const a = lerp(1.75, 1.5, u1) - 0.05 * u3; const R = lerp(3.8, 4.9, u2) - 0.3 * u3; const lx = FX0 - 0.5 * u2;
     cp = [lx + R * Math.cos(a), lerp(0.5, 0.8, u2), FZ0 + R * Math.sin(a)]; look = [lx, lerp(1.05, 0.95, u2), FZ0]; fov = 46; }
@@ -74,7 +83,8 @@ function setEnv(t) { const I = auraI(t); HR.pelvis.getWorldPosition(_q); redL.po
   if (t >= DROP2) { const u = t - DROP2; MELT.visible = true; const s = 1 + 9 * easeOut(Math.min(1, u / 0.6)); MELT.scale.set(s, s, 1); MELT.position.set(FX0, 0.01, FZ0); } else MELT.visible = false; }
 function events(t) { if (t > DROP1 && t < DROP1 + 1.2) fx.push(['dust', HX, 0, 0, DROP1, 1.2, '230,238,255']);
   if (t > 4.6 && t < 5.6) fx.push(['dust', PX, 0, PZ, 4.65, 0.9, '230,238,255']);
-  if (SEGK === 'box') { const n = Math.floor((t - 11) * 4); const tp = 11 + n * 0.25 + 0.1; if (t > tp && t < tp + 0.9) fx.push(['burst', FX0 + 0.9, 1.05, FZ0 + 0.1, tp, 12, '#eef4ff', 0.4]); }
+  if (SEGK === 'rope') { const n = Math.floor(ROPE); const tp = 17 + n / 2.6; if (t > tp && t < tp + 0.6) fx.push(['dust', PX, 0, PZ, tp, 0.5, '230,238,255']); }
+  if (false) { const n = Math.floor((t - 11) * 4); const tp = 11 + n * 0.25 + 0.1; if (t > tp && t < tp + 0.9) fx.push(['burst', FX0 + 0.9, 1.05, FZ0 + 0.1, tp, 12, '#eef4ff', 0.4]); }
   if (t > DROP2 && t < DROP2 + 1) { fx.push(['burst', FX0, 1.0, FZ0, DROP2, 140, '#ff3a4a', 1.7]); fx.push(['burst', FX0, 1.6, FZ0, DROP2 + 0.05, 90, '#ffffff', 1.3]); fx.push(['dust', FX0, 0, FZ0, DROP2, 2.6, '235,240,255']); } }
 // ---------- 2D: snowfall, breath, steam, hair, UI ----------
 const SNOW = Array.from({ length: 420 }, (_, i) => ({ x: rnd(i * 3), y: rnd(i * 5 + 1), s: 0.4 + rnd(i * 7 + 2), w: rnd(i * 11 + 3) }));
@@ -118,6 +128,7 @@ function UI(t) { if (CLEAN) return; const top = TT ? 330 : 260; const [s0, s1, k
   punchText('-20°C', 0.5, 2.15, top + 120, '#bfe0ff', 130); punchText('5:00 AM', 1.1, 2.15, top + 260, '#ffffff', 96);
   if (t > 4.55 && t < 5) cap('2 PUSH-UPS. THAT\'S IT.', Math.min(1, (t - 4.55) / 0.1), top + 120, '#ffffff', 50);
   if (kind !== 'final') pill('DAY ' + day, top + 10, '#fff', 1, 1 + 0.25 * Math.exp(-(t - s0) * 12), 46);
+  if (LABEL[kind]) cap(LABEL[kind], Math.min(1, (t - s0) / 0.12), top + 95, kind === 'curl' ? RED : '#ffffff', 50);
   if (kind === 'storm') { if (t > 19.4) cap('NOBODY IS WATCHING.', Math.min(1, (t - 19.4) / 0.2) * (1 - prog(t, 21.1, 21.3)), top + 120, '#ffffff', 52); if (t > 21.4) cap('GET UP.', Math.min(1, (t - 21.4) / 0.1), top + 120, RED, 78); }
   if (kind === 'final') { punchText('DAY 90', DROP2 + 0.02, 25.4, top + 60, RED, 150, -0.03); punchText('WINTER ARC', 25.55, 29.3, top + 10, '#ffffff', 96, -0.02); punchText('COMPLETE.', 25.75, 29.3, top + 120, RED, 112, -0.02);
     const g = HEADS.GH, h = HEADS.HR, a = ease(prog(t, 26.2, 26.6)); if (g && GH.alpha > 0.05) tagAt('DAY 1', g.x, g.y - 120, '#ffffff', a); if (h && a > 0) tagAt('DAY 90', h.x, h.y - 130, RED, a); } }
@@ -125,9 +136,18 @@ function tagAt(s, x, y, col, a) { octx.save(); octx.globalAlpha = a; octx.font =
 const KX = window.EXTRA; window.EXTRA = (c, P, r, k, ol) => { if (c !== HR && c !== GH) return KX(c, P, r, k, ol);
   const [fx_, fl] = hairFace(c); const prof = clamp(fl / (r * 0.9));
   octx.save(); octx.globalAlpha = c.alpha; drawHair(c, P, r, ol, c.hair || 0.05, T_, fx_, prof);
-  if (c === HR) { HEADS.HR = P.head; const T = T_; drawBreath(T, P, r, fx_ * prof);
-    const steam = SEGK === 'final' ? 1 : SEGK === 'day1' ? 0 : SEGK === 'storm' ? 0.2 + 0.6 * prog(T, 21.3, 23) : 0.45; drawSteam(T, P, k, steam); }
+  if (c === HR) { HEADS.HR = P.head; const T = T_; if (!INDOOR(SEGK)) drawBreath(T, P, r, fx_ * prof);
+    const steam = INDOOR(SEGK) || SEGK === 'read' ? 0 : SEGK === 'final' ? 1 : SEGK === 'day1' ? 0 : SEGK === 'storm' ? 0.2 + 0.6 * prog(T, 21.3, 23) : 0.45; drawSteam(T, P, k, steam);
+    if (INDOOR(SEGK)) { octx.fillStyle = 'rgba(150,210,255,.9)'; for (let i = 0; i < 3; i++) { const ph = ((T * 1.6 + i / 3) % 1); octx.globalAlpha = 1 - ph; const x = P.head.x + (i - 1) * r * 0.9, y = P.head.y - r * 0.2 + ph * r * 1.4; octx.beginPath(); octx.moveTo(x, y - r * 0.18); octx.quadraticCurveTo(x + r * 0.12, y, x, y + r * 0.06); octx.quadraticCurveTo(x - r * 0.12, y, x, y - r * 0.18); octx.fill(); } octx.globalAlpha = 1; }
+    if (c.bar === 1) drawBarbell(c, k, ol); }
   else HEADS.GH = P.head; octx.restore(); };
+function drawBarbell(c, k, ol) { c.arms.L.hand.getWorldPosition(V3); c.arms.R.hand.getWorldPosition(V4); const d = V4.clone().sub(V3).normalize(); const e = c.bar === 2 ? 0.62 : 0.55;
+  const A = scrW(...V3.clone().addScaledVector(d, -(e - 0.05)).toArray()), B = scrW(...V4.clone().addScaledVector(d, e - 0.05).toArray()); octx.save(); octx.lineCap = 'round'; octx.strokeStyle = DARK; octx.lineWidth = 0.05 * k; octx.beginPath(); octx.moveTo(A.x, A.y); octx.lineTo(B.x, B.y); octx.stroke(); octx.strokeStyle = '#c8ccd4'; octx.lineWidth = 0.025 * k; octx.stroke();
+  const n = c.bar === 2 ? 3 : 2, ang = Math.atan2(B.y - A.y, B.x - A.x); for (const [p, s] of [[A, -1], [B, 1]]) for (let j = 0; j < n; j++) { const off = j * 0.045 * k; const px = p.x - Math.cos(ang) * off * s, py = p.y - Math.sin(ang) * off * s; octx.fillStyle = j === 0 ? '#d81e30' : '#16171b'; octx.strokeStyle = DARK; octx.lineWidth = ol * 0.8; octx.beginPath(); octx.ellipse(px, py, 0.035 * k, 0.17 * k, ang, 0, 7); octx.fill(); octx.stroke(); }
+  octx.restore(); }
+function drawRope(front) { if (PHASE !== 'rope') return; const th = ROPE * Math.PI * 2; if ((Math.sin(th) > 0) !== front) return; const a = scr(HR.arms.L.hand), b = scr(HR.arms.R.hand), hd = scr(HR.neck, 0, 0.4, 0); HR.legs.L.foot.getWorldPosition(_q); const ft = scrW(_q.x, 0.0, _q.z);
+  const my = (a.y + b.y) / 2, mx = (a.x + b.x) / 2, u = (1 + Math.cos(th)) / 2; const cy = lerp(2 * hd.y - my, 2 * (ft.y + 8) - my, u), cx = mx + Math.sin(th) * 20;
+  octx.save(); octx.lineCap = 'round'; octx.strokeStyle = DARK; octx.lineWidth = 9; octx.beginPath(); octx.moveTo(a.x, a.y); octx.quadraticCurveTo(cx, cy, b.x, b.y); octx.stroke(); octx.strokeStyle = '#ff2a3d'; octx.lineWidth = 4.5; octx.stroke(); octx.restore(); }
 function drawBar2D() { const a = scrW(BARX - 0.62, BARY, BARZ), b = scrW(BARX + 0.62, BARY, BARZ); const w = Math.abs(a.x - b.x) * 0.035 + 4; octx.save(); octx.lineCap = 'round'; octx.strokeStyle = '#111'; octx.lineWidth = w + 6; octx.beginPath(); octx.moveTo(a.x, a.y); octx.lineTo(b.x, b.y); octx.stroke(); octx.strokeStyle = '#b8bec8'; octx.lineWidth = w; octx.stroke(); octx.restore(); }
 window.renderFrame = function (t) {
   frameBegin(t); fx = []; fx2 = []; reset(); placeHero(t); placeGhost(t); setEnv(t); events(t);
@@ -135,7 +155,7 @@ window.renderFrame = function (t) {
   const cut = [2.2, 7, 9, 11, 13, 15, 17, 19].reduce((a, k) => a + pulse(t, k, 0.1), 0);
   render3D(CAMF(t), 0.004 + 0.05 * pulse(t, DROP1, 0.35) + 0.15 * pulse(t, DROP2, 0.6) + (PHASE === 'run' ? 0.012 : 0) + (SEGK === 'storm' ? 0.006 : 0), 0.6);
   drawFx(t); drawAura(t, 0, HR); HR.glowCol = 'rgba(255,42,61,0.95)'; HR.glowK = 0.35 + 0.5 * Math.min(1.5, auraI(t));
-  if (PHASE === 'pull') drawBar2D(); drawChars(t); drawFx2(t); drawSnow(t); vignette(0.55 + (SEGK === 'storm' ? 0.2 : 0)); UI(t);
+  if (PHASE === 'pull') drawBar2D(); drawRope(false); if (HR.bar === 2) { const a = scr(HR.neck), b = scr(HR.pelvis); drawBarbell(HR, Math.hypot(a.x - b.x, a.y - b.y) / 0.46, 4); } drawChars(t); drawRope(true); drawFx2(t); if (!INDOOR(SEGK)) drawSnow(t); vignette(0.55 + (SEGK === 'storm' ? 0.2 : 0)); UI(t);
   frameEnd(t, 0.5 * pulse(t, DROP1, 0.18) + 0.45 * pulse(t, DROP2, 0.2) + 0.3 * cut); overlay('#000', prog(t, 29.2, TEND));
 };
 window.ready = document.fonts.load('800 40px Inter').then(() => document.fonts.load('900 40px Inter')).then(() => true);
