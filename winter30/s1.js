@@ -7,15 +7,19 @@ function grow(c, g) { setBulk(c, 0.7 * g * g * (3 - 2 * g)); c.fat = 0.12 * Math
 const SEG = [[0, 5, 'day1', 1], [5, 7, 'run', 7], [7, 9, 'bench', 14], [9, 11, 'read', 21], [11, 13, 'squat', 30], [13, 15, 'pull', 45], [15, 17, 'curl', 55], [17, 19, 'rope', 70], [19, 23, 'storm', 80], [23, 99, 'final', 90]];
 const LABEL = { run: '5 AM RUN', bench: 'GYM. EVERY DAY.', read: 'READ. LEARN. GROW.', squat: 'HEAVIER EVERY WEEK.', pull: 'PULL-UPS IN THE SNOW', curl: 'NO DAYS OFF.', rope: '1000 JUMPS' };
 const INDOOR = k => k === 'bench' || k === 'squat' || k === 'curl';
-const BENCH_D = { lean: 0, head: 0.05, L: [1.4, -1.5, 0.2], R: [1.4, -1.5, 0.2], aL: [0.55, 0.9, 1.4, 0], aR: [0.55, 0.9, 1.4, 0] }, BENCH_U = { ...BENCH_D, aL: [1.5, 0.25, 0, 0], aR: [1.5, 0.25, 0, 0] };
+const BENCH_D = { lean: 0, head: 0.0, L: [-0.45, -1.2, 0.3], R: [-0.45, -1.2, 0.3], aL: [0.75, 0.75, 1.55, 0], aR: [0.75, 0.75, 1.55, 0] }, BENCH_U = { ...BENCH_D, aL: [1.57, 0.2, 0.02, 0], aR: [1.57, 0.2, 0.02, 0] };
+// lying on the bench: torso on the pad, knees bent over the end, feet planted on the floor (knee angle solved per frame)
+function benchAt(c, u) { const base = mixPose(BENCH_U, BENCH_D, u); let best = null, bk = -1.2; for (let kk = -0.3; kk >= -2.3; kk -= 0.05) { const p = { ...base, L: [base.L[0], kk, base.L[2]], R: [base.R[0], kk, base.R[2]] }; applyPose(c, p); orient(c, [0, 1, 0], [0, 0, -1]); pelvisAt(c, [GBENCH[0], GBENCH[1], GBENCH[2] + 0.38]); c.root.updateMatrixWorld(true); c.legs.L.foot.getWorldPosition(_q); const e = Math.abs(_q.y - 0.04); if (!best || e < best) { best = e; bk = kk; } }
+  applyPose(c, { ...base, L: [base.L[0], bk, base.L[2]], R: [base.R[0], bk, base.R[2]] }); show(c); orient(c, [0, 1, 0], [0, 0, -1]); pelvisAt(c, [GBENCH[0], GBENCH[1], GBENCH[2] + 0.38]); }
 const SITR = { lean: 0.12, head: 0.35, L: [1.5, -1.45, 0.14], R: [1.5, -1.45, 0.14], aL: [0.75, 0.2, 1.5, 0], aR: [0.75, 0.2, 1.5, 0] };
+const SQ_TOP = { ...STAND, lean: 0.06, head: -0.05, L: [0, 0, 0.16], R: [0, 0, 0.16], aL: [-0.3, 0.8, 0, 2.05], aR: [-0.3, 0.8, 0, 2.05] }, SQ_LOW = { ...SQ_TOP, lean: 0.45, head: -0.35, py: -0.2, L: [1.35, -1.6, 0.26], R: [1.35, -1.6, 0.26] };
 const ROPEP = { ...STAND, lean: 0.04, L: [0.05, -0.15, 0.06], R: [0.05, -0.15, 0.06], aL: [0.25, 0.45, 0.9, 0], aR: [0.25, 0.45, 0.9, 0] };
 const segAt = t => SEG.find(s => t < s[1]) || SEG[SEG.length - 1];
 const nod = u => Math.pow(Math.sin(Math.PI * u), 2);
 const PB = { lean: 0, head: -0.35, L: [0, 0, 0.12], R: [0, 0, 0.12], aL: [0.55, 0.9, 1.6, 0], aR: [0.55, 0.9, 1.6, 0] }, PT = { lean: 0, head: -0.3, L: [0, 0, 0.12], R: [0, 0, 0.12], aL: [1.45, 0.45, 0.05, 0], aR: [1.45, 0.45, 0.05, 0] };
 const GUARD = { lean: 0.15, head: 0.12, py: -0.06, L: [0.35, -0.4, 0.14], R: [-0.25, -0.3, 0.14], aL: [0.75, 0.22, 2.15, 0], aR: [0.55, 0.28, 2.3, 0] };
 const HUG = { ...STAND, lean: 0.08, head: 0.3, py: -0.02, L: [0, 0, 0.05], R: [0, 0, 0.05], aL: [0.3, 0.2, 2.1, 0], aR: [0.3, 0.2, 2.1, 0] };
-const KNL = { lean: 0.55, head: 0.55, py: 0, L: [1.5, -1.55, 0.12], R: [-0.15, -1.75, 0.12], aL: [0.8, 0.15, 0.7, 0], aR: [0.15, 0.2, 0.3, 0] };
+const KNL = { lean: 0.45, head: 0.3, py: 0, L: [1.5, -1.55, 0.12], R: [-0.15, -1.75, 0.12], aL: [0.8, 0.15, 0.7, 0], aR: [0.15, 0.2, 0.3, 0] };
 const FISTS = { lean: 0.12, head: -0.05, py: 0, L: [0, 0, 0.16], R: [0, 0, 0.16], aL: [0.1, 0.32, 0.55, 0], aR: [0.1, 0.32, 0.55, 0] };
 const CROUCH = { lean: 0.35, head: 0.3, py: -0.2, L: [0.45, -0.85, 0.3], R: [0.45, -0.85, 0.3], aL: [0.2, 0.55, 0, -1.3], aR: [0.2, 0.55, 0, -1.3] };
 const DBI = { lean: -0.04, head: -0.12, py: 0, L: [0, 0, 0.22], R: [0, 0, 0.22], aL: [0, 1.5, 0, 2.0], aR: [0, 1.5, 0, 2.0] };
@@ -39,8 +43,8 @@ function placeHero(t) { const [s0, s1, kind, day] = segAt(t); SEGK = kind; const
     PHASE = 'push'; HX = PX; let d, sag = 0; if (t < 4.2) d = repU(t - 2.2, 1.0); else { d = ease(prog(t, 4.2, 4.5)); sag = easeOut(prog(t, 4.45, 4.75)); }
     if (t < 4.2) d = Math.min(d, 0.85) + 0.04 * Math.sin(t * 70) * d; pushAt(HR, d, sag); HR.root.position.x += 0.006 * Math.sin(t * 90); return; }
   if (kind === 'run') { PHASE = 'run'; const [x0, x1] = RUNS[s0]; HX = lerp(x0, x1, lt / 2); const ph = t * Math.PI * 2 * 1.45; const p = gaitPose(ph, true); p.lean = 0.3; runAt(HR, HX, 0, p, [1, 0, 0], 0.04 * Math.abs(Math.sin(ph))); return; }
-  if (kind === 'bench') { PHASE = 'gym'; HX = GX; const c = repU(lt, 0.9); show(HR); applyPose(HR, mixPose(BENCH_U, BENCH_D, c)); orient(HR, [0, 1, 0], [0, 0, -1]); pelvisAt(HR, [GBENCH[0], GBENCH[1], GBENCH[2] + 0.35]); HR.bar = 1; return; }
-  if (kind === 'squat') { PHASE = 'gym'; HX = GX; const c = repU(lt, 1.0); runAt(HR, GSQ[0], GSQ[1], mixPose(RACK, SQ_BOT, c), [0.25, 0, 1], 0); HR.bar = 2; return; }
+  if (kind === 'bench') { PHASE = 'gym'; HX = GX; benchAt(HR, repU(lt, 1.0)); HR.bar = 1; return; }
+  if (kind === 'squat') { PHASE = 'gym'; HX = GX; const c = repU(lt, 1.0); runAt(HR, GSQ[0], GSQ[1], mixPose(SQ_TOP, SQ_LOW, c), [0.55, 0, 1], 0); HR.bar = 2; return; }
   if (kind === 'curl') { PHASE = 'gym'; HX = GX; const c = repU(lt, 0.8); runAt(HR, GCURL[0], GCURL[1], mixPose(CURL_DOWN, CURL_UP, c), [0, 0, 1], 0); HR.dumb = true; return; }
   if (kind === 'read') { PHASE = 'read'; HX = -10; show(HR); applyPose(HR, { ...SITR, head: SITR.head + 0.03 * Math.sin(t * 2) }); orient(HR, [0, 0, 1]); pelvisAt(HR, [-10.3, 0.6, -1.5]); HR.book = true; return; }
   if (kind === 'rope') { PHASE = 'rope'; HX = PX; ROPE = lt * 2.6; const f = ROPE % 1; runAt(HR, PX, PZ, ROPEP, [0.2, 0, 1], 0.09 * Math.abs(Math.sin(Math.PI * f))); return; }
@@ -66,13 +70,13 @@ function CAMF(t) { const [s0, s1, kind, day] = segAt(t); const lt = t - s0; let 
   if (kind === 'day1') { if (t < 2.2) { const u = ease(t / 2.2); cp = [lerp(1.9, 1.0, u), lerp(1.45, 1.15, u), lerp(5.0, 3.4, u)]; look = [PX + 0.05, lerp(1.0, 0.95, u), PZ]; }
     else { const u = (t - 2.2) / 2.8; const a = lerp(1.4, 1.55, u); const R = lerp(3.9, 3.3, u); cp = [0.05 + R * Math.cos(a), lerp(0.7, 0.45, u), PZ + R * Math.sin(a)]; look = [0.05, lerp(0.35, 0.2, u), PZ]; } }
   else if (kind === 'run') { const u = lt / 2; cp = [HX + lerp(2.0, -1.4, u), 0.8, 3.2]; look = [HX + 0.4, 0.8, 0]; fov = 46; }
-  else if (kind === 'bench') { const u = lt / 2; cp = [GX + lerp(2.3, 1.9, u), lerp(1.7, 1.55, u), lerp(2.3, 1.9, u)]; look = [GX + 0.2, 0.75, -0.3]; fov = 48; }
-  else if (kind === 'squat') { const u = lt / 2; cp = [GSQ[0] + lerp(0.9, 0.3, u), 1.35, GSQ[1] + lerp(3.0, 2.7, u)]; look = [GSQ[0], 1.0, GSQ[1]]; fov = 48; }
+  else if (kind === 'bench') { const u = lt / 2; cp = [GX + lerp(2.5, 2.2, u), lerp(1.65, 1.5, u), lerp(1.7, 1.9, u)]; look = [GX + 0.15, 0.62, -0.35]; fov = 46; }
+  else if (kind === 'squat') { const u = lt / 2; cp = [GSQ[0] + lerp(2.2, 1.6, u), 1.4, GSQ[1] + lerp(3.3, 3.0, u)]; look = [GSQ[0], 0.95, GSQ[1]]; fov = 48; }
   else if (kind === 'curl') { const u = lt / 2; cp = [GCURL[0] + lerp(-0.6, 0.5, u), 1.3, GCURL[1] + 2.7]; look = [GCURL[0], 1.05, GCURL[1]]; fov = 46; }
   else if (kind === 'read') { const u = lt / 2; cp = [-10.3 + lerp(1.6, 1.0, u), 1.1, -1.5 + lerp(3.1, 2.7, u)]; look = [-10.3, 0.8, -1.5]; fov = 44; }
   else if (kind === 'rope') { const u = lt / 2; const a = lerp(1.25, 1.6, u); cp = [PX + 3.4 * Math.cos(a), 0.9, PZ + 3.4 * Math.sin(a)]; look = [PX, 0.95, PZ]; fov = 46; }
   else if (kind === 'pull') { const u = lt / 2; const a = lerp(1.05, 1.9, u); cp = [BARX + 3.5 * Math.cos(a), 0.5, BARZ + 3.5 * Math.sin(a)]; look = [BARX, 1.5, BARZ]; fov = 48; }
-  else if (kind === 'storm') { const u = ease(prog(t, 19, 23)); const a = lerp(1.05, 1.45, u); const R = lerp(3.4, 2.7, u); cp = [FX0 + R * Math.cos(a), lerp(1.5, 0.6, u), FZ0 + R * Math.sin(a)]; look = [FX0, lerp(0.55, 1.0, u), FZ0]; fov = 44; }
+  else if (kind === 'storm') { const u = ease(prog(t, 19, 23)); const a = lerp(2.05, 1.45, u); const R = lerp(3.3, 2.8, u); cp = [FX0 + R * Math.cos(a), lerp(1.5, 0.6, u), FZ0 + R * Math.sin(a)]; look = [FX0, lerp(0.55, 1.0, u), FZ0]; fov = 44; }
   else { const u1 = ease(prog(t, 23, 25.6)), u2 = ease(prog(t, 25.6, 27)), u3 = prog(t, 27, 30); const a = lerp(1.75, 1.5, u1) - 0.05 * u3; const R = lerp(3.8, 4.9, u2) - 0.3 * u3; const lx = FX0 - 0.5 * u2;
     cp = [lx + R * Math.cos(a), lerp(0.5, 0.8, u2), FZ0 + R * Math.sin(a)]; look = [lx, lerp(1.05, 0.95, u2), FZ0]; fov = 46; }
   fov -= 5 * pulse(t, DROP1, 0.4) + 8 * pulse(t, DROP2, 0.5); return { cp, look, fov }; }
@@ -105,7 +109,7 @@ const hairFace = c => { const fr = scr(c.neck, 0.3, 0.17, 0), hd = scr(c.neck, 0
 // ---------- hair physics: locks are chains in WORLD space; gravity + wind + follow-through from the head's past positions ----------
 const CUTS = [0, 2.2, 5, 7, 9, 11, 13, 15, 17, 19, 23];
 const LOCKS = []; for (let j = 0; j < 13; j++) { const a = lerp(-1.5, 1.5, j / 12), e = j % 2 ? 0.55 : 0.2; LOCKS.push({ a, e, l: 0.86 + 0.22 * rnd(j * 7 + 3), w: 0.9 + 0.25 * rnd(j * 5 + 1), ph: rnd(j * 11) * 6.28 }); }
-for (const sg of [-1, 1]) LOCKS.push({ a: sg * 1.62, e: -0.05, l: 0.85, w: 0.8, ph: sg }); // temple locks framing the face
+ // temple locks framing the face
 let HAIR = null; const HPAST = [];
 const _hc = new THREE.Vector3(), _hr = new THREE.Vector3(), _hn = new THREE.Vector3();
 function headC(c, out) { return c.neck.localToWorld(out.set(0, 0.17, 0)); }
@@ -116,7 +120,7 @@ function simHair(c, t) { const len = c.hair || 0; if (len < 0.16) return null; c
   for (const lk of LOCKS) { const ca = Math.cos(lk.a), sa = Math.sin(lk.a), ce = Math.cos(lk.e), se = Math.sin(lk.e);
     c.neck.localToWorld(_hr.set(-ca * ce * 0.165 * 1.02, 0.17 + se * 0.165 * 1.02, sa * ce * 0.165 * 1.02)); _hn.copy(_hr).sub(_hc).normalize();
     c.neck.localToWorld(_hb.set(-0.3, 0.17, 0)); _hb.sub(_hc).normalize(); const pts = [_hr.clone()]; const seg = Lw * lk.l / N; let p = _hr.clone();
-    for (let i = 1; i <= N; i++) { const f = i / N; const d = new THREE.Vector3(0, -1, 0).addScaledVector(_hn, 0.5 * (1 - f) * (1 - f) + 0.1).addScaledVector(_hb, 0.45 * (1 - 0.5 * f));
+    for (let i = 1; i <= N; i++) { const f = i / N; const d = new THREE.Vector3(0, -1, 0).addScaledVector(_hn, 0.25 * (1 - f) * (1 - f) + 0.06).addScaledVector(_hb, 0.35 * (1 - 0.5 * f));
       const flut = Math.sin(t * 6 + lk.ph + i * 0.9) * 0.25 * f; d.x += wv[0] * f * (1 + flut); d.y += wv[1] * f; d.z += wv[2] * f * (1 - flut);
       const hp = HPAST[Math.min(HPAST.length - 1, Math.floor(f * HPAST.length))]; if (c === HR && hp) d.addScaledVector(_hq.copy(hp).sub(_hc), 7 * f);
       d.normalize(); p = p.clone().addScaledVector(d, seg); const q = p.clone().sub(_hc), dl = q.length(); if (dl < R) p = _hc.clone().addScaledVector(q.normalize(), R); pts.push(p); }
@@ -124,7 +128,7 @@ function simHair(c, t) { const len = c.hair || 0; if (len < 0.16) return null; c
   return locks; }
 const _hq = new THREE.Vector3(), _hb = new THREE.Vector3();
 function drawLock(lk, r, ol, a) { const S = lk.pts.map(v => scrW(v.x, v.y, v.z)); const n = S.length; const W0 = r * 0.36 * lk.w; const Lp = [], Rp = [];
-  for (let i = 0; i < n; i++) { const p0 = S[Math.max(0, i - 1)], p1 = S[Math.min(n - 1, i + 1)]; let dx = p1.x - p0.x, dy = p1.y - p0.y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const w = W0 * Math.pow(1 - i / (n - 1), 0.8) * (i === 0 ? 0.8 : 1) + 0.6; Lp.push([S[i].x - dy * w, S[i].y + dx * w]); Rp.push([S[i].x + dy * w, S[i].y - dx * w]); }
+  for (let i = 0; i < n; i++) { const p0 = S[Math.max(0, i - 1)], p1 = S[Math.min(n - 1, i + 1)]; let dx = p1.x - p0.x, dy = p1.y - p0.y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const w = W0 * Math.pow(1 - i / (n - 1), 0.8) * (i === 0 ? 0.55 : i === 1 ? 0.85 : 1) + 0.6; Lp.push([S[i].x - dy * w, S[i].y + dx * w]); Rp.push([S[i].x + dy * w, S[i].y - dx * w]); }
   octx.beginPath(); octx.moveTo(...Lp[0]); for (let i = 1; i < n; i++) { const m = [(Lp[i - 1][0] + Lp[i][0]) / 2, (Lp[i - 1][1] + Lp[i][1]) / 2]; octx.quadraticCurveTo(Lp[i - 1][0], Lp[i - 1][1], m[0], m[1]); } octx.lineTo(S[n - 1].x, S[n - 1].y);
   for (let i = n - 1; i >= 1; i--) { const m = [(Rp[i - 1][0] + Rp[i][0]) / 2, (Rp[i - 1][1] + Rp[i][1]) / 2]; octx.quadraticCurveTo(Rp[i][0], Rp[i][1], m[0], m[1]); } octx.lineTo(...Rp[0]); octx.closePath();
   octx.globalAlpha = a; octx.strokeStyle = DARK; octx.lineWidth = ol * 1.6; octx.stroke(); octx.fillStyle = HC; octx.fill();

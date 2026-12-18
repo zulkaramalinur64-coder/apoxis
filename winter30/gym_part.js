@@ -13,7 +13,7 @@ const metal = std(0x22252b, 0.45, 0.7), chrome = std(0xc8ccd4, 0.25, 0.9), rubbe
   for (const y of [0.15, 2.7]) gat(new THREE.Mesh(new THREE.BoxGeometry(14, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0xff2a3d })), 0, y, -3.15);
   gplane(2.8, 0.6, new THREE.MeshBasicMaterial({ map: canvasTex(640, 136, (c, w, h) => { c.fillStyle = '#0a0a0c'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff2a3d'; c.shadowColor = '#ff2a3d'; c.shadowBlur = 20; c.font = '900 84px Inter'; c.textAlign = 'center'; c.fillText('NO DAYS OFF', w / 2, 98); }), toneMapped: false }), 0.5, 3.25, -3.17);
   // flat bench + uprights
-  gbox(0.34, 0.1, 1.25, std(0x1a1a1e, 0.6), 0.2, 0.45, -0.4); gbox(0.08, 0.4, 0.08, metal, 0.2, 0.2, -0.95); gbox(0.08, 0.4, 0.08, metal, 0.2, 0.2, 0.15); for (const x of [-0.3, 0.7]) gbox(0.06, 1.1, 0.06, metal, x, 0.55, -1.0);
+  gbox(0.36, 0.12, 1.3, std(0x9a1a26, 0.55), 0.2, 0.45, -0.4); gbox(0.08, 0.03, 1.2, std(0x5a5e66, 0.4, 0.6), 0.2, 0.38, -0.4); gbox(0.08, 0.4, 0.08, chrome, 0.2, 0.2, -0.95); gbox(0.08, 0.4, 0.08, chrome, 0.2, 0.2, 0.15); gbox(0.5, 0.05, 0.08, chrome, 0.2, 0.02, -0.95); gbox(0.5, 0.05, 0.08, chrome, 0.2, 0.02, 0.15); for (const x of [-0.3, 0.7]) gbox(0.06, 1.1, 0.06, chrome, x, 0.55, -1.0);
   // squat rack (behind the squat spot)
   for (const [x, z] of [[2.45, -0.15], [3.75, -0.15], [2.45, 0.75], [3.75, 0.75]]) gbox(0.08, 2.4, 0.08, metal, x, 1.2, z); gbox(1.4, 0.08, 0.08, metal, 3.1, 2.4, -0.15); gbox(1.4, 0.08, 0.08, metal, 3.1, 2.4, 0.75);
   for (let i = 0; i < 5; i++) gcyl(0.22, 0.05, rubber, 4.3, 0.03 + i * 0.05, 1.3);
