@@ -12,7 +12,7 @@ def M(t):
     return (t - sh) / MAP['tempo']
 OFFSET = 0.3  # голос начинается на 0.3 с видео
 PH = re.findall(r"'([^']+)'", open('ep_am.js').read().split('const PH_TEXT = [')[1].split('];')[0])
-assert len(PH) == 12
+NP = len(PH)
 SR, v = wavfile.read(VOICE); v = v.astype(float) / 32768; dur = len(v) / SR
 out = subprocess.run(['ffmpeg', '-hide_banner', '-i', VOICE, '-af', 'silencedetect=noise=-35dB:d=0.15', '-f', 'null', '-'], capture_output=True, text=True).stderr
 ss = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', out)]; se = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', out)]
@@ -32,7 +32,7 @@ def cost(i, a, e, gap_len): d = e - a; x = exp_d(i); return (d - x) ** 2 / x - 1
 @functools.lru_cache(None)
 def best(i, gi):  # фраза i начинается после паузы gi (-1 = начало)
     a = start0 if gi < 0 else gaps[gi][1]
-    if i == 11: return (cost(i, a, speech_end, 0), ())
+    if i == NP - 1: return (cost(i, a, speech_end, 0), ())
     r = (1e9, ())
     for gj in range(gi + 1, G):
         c = cost(i, a, gaps[gj][0], gl[gj]); rest = best(i + 1, gj)
@@ -41,9 +41,9 @@ def best(i, gi):  # фраза i начинается после паузы gi (
 idx = best(0, -1)[1]
 bounds = [gaps[j] for j in idx]
 phr = []; s = start0
-for i in range(12):
-    e = bounds[i][0] if i < 11 else speech_end
-    phr.append((s, e)); s = bounds[i][1] if i < 11 else s
+for i in range(NP):
+    e = bounds[i][0] if i < NP - 1 else speech_end
+    phr.append((s, e)); s = bounds[i][1] if i < NP - 1 else s
 for i, (a, b) in enumerate(phr): print(f'{i:2d} {a:6.2f}-{b:6.2f}  {PH[i][:50]}')
 # слова: распределяем по речи внутри фразы (без пауз)
 res = []
