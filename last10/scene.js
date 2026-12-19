@@ -38,12 +38,23 @@ for (const x of [-70, -35, 2, 30]) { const p = new THREE.Mesh(new THREE.Cylinder
 const hemi = new THREE.HemisphereLight(0xb8c4ff, 0x241010, 0.85); scene.add(hemi);
 const keyL = new THREE.DirectionalLight(0xf2f6ff, 2.2); keyL.castShadow = true; keyL.shadow.mapSize.set(2048, 2048); Object.assign(keyL.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 60 }); keyL.shadow.bias = -0.0004; scene.add(keyL, keyL.target);
 const rimL = new THREE.DirectionalLight(0xbfd0ff, 1.2); rimL.position.set(-10, 12, -20); scene.add(rimL);
+// flags on the stands
+const FLAGS = []; for (let j = 0; j < 7; j++) { const g = new THREE.PlaneGeometry(1.8, 1.1, 12, 4); const col = [0x14a7b0, 0xffd23a, 0xd8142c, 0xffffff, 0x5a2cc8, 0x14a7b0, 0xffd23a][j]; const m = new THREE.Mesh(g, std(col, 0.7, 0, { side: THREE.DoubleSide, emissive: col, emissiveIntensity: 0.15 }));
+  const x = -40 + j * 9; m.position.set(x + 0.9, 7.6, -19.6); scene.add(m); const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 6), towM); pole.position.set(x, 6.9, -19.6); scene.add(pole); FLAGS.push({ m, g, base: g.attributes.position.array.slice(), j }); }
+function waveFlags(t) { for (const F of FLAGS) { const a = F.g.attributes.position.array; for (let i = 0; i < a.length; i += 3) { const u = (F.base[i] + 0.9) / 1.8; a[i + 2] = Math.sin(u * 5 - t * 6 + F.j) * 0.18 * u; a[i + 1] = F.base[i + 1] - 0.1 * u * u; } F.g.attributes.position.needsUpdate = true; F.g.computeVertexNormals(); } }
 // ---------- runners ----------
 const HER = makeChar(false), GE = makeChar(false), ID = makeChar(false); ALL = [HER, GE, ID];
 for (const c of ALL) { c.root.scale.setScalar(CSR); c.sz = CSR; setBulk(c, 0.1); }
-dressUp(HER, { top: '#14a7b0', tank: true, trim: '#e8fbff', shorts: '#15171d', shoe: '#ffffff', bib: '1', hair: 'curly', band: '#3fd8de' });
-dressUp(GE, { top: '#e8b31c', tank: true, trim: '#ffffff', shorts: '#5a2cc8', shoe: '#ffd23a', bib: '7', hair: 'spikes', hairCol: '#f0c45a' });
-dressUp(ID, { top: '#d8452a', tank: true, trim: '#ffd0c0', shorts: '#1d2a5a', shoe: '#f2f2f2', bib: '3', hair: 'long', hairCol: '#4a2a18' });
+dressUp(HER, { top: '#14a7b0', tank: true, trim: '#e8fbff', shorts: '#23262f', shoe: '#f4f6f8', stripe: '#14a7b0', sock: '#ffffff', wrist: '#3fd8de', bib: '1', hair: 'curly', hairCol: '#241a20', band: '#3fd8de', eye: '#3a2a1a' });
+dressUp(GE, { top: '#e8b31c', tank: true, trim: '#ffffff', shorts: '#5a2cc8', shoe: '#ffd23a', stripe: '#5a2cc8', sock: '#ffffff', bib: '7', hair: 'spikes', hairCol: '#f0c04a', eye: '#3a7ad8' });
+dressUp(ID, { top: '#d8452a', tank: true, trim: '#ffd0c0', shorts: '#1d2a5a', shoe: '#f2f2f2', stripe: '#d8452a', sock: '#d8452a', bib: '3', hair: 'long', hairCol: '#5a321c', tie: '#ffd23a', eye: '#4a8a3a' });
+const PHOT = [0, 1, 2].map(j => { const c = makeChar(false); c.root.scale.setScalar(CSR); c.sz = CSR; setBulk(c, 0.15); dressUp(c, [{ top: '#2a2d36', sl: '#2a2d36', pants: '#4a4f5a', shoe: '#1a1a1e', hair: 'buzz', hairCol: '#2a2020', eye: '#3a2a1a' }, { top: '#6a7a3a', sl: '#6a7a3a', pants: '#2a2a30', shoe: '#5a3a24', hair: 'bun', hairCol: '#c87a3a', eye: '#2a6a8a' }, { top: '#1d3a6a', sl: '#1d3a6a', pants: '#2a2a30', shoe: '#f0f0f0', hair: 'curly', hairCol: '#e0e0e0', eye: '#3a2a1a' }][j]); c.soft = true; c.cam = true; c.glowCol = 'rgba(0,0,0,0)'; return c; });
+ALL.push(...PHOT);
+for (const c of ALL) c.soft = true;
+const SHOOT = t => ({ lean: 0.25, head: 0.1, py: -0.22, L: [1.5, -2.4, 0.15], R: [-0.15, -1.5, 0.15], aL: [1.25, 0.15, 1.75, 0.1], aR: [1.2, 0.2, 1.8, 0.1] });
+const KX10 = window.EXTRA; window.EXTRA = (c, P, r, k, ol) => { KX10(c, P, r, k, ol); if (c.cam) { const hm = { x: (P.hL.x + P.hR.x) / 2, y: (P.hL.y + P.hR.y) / 2 }; octx.save(); octx.translate(hm.x, hm.y); octx.fillStyle = '#16171c'; octx.strokeStyle = '#3a3c44'; octx.lineWidth = 2; octx.beginPath(); octx.roundRect(-0.09 * k, -0.06 * k, 0.18 * k, 0.12 * k, 0.015 * k); octx.fill(); octx.stroke();
+  octx.fillStyle = '#2a2c34'; octx.beginPath(); octx.arc(-Math.sign(c._side || 1) * 0.11 * k, 0, 0.055 * k, 0, 7); octx.fill(); octx.fillStyle = '#5a7aa8'; octx.beginPath(); octx.arc(-Math.sign(c._side || 1) * 0.11 * k, 0, 0.03 * k, 0, 7); octx.fill();
+  if (c.flash > 0) { octx.globalCompositeOperation = 'lighter'; const g = octx.createRadialGradient(0, -0.08 * k, 0, 0, -0.08 * k, 0.6 * k * c.flash); g.addColorStop(0, `rgba(255,255,255,${c.flash})`); g.addColorStop(1, 'rgba(255,255,255,0)'); octx.fillStyle = g; octx.fillRect(-0.6 * k, -0.7 * k, 1.2 * k, 1.2 * k); } octx.restore(); } };
 HER.glowCol = 'rgba(80,225,235,0.55)'; HER.glowK = 0.4; GE.glowCol = 'rgba(255,190,60,0.45)'; ID.glowCol = 'rgba(255,110,60,0.45)';
 // ---------- motion: velocity tables -> positions ----------
 const DT = 1 / 120, NT = Math.ceil(TEND / DT) + 2;
@@ -60,38 +71,46 @@ const T_LAND = T_X + 0.62, T_UP0 = 19.7, T_UP1 = 20.4, T_VIC = 20.5;
 function xH(t) { if (t < T_LAND) return xH0(t); const x0 = xH0(T_LAND), v = vH(T_LAND); const d = t - T_LAND; return x0 + v * Math.min(d, 0.9) * (1 - Math.min(d, 0.9) / 1.8); }
 const GX = smoothTable(t => t < T_X - 0.5 ? (xH(t) + xB(t)) / 2 : xH(t), 30);
 // ---------- poses ----------
-const RUNP = (ph, k = 1) => { const p = runPose(ph, k); return p; };
+const RUNP = (ph, k = 1) => { const p = runPose(ph, k); const s = Math.sin(ph); p.roll = 0.07 * s * k; p.head += 0.04 * Math.abs(s); p.aL[2] = 1.35 + 0.35 * Math.max(0, -s); p.aR[2] = 1.35 + 0.35 * Math.max(0, s); return p; };
+const HANDSHEAD = t => ({ lean: -0.08, head: -0.12, L: [0.05, -0.05, 0.18], R: [-0.05, 0, 0.18], aL: [0.6, 1.9, 2.4, 0.5], aR: [0.6, 1.9, 2.4, 0.5] });
+function hairMo(c, phs, sp) { c.hb = 0.05 * Math.abs(Math.sin(phs)) * sp; c.hsw = 0.35 * Math.sin(phs + 0.6) * sp; c.speed = sp; }
 const WAVE = (ph, t) => { const p = gaitPose(ph, true); p.lean = 0.08; p.aL = [0.3, 2.5 + 0.35 * Math.sin(t * 11), 0.5, 0]; return p; };
 const DIVEP = u => ({ ...DIVE, lean: 0, head: -0.45, L: [-0.1, -0.15 * u, 0.05], R: [0.05, -0.35, 0.05] });
 const LIEP = { lean: 0, head: -0.6, L: [0.05, -0.2, 0.12], R: [-0.05, -0.5, 0.12], aL: [2.9, 0.25, 0.2, 0], aR: [2.7, 0.3, 0.3, 0] };
 const VICTR = t => ({ lean: -0.12, head: -0.35, py: 0, L: [0.05, 0, 0.2], R: [0.05, 0, 0.2], aL: [0.15, 2.65 + 0.1 * Math.sin(t * 7), 0.1, 0.15], aR: [0.15, 2.65 + 0.1 * Math.sin(t * 7 + 1), 0.1, 0.15] });
 const ph = (x) => (x + 200) / 1.7 * Math.PI;
 function placeAll(t) {
-  for (const c of ALL) { c.faceYaw = 0; c.gx = undefined; c.gy = 0; c.sweat = 0; c.grey = 0; }
+  for (const c of ALL) { c.faceYaw = 0; c.gx = undefined; c.gy = 0; c.sweat = 0; c.grey = 0; c.hb = 0; c.hsw = 0.05 * Math.sin(t * 3); c.speed = 0; }
   // ----- ONE MORE -----
   { const c = HER, x = xH(t); c.mood = t < 12.9 ? 'det' : 'strain'; c.sweat = 0.6 + 0.4 * prog(t, 12, 14); c.chain = 0;
-    if (t < T_DV) { const p = RUNP(ph(xH0(t)), lerp(0.7, 1.0, prog(t, 13, 15))); runAt(c, x, ZH, p, [1, 0, 0], 0); if (t > 15.6) c.mood = 'yell'; }
+    if (t < T_DV) { const p = RUNP(ph(xH0(t)), lerp(0.7, 1.0, prog(t, 13, 15))); hairMo(c, ph(xH0(t)), 1); runAt(c, x, ZH, p, [1, 0, 0], 0); if (t > 15.6) c.mood = 'yell'; }
     else if (t < T_LAND + 0.05) { const u = prog(t, T_DV, T_LAND); const th = 1.42 * easeOut(prog(u, 0, 0.35)); const up = [Math.sin(th), Math.cos(th), 0], fw = [Math.cos(th), -Math.sin(th), 0];
       const pose = mixPose(RUNP(ph(xH0(T_DV)), 1), DIVEP(u), easeOut(prog(u, 0, 0.3))); const y = lerp(0.62, 0.2, u) + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.1)); pelAt(c, [x, y, ZH], pose, fw, up); c.mood = 'yell'; }
     else if (t < T_UP0) { pelAt(c, [x, 0.17, ZH], mixPose(DIVEP(1), LIEP, prog(t, T_LAND, T_LAND + 0.3)), [0.04, -1, 0], [1, 0.04, 0]); c.mood = t < 19.0 ? 'yell' : 'dizzy'; c.sweat = 0.5; }
     else { const u = ease(prog(t, T_UP0, T_UP1)); let pose; let th; if (u < 0.5) { pose = mixPose(LIEP, KNEEL, u * 2); th = lerp(1.5, 0.5, u * 2); } else { pose = mixPose(KNEEL, STAND, (u - 0.5) * 2); th = lerp(0.5, 0, (u - 0.5) * 2); }
-      if (t > T_VIC) pose = mixPose(STAND, VICTR(t), ease(prog(t, T_VIC, T_VIC + 0.3)));
+      if (t > T_VIC) { pose = mixPose(STAND, VICTR(t), ease(prog(t, T_VIC, T_VIC + 0.3))); const hop = Math.max(0, Math.sin((t - T_VIC - 0.2) * 7)) * prog(t, T_VIC + 0.2, T_VIC + 0.4) * (1 - prog(t, 22.8, 23.3)); pose.py = 0.12 * hop; pose.L[1] = -0.5 * hop; pose.R[1] = -0.5 * hop; c.hb = 0.05 * hop; }
       const tw = ease(prog(t, T_UP1 - 0.2, T_VIC + 0.3)); const fwd0 = [Math.cos(th), -Math.sin(th), 0]; const fwd = nrm3(lerp3(fwd0, [-0.55, 0, 0.85], tw)), up = [Math.sin(th) * (1 - tw), Math.cos(th), 0];
       const y = lerp(0.17, 0.59, u); pelAt(c, [x, y, ZH], breathe(pose, t), fwd, up); c.mood = t > T_UP1 - 0.1 ? 'happy' : 'det'; c.chain = 0; }
     c.glowK = 0.4 + 0.6 * prog(t, T_X, T_X + 0.4) * (1 - prog(t, 19, 20)) + 0.4 * prog(t, T_VIC, T_VIC + 0.5); c.glowCol = t > T_X ? 'rgba(255,210,110,0.75)' : 'rgba(80,225,235,0.55)'; }
   // ----- GOOD ENOUGH -----
-  { const c = GE, x = xB(t); let pose = RUNP(ph(x + 0.7), 0.8); c.mood = 'calm'; c.sweat = 0.3;
+  { const c = GE, x = xB(t); let pose = RUNP(ph(x + 0.7), 0.8); hairMo(c, ph(x + 0.7), vB(t) / 6.7); c.mood = 'calm'; c.sweat = 0.3;
     if (t > 10.0 && t < 11.4) { c.faceYaw = Math.PI * 0.85 * win(t, 10.0, 11.4, 0.25); c.mood = 'smirk'; c.gx = 0; }
     if (t > 11.2 && t < 16.4) { pose = mixPose(pose, WAVE(ph(x + 0.7), t), win(t, 11.2, 16.4, 0.3)); c.mood = 'happy'; pose.lean = 0.05; }
     if (t > 16.2) { c.mood = 'shock'; c.faceYaw = 0.0; }
-    if (t > T_X + 0.6) { pose = mixPose(gaitPose(ph(x), false), SHOCK, ease(prog(t, T_X + 0.9, T_X + 1.6))); c.faceYaw = 0.9 * prog(t, T_X + 0.8, T_X + 1.6); c.gx = 0.7; }
+    if (t > T_X + 0.6) { pose = mixPose(gaitPose(ph(x), false), HANDSHEAD(t), ease(prog(t, T_X + 0.9, T_X + 1.6))); c.faceYaw = 0.9 * prog(t, T_X + 0.8, T_X + 1.6); c.gx = 0.7; }
     if (t > 20.0) { c.mood = 'worry'; c.grey = 0.5 * prog(t, 20.0, 21.0); }
     runAt(c, x, ZB, breathe(pose, t), t > T_X + 1.2 ? nrm3([1, 0, 0.5 * prog(t, T_X + 1.2, T_X + 2)]) : [1, 0, 0], 0); }
   // ----- I'M DONE -----
-  { const c = ID, x = xA(t); const sl = prog(t, 3.8, 6.8); let pose = RUNP(ph(x + 1.3), lerp(0.9, 0.3, sl)); pose.lean = lerp(0.25, 0.05, sl); pose.head = lerp(-0.1, 0.25, sl); c.mood = sl > 0.2 ? 'worry' : 'strain'; c.sweat = 0.4 + 0.6 * sl;
+  { const c = ID, x = xA(t); const sl = prog(t, 3.8, 6.8); let pose = RUNP(ph(x + 1.3), lerp(0.9, 0.3, sl)); hairMo(c, ph(x + 1.3), vA(t) / 6.4); if (t > 6.5) c.hsw = 0.2 + 0.05 * Math.sin(t * 2); pose.lean = lerp(0.25, 0.05, sl); pose.head = lerp(-0.1, 0.25, sl); c.mood = sl > 0.2 ? 'worry' : 'strain'; c.sweat = 0.4 + 0.6 * sl;
     if (t > 6.5) { pose = mixPose(gaitPose(ph(x + 1.3), false), TIRED(t), ease(prog(t, 6.5, 7.1))); c.mood = 'sleepy'; }
     c.grey = 0.85 * prog(t, 7.2, 8.0); runAt(c, x, ZA, breathe(pose, t, 2), [1, 0, 0], 0); }
 }
+function placePhot(t) { PHOT.forEach((c, j) => { c.mood = 'det'; c.gx = -0.7; const x = 1.6 + j * 1.1, z = -4.35 - 0.35 * (j % 2); runAt(c, x, z, breathe(SHOOT(t), t + j), nrm3([-1, 0, 0.55]), 0); const k0 = Math.floor(t * 7 + j * 3); const rate = t > 15 && t < 22 ? 0.55 : 0.15; c.flash = rnd(k0 * 3.7 + j) < rate ? 1 - ((t * 7 + j * 3) % 1) : 0; }); }
+function kickDust(x, z, v, phs, t) { if (v < 1) return; const k = Math.floor(phs / Math.PI); const fr = phs / Math.PI - k; const age = fr * Math.PI / (v / 1.7 * Math.PI) ; if (age > 0.45) return; const sx = x - 0.15; octx.save();
+  for (let j = 0; j < 7; j++) { const a = rnd(k * 7 + j) * 2 - 1; const q = scrW(sx - age * (0.6 + 0.8 * rnd(j + k)), 0.02 + age * (0.8 + 0.6 * rnd(j * 3 + k)) - 2.5 * age * age, z + a * 0.15); if (q.z > 1) continue; const kk = kAt(q); octx.globalAlpha = 0.8 * (1 - age / 0.45); octx.fillStyle = j % 2 ? '#c8553a' : '#8a3a28'; octx.beginPath(); octx.arc(q.x, q.y, Math.max(1, 0.018 * kk), 0, 7); octx.fill(); } octx.restore(); }
+function fireworks(t) { if (t < T_VIC) return; octx.save(); octx.globalCompositeOperation = 'lighter'; const cols = ['255,210,110', '80,225,235', '255,90,120', '255,255,255'];
+  for (let b = 0; b < 5; b++) { const t0 = T_VIC + 0.1 + b * 0.55, tt = t - t0; if (tt < 0 || tt > 1.6) continue; const cx = xH(T_VIC) - 8 + b * 4.5, cy = 11 + 2 * rnd(b), cz = -16 - 3 * rnd(b + 2);
+    for (let i = 0; i < 36; i++) { const a = i / 36 * 6.28; const rr = 2.6 * easeOut(tt / 1.6); const q = scrW(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr - tt * tt * 0.8, cz); if (q.z > 1) continue; octx.fillStyle = `rgba(${cols[b % 4]},${0.9 * (1 - tt / 1.6)})`; octx.beginPath(); octx.arc(q.x, q.y, 3.5, 0, 7); octx.fill(); } } octx.restore(); }
 // ---------- camera ----------
 const camOf = (cp, look, fov) => ({ cp, look, fov });
 const headW = c => { const v = new THREE.Vector3(0, 0.17, 0); c.root.updateMatrixWorld(true); c.neck.localToWorld(v); return v; };
@@ -137,10 +156,10 @@ function setEnv(t) { const g = tb(GX, t); keyL.position.set(g + 4, 12, 9); keyL.
   const rt = Math.min(t, T_X); const clock = 9.81 * clamp((xH0(rt) - X0H) / (0 - X0H)); if (t < T_X) drawLed(clock.toFixed(2), '#ff3a3a'); else drawLed('9.81', Math.floor(t * 4) % 2 && t < T_X + 2.5 ? '#ffffff' : '#ffd23a'); }
 SHAKE = t => 0.02 * pulse(t, T_LAND, 0.2);
 window.renderFrame = function (t) {
-  frameBegin(t); fx = []; fx2 = []; reset(); placeAll(t); setEnv(t); events(t);
+  frameBegin(t); fx = []; fx2 = []; reset(); placeAll(t); placePhot(t); waveFlags(t); setEnv(t); events(t);
   render3D(CAMF(t), 0.004 + SHAKE(t), BLOOMK);
   const sm = 1 - slowF(t); flashes(t, 0.6 + 0.4 * prog(t, 15, 17.5) + (t > T_X ? 0.5 : 0));
-  drawFx(t); tape(t); drawChars(t); drawFx2(t); confetti(T_VIC, xH(T_VIC), 2.0, ZH, t);
+  fireworks(t); drawFx(t); tape(t); if (t < T_DV) kickDust(xH0(t), ZH, vH(t), ph(xH0(t)), t); kickDust(xB(t), ZB, vB(t), ph(xB(t) + 0.7), t); kickDust(xA(t), ZA, vA(t), ph(xA(t) + 1.3), t); drawChars(t); drawFx2(t); confetti(T_VIC, xH(T_VIC), 2.0, ZH, t);
   if (sm > 0.01) { const v = octx.createRadialGradient(W / 2, H / 2, H * 0.28, W / 2, H / 2, H * 0.72); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(120,0,10,${0.45 * sm})`); octx.fillStyle = v; octx.fillRect(0, 0, W, H); }
   vignette(0.45); UI(t);
   frameEnd(t, 0.25 * pulse(t, T_VIC, 0.3)); overlay('#000', prog(t, TEND - 0.8, TEND));

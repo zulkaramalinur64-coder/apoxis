@@ -11,6 +11,7 @@ without asking again.
   (`dressUp(c, {top, tank, shorts|pants, shoe, bib, hood, hair:'curly'|'spikes'|'bun'|'long'|'buzz', hairCol, band, hat, shades})`,
   per frame `c.mood`, `c.sweat`, `c.faceYaw`). Add it to build.sh after crowd.js. Mix wide shots with **quick close-ups** of faces/objects
   (reference: tempt24 "7 TEMPTATIONS", last10 "THE LAST 10 SECONDS"). The winner should do a big physical finish (e.g. dive through the tape).
+- **No black outlines on stickmen** (user request): set `c.soft = true` on every character (base.js SOFT mode: gradient fills, thin tonal edges). Detailed hair (gradient curls/spikes, strands), irises, ears, socks/laces/wristbands via dress.js options `sock, stripe, wrist, eye, tie`. Drive hair motion per frame with `c.hb` (bounce), `c.hsw` (sway), `c.speed`. Add small secondary motion (roll, head bob, foot dust) and background life (photographers with flashes, waving flags, fireworks).
 - SFX: **no low/bassy "fart-like" sounds** (no low thumps, no low pitch sweeps, no 120 Hz breath). Use crisp foley: steps, whooshes, chimes,
   glass, clicks, crowd; high-pass the mix at ~200 Hz.
 
