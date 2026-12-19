@@ -7,6 +7,12 @@ without asking again.
 ## User preferences (latest)
 - **No final black text card at the end** (no punch-line card). End on the action shot and fade out from ~29.2 s / last 0.8 s.
 - Each fighter/stickman should do a **different action** when attacking (jump kick, remote + bomb, punch flurry, etc.).
+- **From now on every stickman is DRESSED, has HAIR and a FACE** (eyes, brows, mouth with moods). Use `stage-common/dress.js`
+  (`dressUp(c, {top, tank, shorts|pants, shoe, bib, hood, hair:'curly'|'spikes'|'bun'|'long'|'buzz', hairCol, band, hat, shades})`,
+  per frame `c.mood`, `c.sweat`, `c.faceYaw`). Add it to build.sh after crowd.js. Mix wide shots with **quick close-ups** of faces/objects
+  (reference: tempt24 "7 TEMPTATIONS", last10 "THE LAST 10 SECONDS"). The winner should do a big physical finish (e.g. dive through the tape).
+- SFX: **no low/bassy "fart-like" sounds** (no low thumps, no low pitch sweeps, no 120 Hz breath). Use crisp foley: steps, whooshes, chimes,
+  glass, clicks, crowd; high-pass the mix at ~200 Hz.
 
 ## NEW STYLE (latest, use this from now on)
 Reference: the user's own videos PATIENCE vs IMPATIENCE (gold tree with roots), HARD WORK vs SMART WORK (gold boxes + conveyor), EGO vs DISCIPLINE (tall thin tower collapses, wide brick pyramid stands).
