@@ -576,7 +576,7 @@ const steelM = MET(0xc9ccd2, 0.28, 0.9), darkPlM = std(0x15161a, 0.55, 0.2), gre
 const goldM = std(0xffb52e, 0.3, 0.6, { emissive: 0xffa21e, emissiveIntensity: 0.6 }); const goldRimM = EM(0xffd36a, 2.2); const egoRimM = EM(0xff6a1e, 1.6);
 const cylX = (r, len, mat, seg = 28) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), mat); m.rotation.z = Math.PI / 2; m.castShadow = true; m.receiveShadow = true; return m; };
 const BAR_HALF = 0.82, SLEEVE0 = 0.44;
-function makeBar() { const g = new THREE.Group(); scene.add(g); g.add(cylX(0.013, BAR_HALF * 2, steelM, 12));
+function makeBar() { const g = new THREE.Group(); scene.add(g); g.add(cylX(0.022, BAR_HALF * 2, steelM, 12));
   for (const s of [-1, 1]) { const sl = cylX(0.024, BAR_HALF - SLEEVE0, steelM, 16); sl.position.x = s * (SLEEVE0 + BAR_HALF) / 2; g.add(sl); const co = cylX(0.04, 0.03, steelM, 16); co.position.x = s * (SLEEVE0 - 0.015); g.add(co); }
   return { g, plates: [], maxR: 0.2 }; }
 function addPlate(B, r, th, mat, rim) { const sets = []; for (const s of [-1, 1]) { const p = new THREE.Group(); const d = cylX(r, th, mat, 36); p.add(d); if (rim) { const ri = new THREE.Mesh(new THREE.TorusGeometry(r - 0.006, 0.009, 6, 40), rim); ri.rotation.y = Math.PI / 2; p.add(ri); }
@@ -600,8 +600,8 @@ const STANDB = { lean: 0.02, head: 0, py: 0, L: [0, 0, 0.16], R: [0, 0, 0.16], a
 const HANGB = { lean: 0.05, head: 0.05, py: 0, L: [0.02, -0.04, 0.2], R: [0.02, -0.04, 0.2], aL: [0.1, 0.55, 0, 0], aR: [0.1, 0.55, 0, 0] };
 const BOTTOMB = { lean: 0.7, head: -0.45, py: -0.24, L: [1.25, -1.75, 0.42], R: [1.25, -1.75, 0.42], aL: [0.72, 0.55, 0, 0], aR: [0.72, 0.55, 0, 0] };
 const KNEEB = { lean: 0.5, head: -0.35, py: -0.12, L: [0.75, -1.0, 0.32], R: [0.75, -1.0, 0.32], aL: [0.5, 0.55, 0, 0], aR: [0.5, 0.55, 0, 0] };
-const RACKB = { lean: -0.04, head: -0.05, py: -0.02, L: [0.08, -0.12, 0.22], R: [0.08, -0.12, 0.22], aL: [0.15, 1.25, 0, 1.95], aR: [0.15, 1.25, 0, 1.95] };
-const OVERB = { lean: -0.06, head: -0.12, py: 0, L: [0, 0, 0.22], R: [0, 0, 0.22], aL: [0.08, 2.45, 0, 0.12], aR: [0.08, 2.45, 0, 0.12] };
+const RACKB = { lean: -0.04, head: -0.05, py: -0.02, L: [0.08, -0.12, 0.22], R: [0.08, -0.12, 0.22], aL: [0.15, 0.95, 0, 2.3], aR: [0.15, 0.95, 0, 2.3] };
+const OVERB = { lean: -0.06, head: -0.12, py: 0, L: [0, 0, 0.22], R: [0, 0, 0.22], aL: [0.05, 2.75, 0, 0.08], aR: [0.05, 2.75, 0, 0.08] };
 const FLEXE = t => ({ lean: -0.08, head: -0.2, py: 0, L: [0.05, 0, 0.24], R: [0.05, 0, 0.24], aL: [0, 1.5, 0, 1.85 + 0.12 * Math.sin(t * 7)], aR: [0, 1.5, 0, 1.85 + 0.12 * Math.sin(t * 7 + 1)] });
 const HURTK = t => ({ lean: 0.55, head: 0.35 + 0.04 * Math.sin(t * 25), py: -0.3, L: [1.5, -2.5, 0.25], R: [-0.05, -1.6, 0.25], aL: [0.9, 0.4, 0.2, 0], aR: [-0.75, 0.35, 1.7, 0] });
 const SITH = t => ({ lean: 0.25, head: 0.5, py: -0.33, L: [1.35, -1.25, 0.35], R: [1.45, -1.6, 0.3], aL: [0.75, 0.35, 0.6, 0], aR: [-0.7, 0.35, 1.7, 0] });
@@ -627,24 +627,39 @@ const stepAt = t => { let n = 0; for (let i = 1; i < REPS.length; i++) if (t >= 
 const stepT = n => n === 8 ? P_FIN : REPS[n][0];
 // gold plates visible: step n -> n gold plates (final step adds 2: 7 -> 9)
 const pGoldN = t => { const n = stepAt(t); return n === 8 ? NG : n; };
+const YAW = 0.38, GRIPW = 0.37;
+const fwdOf = c => c === EGO ? [Math.sin(YAW), 0, Math.cos(YAW)] : [-Math.sin(YAW), 0, Math.cos(YAW)];
 function placeChar(c, t) {
-  if (c === EGO) { let pose = breathe(keyed(EK, t), t); const f = t > LOOKT ? nrm3([lerp(0, 0.75, ease(prog(t, LOOKT, LOOKT + 0.6))), 0, 1]) : [0, 0, 1]; show(c); applyPose(c, pose); orient(c, f); c.root.position.set(E_X, 0, 0); c.root.updateMatrixWorld(true); }
-  else { let pose = breathe(keyed(PK, t), t, 0.6); show(c); applyPose(c, pose); orient(c, [0, 0, 1]); c.root.position.set(P_X, 0, 0); c.root.updateMatrixWorld(true); } }
+  if (c === EGO) { let pose = breathe(keyed(EK, t), t); const lk = ease(prog(t, LOOKT, LOOKT + 0.6)); const f = nrm3([lerp(Math.sin(YAW), 0.95, lk), 0, Math.cos(YAW)]); show(c); applyPose(c, pose); orient(c, f); c.root.position.set(E_X, 0, 0); c.root.updateMatrixWorld(true); }
+  else { let pose = breathe(keyed(PK, t), t, 0.6); show(c); applyPose(c, pose); orient(c, fwdOf(c)); c.root.position.set(P_X, 0, 0); c.root.updateMatrixWorld(true); } }
 const _hl = new THREE.Vector3(), _hr = new THREE.Vector3(), _xA = new THREE.Vector3(1, 0, 0), _dv = new THREE.Vector3();
 function handsMid(c) { c.arms.L.hand.getWorldPosition(_hl); c.arms.R.hand.getWorldPosition(_hr); return { m: _hl.clone().add(_hr).multiplyScalar(0.5), d: _hr.clone().sub(_hl).normalize() }; }
-// bar state from grip windows: held -> follows hands; released -> drops to the floor with a small bounce
-function barPose(c, B, grips, t, lx) { const rest = new THREE.Vector3(lx, B.maxR, 0.13); let g = null, last = null; for (const w of grips) { if (t >= w[0] && t < w[1]) g = w; if (t >= w[1]) last = w; }
-  if (g) { const h = handsMid(c); const into = ease(prog(t, g[0], g[0] + 0.12)); return { p: rest.clone().lerp(h.m.add(_dv.copy(h.d).set(0, 0, 0.0)), into), d: new THREE.Vector3(1, 0, 0).lerp(h.d, into).normalize(), land: -1 }; }
-  if (last) { placeChar(c, last[1]); const h = handsMid(c); placeChar(c, t); const h0 = h.m.y - rest.y; const fallT = Math.sqrt(Math.max(0.01, 2 * h0 / 14)); const u = prog(t, last[1], last[1] + fallT);
+// lateral axis of a lifter (local +z of the rig = left hand side)
+const latOf = c => { const f = fwdOf(c); return new THREE.Vector3(...f).cross(new THREE.Vector3(0, 1, 0)).normalize(); };
+// 2-bone damped-least-squares IK: put the hand exactly on a grip point
+const _ht = new THREE.Vector3();
+function armIK(c, s, target) { const A = c.arms[s]; const a2 = A.el.rotation.z; let q = [A.sho.rotation.z, -A.sho.rotation.x * A.s, Math.max(0.05, -A.el.rotation.x * A.s)];
+  const at = v => { A.sho.rotation.set(-v[1] * A.s, 0, v[0], 'XYZ'); A.el.rotation.set(-v[2] * A.s, 0, a2, 'XYZ'); A.sho.updateMatrixWorld(true); return A.hand.getWorldPosition(new THREE.Vector3()); };
+  for (let it = 0; it < 14; it++) { const h = at(q); const e = target.clone().sub(h); if (e.length() < 0.002) break; const J = [];
+    for (let k = 0; k < 3; k++) { const v = q.slice(); v[k] += 1e-3; J.push(at(v).sub(h).multiplyScalar(1000)); }
+    const M = new THREE.Matrix3().set(J[0].x, J[1].x, J[2].x, J[0].y, J[1].y, J[2].y, J[0].z, J[1].z, J[2].z); const MT = M.clone().transpose(); const JJ = M.clone().multiply(MT); const lam = 0.004; JJ.elements[0] += lam; JJ.elements[4] += lam; JJ.elements[8] += lam;
+    const x = e.clone().applyMatrix3(JJ.invert()); const d = x.applyMatrix3(MT); q = [clamp(q[0] + d.x, -0.6, 1.9), clamp(q[1] + d.y, -0.1, 3.05), clamp(q[2] + d.z, 0.02, 2.7)]; }
+  at(q); }
+// bar is a rigid horizontal object; when gripped the hands are solved onto it, so plates never jump or swap sides
+function barPose(c, B, grips, t) { const lat = latOf(c), f = new THREE.Vector3(...fwdOf(c)); const rest = c.root.position.clone().addScaledVector(f, 0.16); rest.y = B.maxR; let g = null, last = null; for (const w of grips) { if (t >= w[0] && t < w[1]) g = w; if (t >= w[1]) last = w; }
+  const centerFrom = h => { const r = c.root.position; const v = h.m.clone().sub(r); const fd = Math.max(0.12, v.dot(f)); return r.clone().addScaledVector(f, fd).setY(Math.max(B.maxR, h.m.y)); };
+  if (g) { const into = ease(prog(t, g[0], g[0] + 0.15)); const p = rest.clone().lerp(centerFrom(handsMid(c)), into); p.addScaledVector(f, -0.16 * clamp((p.y - 1.35) / 0.3));
+    armIK(c, 'L', p.clone().addScaledVector(lat, GRIPW)); armIK(c, 'R', p.clone().addScaledVector(lat, -GRIPW)); c.root.updateMatrixWorld(true); return { p, d: lat, land: -1 }; }
+  if (last) { placeChar(c, last[1]); const p0 = centerFrom(handsMid(c)); placeChar(c, t); const h0 = p0.y - rest.y; const fallT = Math.sqrt(Math.max(0.01, 2 * h0 / 14)); const u = prog(t, last[1], last[1] + fallT);
     const land = last[1] + fallT; const dt = t - land; const bounce = dt > 0 ? 0.06 * Math.abs(Math.sin(dt * 14)) * Math.exp(-dt * 5) : 0;
-    const p = h.m.clone().lerp(rest, u * u); p.y += bounce; return { p, d: h.d.clone().lerp(new THREE.Vector3(1, 0, 0), u).normalize(), land, h0 }; }
-  return { p: rest, d: new THREE.Vector3(1, 0, 0), land: -1 }; }
+    const p = p0.clone().lerp(rest, u * u); p.y += bounce; return { p, d: lat, land, h0 }; }
+  return { p: rest, d: lat, land: -1 }; }
 let EB = null, PB = null;
 function placeAll(t) {
   layoutBar(EBAR, i => i < 4 ? 1 : easeOut(prog(t, E_LOAD + (i - 4) * 0.12, E_LOAD + 0.25 + (i - 4) * 0.12)) * (1 + 0.25 * Math.sin(Math.PI * prog(t, E_LOAD + (i - 4) * 0.12, E_LOAD + 0.3 + (i - 4) * 0.12))));
   const gn = pGoldN(t); layoutBar(PBAR, i => { if (i === 0) return 1; const j = i - 1; if (j >= gn) return 0; const tAdd = j < 7 ? stepT(j + 1) : P_FIN + 0.12 * (j - 7); const u = prog(t, tAdd, tAdd + 0.22); return easeOut(u) * (1 + 0.35 * Math.sin(Math.PI * u)); });
   placeChar(EGO, t); placeChar(PROG, t);
-  EB = barPose(EGO, EBAR, EGRIP, t, E_X); PB = barPose(PROG, PBAR, PGRIP, t, P_X);
+  EB = barPose(EGO, EBAR, EGRIP, t); PB = barPose(PROG, PBAR, PGRIP, t);
   for (const [B, s] of [[EBAR, EB], [PBAR, PB]]) { B.g.position.copy(s.p); B.g.quaternion.setFromUnitVectors(_xA, s.d); }
   EGO.grey = 0.85 * prog(t, E_CRACK + 0.2, E_CRACK + 1.2); EGO.glowK = 0.35 + 0.3 * win(t, E_UP - 0.1, 4.9, 0.3);
   PROG.glowK = 0.35 + 0.05 * gn + 0.6 * prog(t, P_LOCK, P_LOCK + 0.4); PROG.glowCol = t > P_LOCK ? 'rgba(255,200,90,0.7)' : 'rgba(80,225,235,0.55)'; }
@@ -662,7 +677,7 @@ window.EXTRA = (c, P, r, k, ol) => { const t = T_;
       if (d < 1.2) { octx.save(); octx.globalAlpha = 1 - prog(d, 0.8, 1.2); octx.lineJoin = 'miter'; for (const [w, col] of [[ol * 1.6, DARK], [ol * 0.7, '#ff3a4a']]) { octx.strokeStyle = col; octx.lineWidth = w; octx.beginPath(); for (let i = 0; i < 6; i++) { const px = bx - r * 0.9 + i * r * 0.36 * (1 + pop * 0.5), py = by + (i % 2 ? -1 : 1) * r * 0.28 * (1 + pop); i ? octx.lineTo(px, py) : octx.moveTo(px, py); } octx.stroke(); } octx.restore(); } } }
   // bar shaft between the hands, in front of the body when gripped
   const grips = c === EGO ? EGRIP : PGRIP; if (grips.some(w => t >= w[0] + 0.06 && t < w[1])) { const a = P.hL, b = P.hR; const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; const ex = dx / L * 0.06 * k, ey = dy / L * 0.06 * k;
-    octx.save(); octx.lineCap = 'round'; octx.strokeStyle = DARK; octx.lineWidth = 0.05 * k; octx.beginPath(); octx.moveTo(a.x - ex, a.y - ey); octx.lineTo(b.x + ex, b.y + ey); octx.stroke(); octx.strokeStyle = '#cfd3da'; octx.lineWidth = 0.022 * k; octx.stroke();
+    octx.save(); octx.lineCap = 'round'; const hi = (a.y + b.y) / 2 < P.neck.y; if (hi) { octx.beginPath(); octx.rect(0, 0, W, H); octx.arc(P.head.x, P.head.y, r + ol, 0, Math.PI * 2, true); octx.clip('evenodd'); } { octx.strokeStyle = DARK; octx.lineWidth = 0.05 * k; octx.beginPath(); octx.moveTo(a.x - ex, a.y - ey); octx.lineTo(b.x + ex, b.y + ey); octx.stroke(); octx.strokeStyle = '#cfd3da'; octx.lineWidth = 0.022 * k; octx.stroke(); }
     for (const h of [a, b]) { octx.fillStyle = DARK; octx.beginPath(); octx.arc(h.x, h.y, 0.055 * k, 0, 7); octx.fill(); octx.fillStyle = c.grey > 0.5 ? '#8a8d94' : '#f6f7fa'; octx.beginPath(); octx.arc(h.x, h.y, 0.04 * k, 0, 7); octx.fill(); } octx.restore(); }
   KX3(c, P, r, k, ol); };
 // ---------- fx ----------
