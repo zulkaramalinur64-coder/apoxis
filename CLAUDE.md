@@ -8,6 +8,15 @@ without asking again.
 - **No final black text card at the end** (no punch-line card). End on the action shot and fade out from ~29.2 s / last 0.8 s.
 - Each fighter/stickman should do a **different action** when attacking (jump kick, remote + bomb, punch flurry, etc.).
 
+## NEW STYLE (latest, use this from now on)
+Reference: the user's own videos PATIENCE vs IMPATIENCE (gold tree with roots), HARD WORK vs SMART WORK (gold boxes + conveyor), EGO vs DISCIPLINE (tall thin tower collapses, wide brick pyramid stands).
+- **Minimal dark stage**: near-black background with faint dark curtain folds, soft floor spotlight, no rooms, no HUD panels, no captions, no end card.
+- **Two stickmen**, each with a **concept word** over the head (small bold caps: warm orange/red/gold for the wrong mindset, teal or white for the right one). The right-mindset character wears a **small teal headband/cap**.
+- **One simple visual metaphor** with a **glowing gold object** (seed/roots/tree, gold boxes, lit bricks). Side by side (or two stacked lanes) and a mostly static camera that slowly pulls out as things grow.
+- Optional counter under the label (`— 00 —`).
+- **~20–22 s**. The fast/easy way looks ahead first; the slow way pays off big at the end (explosion of growth/output), and the fast way collapses or stalls.
+- Keep: white outlined stickmen, SFX only, `tt=1` render, cover + title + hashtags.
+
 ## Video format
 - Vertical **1080×1920**, 30 fps, **70 s**, H.264 (CRF 18) + AAC 192k.
 - Style: **2D stickmen drawn over 3D backgrounds** (three.js, low-poly, ACES tone mapping, bloom, soft shadows).
