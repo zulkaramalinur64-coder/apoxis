@@ -56,9 +56,10 @@ function head(o, lw) {
   ctx.beginPath(); ctx.moveTo(-42, -18); ctx.bezierCurveTo(-44, 30, -24, 58, 0, 60); ctx.bezierCurveTo(24, 58, 44, 30, 42, -18); ctx.bezierCurveTo(40, -62, -40, -62, -42, -18); ctx.closePath(); st(lw, OL2);
   // глаза
   const tired = ex === 'tired' || ex === 'pain', scared = ex === 'scared';
+  const T = window.__T || 0, bseed = ((o.shirt || o.dress || '').length * .37 + (o.hairCol || 'aaa').charCodeAt(2) * .013) % 1, blink = ex !== 'scared' && ((T * .33 + bseed) % 1) < .035;
   [-1, 1].forEach(d => {
     const x = d * 17, y = 2;
-    if (ex === 'closed') { ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.quadraticCurveTo(x, y + 5, x + 9, y); st(lw, OL2); return; }
+    if (ex === 'closed' || blink) { ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.quadraticCurveTo(x, y + 5, x + 9, y); st(lw, OL2); return; }
     const ew = scared ? 12 : 11, eh = scared ? 10 : 8;
     ell(x, y, ew, eh); ctx.fillStyle = '#f6f1ea'; ctx.fill();
     save(() => { ell(x, y, ew, eh); ctx.clip(); circ(x + lk[0] * 4, y + lk[1] * 3, scared ? 3.8 : 5.5); ctx.fillStyle = o.eye || '#4a6a5a'; ctx.fill(); circ(x + lk[0] * 4, y + lk[1] * 3, scared ? 2 : 2.8); ctx.fillStyle = '#111'; ctx.fill(); circ(x + lk[0] * 4 - 1.8, y + lk[1] * 3 - 2, 1.3); ctx.fillStyle = '#fff'; ctx.fill();
@@ -112,6 +113,7 @@ function fig(x, y, s, o = {}) {
   const p = o.pose || {}, lw = (o.lwpx || 3) / s;
   const arm = p.arm || [[-.12, .1], [.12, -.1]], leg = p.leg || [[-.05, 0], [.05, 0]];
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (!o.fall && !o.still) { const br = Math.sin((window.__T || 0) * 2.3 + x * .013) * .007; ctx.scale(1 - br * .5, 1 + br); }
   if (o.fall) { ctx.rotate(-PI / 2 * eio(o.fall)); ctx.translate(0, -20 * o.fall); }
   const hipY = -290 + (p.dip || 0); const sk = o.skin || '#eab896';
   const shirt = o.shirt || '#d8ccb4', pants = o.pants || '#4a3b30', female = !!o.female;

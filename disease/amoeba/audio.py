@@ -104,6 +104,10 @@ def bubblefx():
         x = tt(.08); f = 500 + rs.random() * 900; b = np.sin(2 * np.pi * np.cumsum(f * (1 + 2 * x / .08)) / SR) * np.exp(-x / .03) * .3
         s = int(rs.random() * 1.2 * SR); out[s:s + len(b)] += b
     return out
+def countfx(n):
+    d = .7; xx = tt(d); f = [110, 98, 82][n]
+    return np.sin(2 * np.pi * (f + 120 * np.exp(-xx / .03)) * xx) * np.exp(-xx / .22) * .9 + bell(midi(62 - n * 2), d) * .5 + filt(noise(d), 'bandpass', [300, 3000]) * np.exp(-xx / .04) * .3
+for n, t0 in enumerate(c.get('count', [])): add(countfx(n), t0, .9)
 for t0 in c.get('splash', []): add(splashfx(), t0, .9)
 for t0 in c.get('bubbles', []): add(bubblefx(), t0, .7)
 for t0 in c['heart']: add(heart(), t0, .5)

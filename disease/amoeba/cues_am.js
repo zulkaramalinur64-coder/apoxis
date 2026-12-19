@@ -1,8 +1,8 @@
 // события для звука
 window.getCues = function () {
-  const c = { dur: DUR, trans: START.slice(1), types: TRANS, pops: [], stamps: [], whoosh: [], errors: [], wins: [], ticks: [], thuds: [], cracks: [], beeps: [], flashes: [], heart: [], gasp: [], splash: [], bubbles: [] };
-  const tickRun = (t0, t1, E) => { let last = 0; for (let t = t0; t < t1; t += 1 / 120) { const n = Math.floor(stripP(t, t0, t1, E) + .5); if (n !== last) { c.ticks.push(t); last = n; } } };
-  tickRun(.25, P[0].e - .1, AM_END); tickRun(wt(10, 'какую'), P[10].e, 20);
+  const c = { dur: DUR, trans: START.slice(1), types: TRANS, pops: [], stamps: [], whoosh: [], errors: [], wins: [], ticks: [], thuds: [], cracks: [], beeps: [], flashes: [], heart: [], gasp: [], splash: [], bubbles: [], count: [] };
+  const tickRun = (t0, t1, E, F = stripP) => { let last = 0; for (let t = t0; t < t1; t += 1 / 120) { const n = Math.floor(F(t, t0, t1, E) + .5); if (n !== last) { c.ticks.push(t); last = n; } } };
+  tickRun(.25, P[0].e - .1, AM_END, wheelP); c.count = wheelTimes(.25, P[0].e - .1).L; tickRun(wt(10, 'какую'), P[10].e, 20);
   c.whoosh.push(.05); c.wins.push(P[0].e - .05); c.stamps.push(P[0].e);
   c.pops.push(wt(1, 'которая')); c.whoosh.push(wt(1, 'ты просто')); c.splash.push(wt(1, 'ты просто') + .7); c.bubbles.push(wt(1, 'ты просто') + .9);
   c.thuds.push(wt(1, 'через несколько')); c.stamps.push(wt(1, 'тебя может'));

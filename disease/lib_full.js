@@ -91,11 +91,49 @@ function selector(t, win, k = 1) {
   });
 }
 const DWK = DW.map(d => d[0]);
+// колесо с отсчётом последних трёх: быстро → 3 → 2 → 1 → почти мимо → выпало
+function wheelTimes(t0, t1) { const T = t1 - t0, tA = t0 + T * .34, d = (t1 - tA) / 4; return { tA, d, L: [tA, tA + 1.45 * d, tA + 2.45 * d] }; }
+function wheelP(t, t0, t1, E) {
+  const { tA, d } = wheelTimes(t0, t1);
+  if (t < tA) return (E - 3) * eo(seg(t, t0, tA));
+  const j = Math.min(3, Math.floor((t - tA) / d)), u = (t - tA - j * d) / d;
+  if (j === 0) return E - 3;
+  if (j < 3) return E - 3 + (j - 1) + eio(clamp(u / .45));
+  const k = clamp(u / .8); return E - 1 + (k < .55 ? 1.38 * eio(k / .55) : 1.38 - .38 * eo((k - .55) / .45));
+}
 function wheelScene(t, t0, t1, end, o = {}) {
+  if (o.mystery || t >= t1 + 2 || t < t0) return wheelSceneIn(t, t0, t1, end, o);
+  const { tA, d, L } = wheelTimes(t0, t1);
+  const cd = seg(t, tA, t1), z = 1 + .07 * eio(cd) * (t < t1 ? 1 : 1 - eo(seg(t, t1, t1 + .4)));
+  save(() => { ctx.translate(540, ACY); ctx.scale(z, z); ctx.translate(-540, -ACY);
+    let hit = 0; L.forEach(l => { if (t > l) hit = Math.max(hit, 1 - seg(t, l, l + .25)); }); if (hit > 0) shake(t, hit, 6);
+    wheelSceneIn(t, t0, t1, end, { ...o, cd: t > tA && t < t1 });
+  });
+  if (t > tA && t < t1 + .1) {
+    // красный пульс по краям
+    const beat = Math.pow(Math.max(0, Math.sin((t - tA) / d * PI)), 6);
+    ctx.fillStyle = rg(540, 960, 380, 1250, ['rgba(120,0,10,0)', `rgba(120,0,10,${.35 + .35 * beat})`]); ctx.fillRect(0, 0, W, H);
+    // скорость падает — полоски-индикаторы
+    let n = 0, l0 = 0; L.forEach((l, k) => { if (t > l) { n = 3 - k; l0 = l; } });
+    if (n > 0) { const k = seg(t, l0, l0 + .35), fade = 1 - seg(t, l0 + d * .5, l0 + d * .65);
+      const col = ['#ff3b4b', '#ff9a3b', '#ffffff'][n - 1];
+      save(() => { ctx.globalAlpha = fade; ctx.translate(540, 600);
+        circ(0, 0, 70 + k * 120); st(10 * (1 - k), col);
+        ctx.scale(lerp(1.8, 1, eo(k)), lerp(1.8, 1, eo(k)));
+        circ(0, 0, 92); ctx.fillStyle = 'rgba(10,4,6,.85)'; ctx.fill(); circ(0, 0, 92); st(6, col);
+        ctx.beginPath(); ctx.arc(0, 0, 104, -PI / 2, -PI / 2 + TAU * seg(t, l0, l0 + d)); st(6, col);
+        text(String(n), 0, 8, 150, col, { f: 'Russo', w: 400, glow: col });
+      });
+      text('ОСТАЛОСЬ', 540, 452, 34, `rgba(255,220,210,${fade})`, { f: 'Osw', w: 600 });
+    }
+  }
+}
+function wheelSceneIn(t, t0, t1, end, o = {}) {
   const theme = o.mystery ? 'blue' : 'red';
   wheelBg(t, theme);
   banner(t, o.mystery ? 'СЛЕДУЮЩАЯ СЕРИЯ' : 'СМЕРТЕЛЬНОЕ КОЛЕСО', o.mystery ? 'КАКАЯ ДАЛЬШЕ?' : 'БОЛЕЗНЕЙ');
-  const p = stripP(t, t0, t1, end), v = (stripP(t + .02, t0, t1, end) - p) / .02, win = t >= t1;
+  const PF = o.mystery ? stripP : wheelP;
+  const p = PF(t, t0, t1, end), v = (PF(t + .02, t0, t1, end) - p) / .02, win = t >= t1;
   rail(t, win, theme);
   const i0 = Math.floor(p) - 3;
   const sweep = ((t * 900) % 1600) - 800;
@@ -105,7 +143,7 @@ function wheelScene(t, t0, t1, end, o = {}) {
     const isWin = win && j === Math.round(p), d = Math.abs(x - 540) / 540;
     const pop = isWin ? back(seg(t, t1, t1 + .35)) : 0;
     if (v > 4) for (let g = 1; g <= 3; g++) save(() => { ctx.globalAlpha = .15; archCard(x - g * v * 4, ACY, key, name, { t, sc: .9 - d * .1, mystery: o.mystery }); });
-    save(() => { ctx.globalAlpha = win && !isWin ? .3 : 1 - d * .25; archCard(x, ACY, key, name, { t, sc: (.9 - d * .1) + pop * .2, win: isWin, mystery: o.mystery, sweep: v > 1 ? sweep - (x - 540) : undefined, lit: isWin ? seg(t, t1 + .2, t1 + 1) : 1 }); });
+    save(() => { ctx.globalAlpha = win && !isWin ? .3 : (o.cd ? 1 - clamp(d * 1.6) * .55 : 1 - d * .25); archCard(x, ACY, key, name, { t, sc: (.9 - d * .1) + pop * .2 + (o.cd ? .07 * clamp(1 - d * 8) : 0), win: isWin, mystery: o.mystery, sweep: v > 1 ? sweep - (x - 540) : undefined, lit: isWin ? seg(t, t1 + .2, t1 + 1) : 1 }); });
   }
   selector(t, win, win ? eo(seg(t, t1, t1 + .3)) : 1);
   if (win) {

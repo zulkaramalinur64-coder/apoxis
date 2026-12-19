@@ -34,12 +34,20 @@ function lakeF(t, o = {}) {
   // левый берег с камышом
   ctx.beginPath(); ctx.moveTo(0, 860); ctx.quadraticCurveTo(160, 870, 240, WL + 10); ctx.lineTo(0, WL + 10); ctx.closePath(); fs('#c9a66a', 3, OL2);
   reeds(10, WL, 12, 9, t);
+  // искры на воде, листья, стрекозы, бабочки
+  const rS = rng(77); for (let k = 0; k < 18; k++) { const x = rS() * W, y = SURF + 6 + rS() * (WL - SURF - 6), tw2 = Math.max(0, Math.sin(t * (2 + rS() * 3) + k * 2)); if (tw2 > .7) { const s3 = (tw2 - .7) * 30; ctx.beginPath(); ctx.moveTo(x - s3, y); ctx.lineTo(x + s3, y); ctx.moveTo(x, y - s3 * .6); ctx.lineTo(x, y + s3 * .6); st(2.5, 'rgba(255,255,240,.95)'); } }
+  for (let k = 0; k < 3; k++) { const x = (k * 360 + t * 25) % (W + 100) - 50, y = WL - 4 + Math.sin(t * 2 + k) * 3; save(() => { ctx.translate(x, y); ctx.rotate(Math.sin(t + k) * .3); ctx.beginPath(); ctx.ellipse(0, 0, 16, 7, 0, 0, TAU); fs(['#c89a3a', '#7aa04a', '#b0642a'][k], 2, OL2); ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(14, 0); st(1.5, 'rgba(60,40,20,.7)'); }); }
+  for (let k = 0; k < 2; k++) { const ph = t * .7 + k * 3, x = 300 + k * 380 + Math.sin(ph) * 220 + Math.sin(ph * 3.1) * 40, y = 640 + k * 80 + Math.sin(ph * 2.3) * 60; save(() => { ctx.translate(x, y); ctx.rotate(Math.cos(ph) * .4); rr(-26, -4, 52, 8, 4); fs('#2a7ab0', 2, OL2); circ(22, 0, 6); fs('#1a5a90', 2, OL2); const fl = Math.sin(t * 60) * .5 + .5; [-1, 1].forEach(dd => { ctx.beginPath(); ctx.ellipse(6, dd * (10 + fl * 4), 20, 6, dd * .3, 0, TAU); ctx.fillStyle = 'rgba(220,240,255,.55)'; ctx.fill(); st(1.5, 'rgba(40,60,80,.6)'); }); }); }
+  for (let k = 0; k < 2; k++) { const ph = t * 1.1 + k * 2, x = 60 + k * 120 + Math.sin(ph) * 50, y = 800 + Math.sin(ph * 1.7) * 40; const fl = Math.abs(Math.sin(t * 14 + k)); save(() => { ctx.translate(x, y); [-1, 1].forEach(dd => { ctx.beginPath(); ctx.ellipse(dd * 9 * fl, -4, 10 * fl + 2, 13, dd * .4, 0, TAU); fs(k ? '#ffb347' : '#ff7ad0', 1.5, OL2); }); rr(-2, -10, 4, 18, 2); ctx.fillStyle = OL2; ctx.fill(); }); }
   // подводная часть
   ctx.fillStyle = lg(0, WL, 0, H, o.murky ? ['#4a8a6a', '#2a5a48', '#122a24'] : ['#3fa6ae', '#1f6c7a', '#0f3440']); ctx.fillRect(0, WL, W, H - WL);
   // лучи света в воде
   save(() => { for (let k = 0; k < 7; k++) { const x = 80 + k * 160 + Math.sin(t * .7 + k) * 30; ctx.beginPath(); ctx.moveTo(x, WL); ctx.lineTo(x + 60, WL); ctx.lineTo(x + 220, H); ctx.lineTo(x + 120, H); ctx.closePath(); ctx.fillStyle = 'rgba(200,250,255,.06)'; ctx.fill(); } });
   // взвесь
   const r2 = rng(11); for (let k = 0; k < 70; k++) { const x = (r2() * W + t * 8) % W, y = WL + 20 + r2() * (H - WL - 40) + Math.sin(t + k) * 6; circ(x, y, 1 + r2() * 2.4); ctx.fillStyle = 'rgba(220,255,240,.35)'; ctx.fill(); }
+  // головастики и пузырьки со дна
+  for (let k = 0; k < 6; k++) { const ph = t * .9 + k * 1.3, x = (k * 190 + t * 30 * (k % 2 ? 1 : -1) + 2000) % W, y = 1640 + Math.sin(ph) * 40 - k * 12; save(() => { ctx.translate(x, y); ctx.scale(k % 2 ? 1 : -1, 1); circ(0, 0, 9); ctx.fillStyle = '#2a2a24'; ctx.fill(); ctx.beginPath(); ctx.moveTo(-8, 0); ctx.quadraticCurveTo(-18, Math.sin(t * 16 + k) * 6, -28, 0); st(3, '#2a2a24'); }); }
+  bubbles(t, 240, 1790, 6, 41, 60, 30); bubbles(t, 860, 1790, 5, 42, 70, 30);
   // рыбки
   fish((t * 60) % 1300 - 100, 1380, .9, 1, '#e8b04a'); fish(1180 - (t * 45 + 400) % 1300, 1520, .7, -1, '#9ac0d0');
   // дно
@@ -342,7 +350,7 @@ function t7(t) {
   const kd = seg(t, tDoc - .5, tDoc + .1);
   if (kd > 0) { const dx = lerp(1250, 880, eo(kd)); fig(dx, 1800, 1.9, { ...DOC, lwpx: 4, pose: { arm: [[-1.4, -.9], [.2, -.1]], head: .08 * Math.sin(t * 3) }, expr: 'scared', look: [-1, 0] });
     save(() => { ctx.translate(dx - 90, 1190); ctx.rotate(.2); rr(-46, -60, 92, 120, 8); fs('#c8a070', 4, OL2); rr(-38, -46, 76, 98, 4); ctx.fillStyle = '#fff'; ctx.fill(); for (let q = 0; q < 5; q++) { ctx.beginPath(); ctx.moveTo(-28, -30 + q * 18); ctx.lineTo(28, -30 + q * 18); st(3, '#9aa'); } });
-    if (t > tDoc + .3) [0, 1, 2].forEach(q => { const k = seg(t, tDoc + .3 + q * .2, tDoc + .6 + q * .2); if (k > 0) save(() => { ctx.translate(700 + q * 90, 1000 - q * 50); ctx.scale(back(k), back(k)); text('?', 0, 0, 120, '#ffcf6b', { f: 'Russo', w: 400, lw: 10, stroke: OL2 }); }); }); }
+    if (t > tDoc + .3) [0, 1, 2].forEach(q => { const k = seg(t, tDoc + .3 + q * .2, tDoc + .6 + q * .2); if (k > 0) save(() => { ctx.translate(760 + q * 100, 640 - q * 60); ctx.scale(back(k), back(k)); text('?', 0, 0, 120, '#ffcf6b', { f: 'Russo', w: 400, lw: 10, stroke: OL2 }); }); }); }
   if (coma > 0) { ctx.fillStyle = `rgba(0,0,0,${.25 * coma})`; ctx.fillRect(0, 0, W, H); }
   chipTop(coma > .3 ? 'КОМА' : 'СУДОРОГИ', 1, C.red);
   if (t > tFast && t < tDoc) tagF('ВСЕГО ЗА НЕСКОЛЬКО ДНЕЙ', seg(t, tFast, tFast + .3), '#fff', 1720);

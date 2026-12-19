@@ -20,6 +20,8 @@ HLW = ['БОЛЕЗНЕЙ', 'КРУТИМ!', 'АМЁБА,', 'МОЗГ.', 'ОЗЕ�
 HL = "const HL = { " + ", ".join(f"'{w}': 1" for w in HLW) + " };"
 tail = re.sub(r"const HL = \{.*?\};", HL, tail)
 tail = tail.replace("C.lime", "C.toxic")
+tail = tail.replace("window.renderFrame = function (t) {", "window.renderFrame = function (t) {\n  window.__T = t;")
+tail = tail.replace("ctx.save(); SC[i](t); ctx.restore(); }", "ctx.save(); const cz = 1 + .035 * seg(t, START[i], START[i + 1] || DUR); ctx.translate(540, 960); ctx.scale(cz, cz); ctx.translate(-540, -960); SC[i](t); ctx.restore(); }")
 tail = tail.replace('captions(t);\n  progressBar(t);', 'captions3(t);')
 tail = tail.replace("then(() => document.fonts.load('50px Russo'))", "then(() => document.fonts.load('50px Russo')).then(() => document.fonts.load('700 50px Osw'))")
 tail = re.sub(r"// события для звука\nwindow.getCues = function \(\) \{.*?\n\};\n", open('cues_am.js').read(), tail, flags=re.S)
