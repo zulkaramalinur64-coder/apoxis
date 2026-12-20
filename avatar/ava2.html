@@ -1,13 +1,13 @@
-<!DOCTYPE html><html><body style="margin:0;background:#000"><canvas id="c" width="2160" height="2160"></canvas><script>
+<!DOCTYPE html><html><body style="margin:0;background:transparent"><canvas id="c" width="2160" height="2160"></canvas><script>
 const cv = document.getElementById('c'), g = cv.getContext('2d'); g.scale(2, 2);
 const W = 1080, H = 1080;
 const lg = (x0, y0, x1, y1, stops) => { const q = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => q.addColorStop(o, c)); return q; };
 const rg = (x, y, r0, x1, y1, r1, stops) => { const q = g.createRadialGradient(x, y, r0, x1, y1, r1); stops.forEach(([o, c]) => q.addColorStop(o, c)); return q; };
 function shape(pts, fill, rim) { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) { const p = pts[i]; if (p.length === 4) g.quadraticCurveTo(...p); else if (p.length === 6) g.bezierCurveTo(...p); else g.lineTo(...p); } g.closePath(); g.fillStyle = fill; g.fill(); if (rim) { g.save(); g.clip(); g.strokeStyle = rim; g.lineWidth = 14; g.filter = 'blur(6px)'; g.stroke(); g.restore(); } }
 
-g.fillStyle = '#050507'; g.fillRect(0, 0, W, H);
+const NOBG = location.hash === '#nobg'; if (!NOBG) { g.fillStyle = '#050507'; g.fillRect(0, 0, W, H);
 g.fillStyle = rg(560, 560, 50, 560, 600, 640, [[0, 'rgba(255,42,61,0.5)'], [0.45, 'rgba(150,15,30,0.22)'], [1, 'rgba(0,0,0,0)']]); g.fillRect(0, 0, W, H);
-for (let i = 0; i < 60; i++) { const x = (Math.sin(i * 91.7) * 0.5 + 0.5) * W, y = (Math.sin(i * 47.3) * 0.5 + 0.5) * H, r = 1 + (i % 3); g.fillStyle = `rgba(255,${60 + (i % 5) * 25},70,${0.2 + (i % 4) * 0.08})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+for (let i = 0; i < 60; i++) { const x = (Math.sin(i * 91.7) * 0.5 + 0.5) * W, y = (Math.sin(i * 47.3) * 0.5 + 0.5) * H, r = 1 + (i % 3); g.fillStyle = `rgba(255,${60 + (i % 5) * 25},70,${0.2 + (i % 4) * 0.08})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }
 const SH = '#1a1b21', SHL = '#34363f', SHD = '#0a0a0e', SK = '#f4f5f8', SKD = '#c9ccd6', RED = '#ff2a3d';
 function cap(x0, y0, x1, y1, w, glow = true) { g.save(); g.lineCap = 'round'; if (glow) { g.strokeStyle = 'rgba(255,42,61,0.8)'; g.lineWidth = w + 10; g.filter = 'blur(6px)'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.filter = 'none'; }
   const nx = -(y1 - y0), ny = x1 - x0, L = Math.hypot(nx, ny); const q = g.createLinearGradient((x0 + x1) / 2 - nx / L * w / 2, (y0 + y1) / 2 - ny / L * w / 2, (x0 + x1) / 2 + nx / L * w / 2, (y0 + y1) / 2 + ny / L * w / 2);
