@@ -194,17 +194,17 @@ function drawSticks(list, R, t) {
     octx.save(); octx.globalAlpha = ch.alpha === undefined ? 1 : ch.alpha; octx.lineCap = 'round'; octx.lineJoin = 'round';
     const glow = ch.grey > 0.5 ? 'rgba(0,0,0,0)' : (ch.glowCol || (ch.red ? 'rgba(255,70,80,0.5)' : 'rgba(255,255,255,0.28)'));
     const SOFT = !!ch.soft; const sol = SOFT ? ol * 0.38 : ol;
-    octx.shadowColor = glow; octx.shadowBlur = (ch.glowK || 0.3) * k; octx.fillStyle = SOFT ? 'rgba(14,16,24,0.85)' : OLC; octx.strokeStyle = octx.fillStyle; octx.lineWidth = sol * 2;
-    for (const sh of shapes) if (sh.pts) { poly(sh.pts); octx.fill(); octx.stroke(); }
-    octx.beginPath(); octx.arc(P.head.x, P.head.y, rHead + sol, 0, 7); octx.fill(); octx.shadowBlur = 0; octx.shadowColor = 'rgba(0,0,0,0)';
+    octx.shadowColor = glow; octx.shadowBlur = (ch.glowK || 0.3) * k; octx.fillStyle = SOFT ? base : OLC; octx.strokeStyle = octx.fillStyle; octx.lineWidth = sol * 2;
+    for (const sh of shapes) if (sh.pts) { poly(sh.pts); if (SOFT) { octx.fillStyle = sh.col; octx.fill(); } else { octx.fill(); octx.stroke(); } }
+    octx.fillStyle = SOFT ? base : OLC; octx.beginPath(); octx.arc(P.head.x, P.head.y, SOFT ? rHead : rHead + sol, 0, 7); octx.fill(); octx.shadowBlur = 0; octx.shadowColor = 'rgba(0,0,0,0)';
     if (ch.backHair) { octx.save(); ch.backHair(P, rHead, k, ol); octx.restore(); }
     for (const sh of shapes) {
       if (sh.fn) { sh.fn(); continue; }
       if (sh.line) { octx.beginPath(); octx.moveTo(...sh.line[0]); octx.quadraticCurveTo(...sh.line[1], ...sh.line[2]); octx.strokeStyle = 'rgba(10,12,16,0.35)'; octx.lineWidth = sh.w; octx.stroke(); continue; }
-      if (SOFT) { poly(sh.pts); octx.fillStyle = softGrad(sh.pts, sh.col); octx.fill(); octx.strokeStyle = tone(sh.col, -0.42); octx.lineWidth = Math.max(1, ol * 0.32); octx.stroke(); continue; }
+      if (SOFT) { poly(sh.pts); octx.fillStyle = softGrad(sh.pts, sh.col); octx.fill(); continue; }
       poly(sh.pts); octx.strokeStyle = OLC; octx.lineWidth = ol * 2; octx.stroke(); octx.fillStyle = sh.col; octx.fill();
     }
-    if (SOFT) { octx.beginPath(); octx.arc(P.head.x, P.head.y, rHead + sol, 0, 7); octx.fillStyle = 'rgba(14,16,24,0.85)'; octx.fill();
+    if (SOFT) {
       const hg = octx.createRadialGradient(P.head.x - rHead * 0.35, P.head.y - rHead * 0.4, rHead * 0.1, P.head.x, P.head.y, rHead * 1.05); hg.addColorStop(0, tone(base, 0.25)); hg.addColorStop(0.6, base); hg.addColorStop(1, tone(base, -0.22));
       octx.beginPath(); octx.arc(P.head.x, P.head.y, rHead, 0, 7); octx.fillStyle = hg; octx.fill(); }
     else { octx.beginPath(); octx.arc(P.head.x, P.head.y, rHead + ol, 0, 7); octx.fillStyle = DARK; octx.fill();

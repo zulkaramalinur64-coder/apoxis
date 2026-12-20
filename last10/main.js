@@ -194,17 +194,17 @@ function drawSticks(list, R, t) {
     octx.save(); octx.globalAlpha = ch.alpha === undefined ? 1 : ch.alpha; octx.lineCap = 'round'; octx.lineJoin = 'round';
     const glow = ch.grey > 0.5 ? 'rgba(0,0,0,0)' : (ch.glowCol || (ch.red ? 'rgba(255,70,80,0.5)' : 'rgba(255,255,255,0.28)'));
     const SOFT = !!ch.soft; const sol = SOFT ? ol * 0.38 : ol;
-    octx.shadowColor = glow; octx.shadowBlur = (ch.glowK || 0.3) * k; octx.fillStyle = SOFT ? 'rgba(14,16,24,0.85)' : OLC; octx.strokeStyle = octx.fillStyle; octx.lineWidth = sol * 2;
-    for (const sh of shapes) if (sh.pts) { poly(sh.pts); octx.fill(); octx.stroke(); }
-    octx.beginPath(); octx.arc(P.head.x, P.head.y, rHead + sol, 0, 7); octx.fill(); octx.shadowBlur = 0; octx.shadowColor = 'rgba(0,0,0,0)';
+    octx.shadowColor = glow; octx.shadowBlur = (ch.glowK || 0.3) * k; octx.fillStyle = SOFT ? base : OLC; octx.strokeStyle = octx.fillStyle; octx.lineWidth = sol * 2;
+    for (const sh of shapes) if (sh.pts) { poly(sh.pts); if (SOFT) { octx.fillStyle = sh.col; octx.fill(); } else { octx.fill(); octx.stroke(); } }
+    octx.fillStyle = SOFT ? base : OLC; octx.beginPath(); octx.arc(P.head.x, P.head.y, SOFT ? rHead : rHead + sol, 0, 7); octx.fill(); octx.shadowBlur = 0; octx.shadowColor = 'rgba(0,0,0,0)';
     if (ch.backHair) { octx.save(); ch.backHair(P, rHead, k, ol); octx.restore(); }
     for (const sh of shapes) {
       if (sh.fn) { sh.fn(); continue; }
       if (sh.line) { octx.beginPath(); octx.moveTo(...sh.line[0]); octx.quadraticCurveTo(...sh.line[1], ...sh.line[2]); octx.strokeStyle = 'rgba(10,12,16,0.35)'; octx.lineWidth = sh.w; octx.stroke(); continue; }
-      if (SOFT) { poly(sh.pts); octx.fillStyle = softGrad(sh.pts, sh.col); octx.fill(); octx.strokeStyle = tone(sh.col, -0.42); octx.lineWidth = Math.max(1, ol * 0.32); octx.stroke(); continue; }
+      if (SOFT) { poly(sh.pts); octx.fillStyle = softGrad(sh.pts, sh.col); octx.fill(); continue; }
       poly(sh.pts); octx.strokeStyle = OLC; octx.lineWidth = ol * 2; octx.stroke(); octx.fillStyle = sh.col; octx.fill();
     }
-    if (SOFT) { octx.beginPath(); octx.arc(P.head.x, P.head.y, rHead + sol, 0, 7); octx.fillStyle = 'rgba(14,16,24,0.85)'; octx.fill();
+    if (SOFT) {
       const hg = octx.createRadialGradient(P.head.x - rHead * 0.35, P.head.y - rHead * 0.4, rHead * 0.1, P.head.x, P.head.y, rHead * 1.05); hg.addColorStop(0, tone(base, 0.25)); hg.addColorStop(0.6, base); hg.addColorStop(1, tone(base, -0.22));
       octx.beginPath(); octx.arc(P.head.x, P.head.y, rHead, 0, 7); octx.fillStyle = hg; octx.fill(); }
     else { octx.beginPath(); octx.arc(P.head.x, P.head.y, rHead + ol, 0, 7); octx.fillStyle = DARK; octx.fill();
@@ -573,14 +573,14 @@ function drawDress(c, P, k, ol) { faceInfo(c, P, k); const o = c.o, N = P.neck, 
   if (front) {
     if (o.hood) { octx.strokeStyle = o.str; octx.lineWidth = 0.014 * k; for (const sg of [-1, 1]) { const a = at(0.04, sh + sg * hw), b = at(0.3, sh + sg * hw * 1.2); octx.beginPath(); octx.moveTo(...a); octx.lineTo(...b); octx.stroke(); octx.fillStyle = o.str; octx.beginPath(); octx.arc(b[0], b[1], 0.012 * k, 0, 7); octx.fill(); }
       octx.strokeStyle = 'rgba(0,0,0,.45)'; octx.lineWidth = 0.012 * k; const pw = 0.09 * k * (1 - 0.4 * Math.abs(sd)); octx.beginPath(); octx.moveTo(...at(0.62, sh - pw)); octx.lineTo(...at(0.6, sh + pw)); octx.lineTo(...at(0.88, sh + pw * 1.1)); octx.lineTo(...at(0.88, sh - pw * 1.1)); octx.closePath(); octx.stroke(); }
-    if (o.bib) { const ang = Math.atan2(uy, ux) - Math.PI / 2, [cx, cy] = at(0.48, sh * 1.5); const bw = 0.17 * k * (1 - 0.45 * Math.abs(sd)); octx.save(); octx.translate(cx, cy); octx.rotate(ang); octx.fillStyle = '#f6f6f2'; octx.strokeStyle = DARK; octx.lineWidth = ol * 0.6; octx.beginPath(); octx.roundRect(-bw / 2, -0.065 * k, bw, 0.13 * k, 0.012 * k); octx.fill(); octx.stroke();
+    if (o.bib && Math.abs(sd) < 0.78) { const ang = Math.atan2(uy, ux) - Math.PI / 2, [cx, cy] = at(0.48, sh * 1.5); const bw = 0.17 * k * (1 - 0.25 * Math.abs(sd)); octx.save(); octx.translate(cx, cy); octx.rotate(ang); octx.fillStyle = '#f6f6f2'; octx.strokeStyle = DARK; octx.lineWidth = ol * 0.6; octx.beginPath(); octx.roundRect(-bw / 2, -0.065 * k, bw, 0.13 * k, 0.012 * k); octx.fill(); if (!c.soft) octx.stroke();
       octx.fillStyle = '#111'; octx.font = `900 ${Math.round(0.1 * k)}px Inter, sans-serif`; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(o.bib, 0, 0.006 * k); octx.restore(); }
     if (o.jacket) { octx.strokeStyle = '#f2f2f2'; octx.lineWidth = 0.02 * k; octx.beginPath(); octx.moveTo(...at(0.02, sh)); octx.lineTo(...at(0.95, sh)); octx.stroke(); }
     if (o.tee) { octx.strokeStyle = 'rgba(0,0,0,.5)'; octx.lineWidth = 0.014 * k; octx.beginPath(); octx.moveTo(...at(0.0, sh - 0.05 * k)); octx.quadraticCurveTo(...at(0.12, sh), ...at(0.0, sh + 0.05 * k)); octx.stroke(); }
     if (c.chain > 0.01) { octx.globalAlpha = c.chain; octx.strokeStyle = '#ffd24a'; octx.shadowColor = '#ffc040'; octx.shadowBlur = 0.15 * k; octx.lineWidth = 0.02 * k; octx.beginPath(); octx.moveTo(...at(0.02, sh - 0.07 * k)); octx.quadraticCurveTo(...at(0.42, sh), ...at(0.02, sh + 0.07 * k)); octx.stroke(); octx.fillStyle = '#ffe07a'; const [mx, my] = at(0.3, sh); octx.beginPath(); octx.arc(mx, my, 0.03 * k, 0, 7); octx.fill(); octx.shadowBlur = 0; octx.globalAlpha = 1; } }
   octx.restore(); }
 function drawHair(c, P, r, ol) { const o = c.o; if (!o || !o.hair) return; const H0 = P.head, sd = c._side || 0, away = c._away > 0.55, t = T_; const HC = o.hairCol || '#1b1520';
-  const x = H0.x, y = H0.y - (c.hb || 0) * r; const HL = tone(HC, 0.35), HD = tone(HC, -0.45), HO = c.soft ? tone(HC, -0.6) : DARK, OW = c.soft ? Math.max(1, ol * 0.4) : ol; const sw = c.hsw || 0;
+  const x = H0.x, y = H0.y - (c.hb || 0) * r; const HL = tone(HC, 0.35), HD = tone(HC, -0.45), HO = c.soft ? 'rgba(0,0,0,0)' : DARK, OW = c.soft ? 0.01 : ol; const sw = c.hsw || 0;
   octx.save(); octx.lineJoin = 'round'; octx.lineCap = 'round';
   const yF = -0.36, yB = away ? 0.55 : -0.36 + 0.55 * Math.abs(sd); const yL = sd > 0 ? yB : yF, yR = sd > 0 ? yF : (sd < 0 ? yB : yF);
   const capPath = (lo = 0) => { octx.beginPath(); octx.moveTo(x - r * 1.3, y + (yL + lo) * r); octx.quadraticCurveTo(x, y + (Math.min(yL, yR) + lo) * r - r * 0.12, x + r * 1.3, y + (yR + lo) * r); octx.lineTo(x + r * 1.3, y - r * 1.5); octx.lineTo(x - r * 1.3, y - r * 1.5); octx.closePath(); };
@@ -593,6 +593,16 @@ function drawHair(c, P, r, ol) { const o = c.o; if (!o || !o.hair) return; const
     for (const [bx2, by, br] of B) { const g = octx.createRadialGradient(bx2 - br * 0.35, by - br * 0.4, br * 0.1, bx2, by, br); g.addColorStop(0, HL); g.addColorStop(0.55, HC); g.addColorStop(1, HD); octx.fillStyle = g; octx.beginPath(); octx.arc(bx2, by, br, 0, 7); octx.fill(); }
     cover(); octx.lineWidth = Math.max(1, r * 0.04); B.forEach(([bx2, by, br], j) => { octx.strokeStyle = j % 2 ? HL : HD; octx.beginPath(); octx.arc(bx2 + br * 0.05, by + br * 0.05, br * 0.5, 0.5 + j, 0.5 + j + 3.6); octx.stroke(); octx.strokeStyle = HL; octx.beginPath(); octx.arc(bx2 - br * 0.1, by - br * 0.1, br * 0.22, 3.3 + j, 3.3 + j + 2.8); octx.stroke(); });
     octx.fillStyle = 'rgba(255,255,255,.35)'; for (let j = 0; j < 4; j++) { const [bx2, by, br] = B[13 + j] || B[j]; octx.beginPath(); octx.ellipse(bx2 - br * 0.35, by - br * 0.45, br * 0.22, br * 0.12, -0.6, 0, 7); octx.fill(); } }
+  if (o.hair === 'swept') { const top = y - r * 1.2, wob = sw * r * 0.6, dir = sd < -0.15 ? -1 : 1, hl = Math.min(yL, yR);
+    const mass = () => { octx.beginPath(); octx.moveTo(x - r * 1.03, y + (yL + 0.08) * r); octx.bezierCurveTo(x - r * 1.22, y - r * 0.95, x - r * 0.65, top - r * 0.14, x + wob * 0.3, top); octx.bezierCurveTo(x + r * 0.68, top - r * 0.12, x + r * 1.22, y - r * 0.95, x + r * 1.03, y + (yR + 0.08) * r);
+      octx.quadraticCurveTo(x + r * 0.5, y + (yR - 0.02) * r, x, y + (hl - 0.06) * r); octx.quadraticCurveTo(x - r * 0.5, y + (yL - 0.02) * r, x - r * 1.03, y + (yL + 0.08) * r); octx.closePath(); };
+    mass(); const g = octx.createLinearGradient(x - r * 0.8, top, x + r * 0.9, y); g.addColorStop(0, HL); g.addColorStop(0.45, HC); g.addColorStop(1, HD); octx.fillStyle = g; octx.fill();
+    if (!away) { for (let j = 0; j < 8; j++) { const u = j / 7, a = Math.PI * (1.12 + 0.76 * u); const rx = x + Math.cos(a) * r * 0.95, ry = y + Math.sin(a) * r * 1.05; const tx = rx + dir * r * (0.28 + 0.1 * rnd(j)) + wob, ty = y + (hl + 0.12 + 0.12 * Math.sin(u * 3.1)) * r - (c.hb || 0) * r * 0.5;
+        const w = r * 0.2; const gg = octx.createLinearGradient(rx, ry, tx, ty); gg.addColorStop(0, j % 2 ? HC : HL); gg.addColorStop(1, HD); octx.fillStyle = gg; octx.beginPath(); octx.moveTo(rx - w, ry); octx.quadraticCurveTo(rx - w * 0.6 + dir * r * 0.05, (ry + ty) / 2, tx, ty); octx.quadraticCurveTo(rx + w + dir * r * 0.2, (ry + ty) / 2 - r * 0.05, rx + w, ry); octx.closePath(); octx.fill(); }
+      if (Math.abs(sd) < 0.5) for (const e of [-1, 1]) { const sx = x + e * r * 0.93; octx.fillStyle = HD; octx.beginPath(); octx.moveTo(sx - e * r * 0.02, y - r * 0.45); octx.quadraticCurveTo(sx + e * r * 0.08, y - r * 0.05, sx - e * r * 0.02, y + r * 0.12); octx.quadraticCurveTo(sx - e * r * 0.12, y - r * 0.1, sx - e * r * 0.14, y - r * 0.45); octx.fill(); } }
+    octx.save(); mass(); octx.clip(); octx.lineWidth = Math.max(1, r * 0.018);
+    for (let j = 0; j < 14; j++) { const u = j / 13, sx0 = x - r * 1.0 + u * r * 2.0; octx.strokeStyle = j % 3 ? HD : HL; octx.globalAlpha = j % 3 ? 0.28 : 0.35; octx.beginPath(); octx.moveTo(sx0 - dir * r * 0.3, top - r * 0.1); octx.quadraticCurveTo(sx0 + dir * r * 0.05 + wob * 0.5, y - r * 0.75, sx0 + dir * r * 0.3 + wob, y + hl * r + r * 0.1); octx.stroke(); }
+    octx.globalAlpha = 0.16; octx.strokeStyle = '#ffffff'; octx.lineWidth = r * 0.12; octx.beginPath(); octx.arc(x - dir * r * 0.1, y - r * 0.25, r * 0.82, Math.PI * (dir > 0 ? 1.25 : 1.5), Math.PI * (dir > 0 ? 1.5 : 1.75)); octx.stroke(); octx.restore(); }
   if (o.hair === 'spikes') { for (const row of [0, 1]) { const n = 7 + row; for (let j = 0; j < n; j++) { const a = Math.PI + 0.22 + (Math.PI - 0.44) * (j + 0.5 * row) / (n - 1 + 0.5 * row); const L = r * (row ? 1.38 : 1.55) + r * 0.08 * Math.sin(j * 2.1); const wob = (sw + 0.06 * Math.sin(t * 9 + j)) * r;
         const bx1 = x + Math.cos(a - 0.2) * r * 0.9, by1 = y + Math.sin(a - 0.2) * r * 0.9, bx3 = x + Math.cos(a + 0.2) * r * 0.9, by3 = y + Math.sin(a + 0.2) * r * 0.9, tx = x + Math.cos(a) * L - sd * r * 0.3 + wob, ty = y + Math.sin(a) * L - r * 0.05;
         octx.beginPath(); octx.moveTo(bx1, by1); octx.quadraticCurveTo((bx1 + tx) / 2 - r * 0.05, (by1 + ty) / 2, tx, ty); octx.quadraticCurveTo((bx3 + tx) / 2 + r * 0.05, (by3 + ty) / 2, bx3, by3); octx.closePath();
@@ -617,7 +627,7 @@ function drawFace(c, P, r, ol) { if (c._away > 0.5 || c.noFace) return; const H0
     octx.fillStyle = 'rgba(255,255,255,.5)'; octx.fillRect(fx - sp - r * 0.14, ey - r * 0.1, r * 0.08, r * 0.06); octx.fillRect(fx + sp - r * 0.12, ey - r * 0.1, r * 0.08, r * 0.06); }
   else for (const e of [-1, 1]) { const far = e * (sd || 1) < 0 && Math.abs(sd) > 0.15; const wsc = far ? 1 - 0.4 * Math.abs(sd) : 1; const ex = fx + e * sp, ey = fy - r * 0.1;
     const rx = r * 0.15 * wsc, ry = r * 0.19 * (m === 'sleepy' ? 0.4 : m === 'det' || m === 'strain' || m === 'smirk' ? 0.8 : m === 'shock' ? 1.2 : m === 'yell' ? 0.65 : 1);
-    octx.fillStyle = '#ffffff'; octx.strokeStyle = DARK; octx.lineWidth = ol * 0.55; octx.beginPath(); octx.ellipse(ex, ey, rx, ry, 0, 0, 7); octx.fill(); octx.stroke();
+    octx.fillStyle = '#ffffff'; octx.strokeStyle = c.soft ? 'rgba(60,40,40,.55)' : DARK; octx.lineWidth = c.soft ? Math.max(1, r * 0.03) : ol * 0.55; octx.beginPath(); octx.ellipse(ex, ey, rx, ry, 0, 0, 7); octx.fill(); octx.stroke();
     octx.save(); octx.beginPath(); octx.ellipse(ex, ey, rx, ry, 0, 0, 7); octx.clip(); const pr = m === 'shock' ? 0.07 : 0.1; const ix = ex + gx * rx * 0.42, iy = ey + gy * ry * 0.4; const ig = octx.createRadialGradient(ix, iy, 0, ix, iy, r * pr); ig.addColorStop(0, tone(c.o.eye || '#5a3a22', 0.3)); ig.addColorStop(1, c.o.eye || '#5a3a22'); octx.fillStyle = ig; octx.beginPath(); octx.arc(ix, iy, r * pr, 0, 7); octx.fill();
     octx.fillStyle = DARK; octx.beginPath(); octx.arc(ix, iy, r * pr * 0.5, 0, 7); octx.fill(); octx.fillStyle = '#fff'; octx.beginPath(); octx.arc(ix - r * 0.03, iy - r * 0.035, r * 0.028, 0, 7); octx.fill(); octx.fillStyle = 'rgba(0,0,0,.12)'; octx.fillRect(ex - rx, ey - ry, rx * 2, ry * 0.35); octx.restore();
     octx.strokeStyle = DARK; octx.lineWidth = r * 0.05; octx.beginPath(); octx.ellipse(ex, ey, rx, ry, 0, Math.PI * 1.08, Math.PI * 1.92); octx.stroke();
@@ -699,9 +709,9 @@ function waveFlags(t) { for (const F of FLAGS) { const a = F.g.attributes.positi
 // ---------- runners ----------
 const HER = makeChar(false), GE = makeChar(false), ID = makeChar(false); ALL = [HER, GE, ID];
 for (const c of ALL) { c.root.scale.setScalar(CSR); c.sz = CSR; setBulk(c, 0.1); }
-dressUp(HER, { top: '#14a7b0', tank: true, trim: '#e8fbff', shorts: '#23262f', shoe: '#f4f6f8', stripe: '#14a7b0', sock: '#ffffff', wrist: '#3fd8de', bib: '1', hair: 'curly', hairCol: '#241a20', band: '#3fd8de', eye: '#3a2a1a' });
-dressUp(GE, { top: '#e8b31c', tank: true, trim: '#ffffff', shorts: '#5a2cc8', shoe: '#ffd23a', stripe: '#5a2cc8', sock: '#ffffff', bib: '7', hair: 'spikes', hairCol: '#f0c04a', eye: '#3a7ad8' });
-dressUp(ID, { top: '#d8452a', tank: true, trim: '#ffd0c0', shorts: '#1d2a5a', shoe: '#f2f2f2', stripe: '#d8452a', sock: '#d8452a', bib: '3', hair: 'long', hairCol: '#5a321c', tie: '#ffd23a', eye: '#4a8a3a' });
+dressUp(HER, { top: '#14a7b0', sl: '#14a7b0', sl2: '#0f8f98', pants: '#23262f', shoe: '#f4f6f8', stripe: '#14a7b0', wrist: '#3fd8de', bib: '1', hair: 'swept', hairCol: '#3a2418', band: '#3fd8de', eye: '#3a2a1a' });
+dressUp(GE, { top: '#e8b31c', sl: '#e8b31c', sl2: '#d09a10', pants: '#5a2cc8', shoe: '#ffd23a', stripe: '#5a2cc8', bib: '7', hair: 'spikes', hairCol: '#f0c04a', eye: '#3a7ad8' });
+dressUp(ID, { top: '#d8452a', sl: '#d8452a', sl2: '#b8371f', pants: '#1d2a5a', shoe: '#f2f2f2', stripe: '#d8452a', bib: '3', hair: 'long', hairCol: '#5a321c', tie: '#ffd23a', eye: '#4a8a3a' });
 const PHOT = [0, 1, 2].map(j => { const c = makeChar(false); c.root.scale.setScalar(CSR); c.sz = CSR; setBulk(c, 0.15); dressUp(c, [{ top: '#2a2d36', sl: '#2a2d36', pants: '#4a4f5a', shoe: '#1a1a1e', hair: 'buzz', hairCol: '#2a2020', eye: '#3a2a1a' }, { top: '#6a7a3a', sl: '#6a7a3a', pants: '#2a2a30', shoe: '#5a3a24', hair: 'bun', hairCol: '#c87a3a', eye: '#2a6a8a' }, { top: '#1d3a6a', sl: '#1d3a6a', pants: '#2a2a30', shoe: '#f0f0f0', hair: 'curly', hairCol: '#e0e0e0', eye: '#3a2a1a' }][j]); c.soft = true; c.cam = true; c.glowCol = 'rgba(0,0,0,0)'; return c; });
 ALL.push(...PHOT);
 for (const c of ALL) c.soft = true;

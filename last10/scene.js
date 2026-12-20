@@ -45,9 +45,9 @@ function waveFlags(t) { for (const F of FLAGS) { const a = F.g.attributes.positi
 // ---------- runners ----------
 const HER = makeChar(false), GE = makeChar(false), ID = makeChar(false); ALL = [HER, GE, ID];
 for (const c of ALL) { c.root.scale.setScalar(CSR); c.sz = CSR; setBulk(c, 0.1); }
-dressUp(HER, { top: '#14a7b0', tank: true, trim: '#e8fbff', shorts: '#23262f', shoe: '#f4f6f8', stripe: '#14a7b0', sock: '#ffffff', wrist: '#3fd8de', bib: '1', hair: 'curly', hairCol: '#241a20', band: '#3fd8de', eye: '#3a2a1a' });
-dressUp(GE, { top: '#e8b31c', tank: true, trim: '#ffffff', shorts: '#5a2cc8', shoe: '#ffd23a', stripe: '#5a2cc8', sock: '#ffffff', bib: '7', hair: 'spikes', hairCol: '#f0c04a', eye: '#3a7ad8' });
-dressUp(ID, { top: '#d8452a', tank: true, trim: '#ffd0c0', shorts: '#1d2a5a', shoe: '#f2f2f2', stripe: '#d8452a', sock: '#d8452a', bib: '3', hair: 'long', hairCol: '#5a321c', tie: '#ffd23a', eye: '#4a8a3a' });
+dressUp(HER, { top: '#14a7b0', sl: '#14a7b0', sl2: '#0f8f98', pants: '#23262f', shoe: '#f4f6f8', stripe: '#14a7b0', wrist: '#3fd8de', bib: '1', hair: 'swept', hairCol: '#3a2418', band: '#3fd8de', eye: '#3a2a1a' });
+dressUp(GE, { top: '#e8b31c', sl: '#e8b31c', sl2: '#d09a10', pants: '#5a2cc8', shoe: '#ffd23a', stripe: '#5a2cc8', bib: '7', hair: 'spikes', hairCol: '#f0c04a', eye: '#3a7ad8' });
+dressUp(ID, { top: '#d8452a', sl: '#d8452a', sl2: '#b8371f', pants: '#1d2a5a', shoe: '#f2f2f2', stripe: '#d8452a', bib: '3', hair: 'long', hairCol: '#5a321c', tie: '#ffd23a', eye: '#4a8a3a' });
 const PHOT = [0, 1, 2].map(j => { const c = makeChar(false); c.root.scale.setScalar(CSR); c.sz = CSR; setBulk(c, 0.15); dressUp(c, [{ top: '#2a2d36', sl: '#2a2d36', pants: '#4a4f5a', shoe: '#1a1a1e', hair: 'buzz', hairCol: '#2a2020', eye: '#3a2a1a' }, { top: '#6a7a3a', sl: '#6a7a3a', pants: '#2a2a30', shoe: '#5a3a24', hair: 'bun', hairCol: '#c87a3a', eye: '#2a6a8a' }, { top: '#1d3a6a', sl: '#1d3a6a', pants: '#2a2a30', shoe: '#f0f0f0', hair: 'curly', hairCol: '#e0e0e0', eye: '#3a2a1a' }][j]); c.soft = true; c.cam = true; c.glowCol = 'rgba(0,0,0,0)'; return c; });
 ALL.push(...PHOT);
 for (const c of ALL) c.soft = true;
