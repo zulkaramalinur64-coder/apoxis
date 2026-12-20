@@ -17,9 +17,9 @@ shape(torso, SH); g.restore();
 function cap(x0, y0, x1, y1, w) { g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(255,42,61,0.85)'; g.lineWidth = w + 10; g.filter = 'blur(6px)'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.filter = 'none';
   const nx = -(y1 - y0), ny = x1 - x0, L = Math.hypot(nx, ny); const q = g.createLinearGradient((x0 + x1) / 2 - nx / L * w / 2, (y0 + y1) / 2 - ny / L * w / 2, (x0 + x1) / 2 + nx / L * w / 2, (y0 + y1) / 2 + ny / L * w / 2);
   q.addColorStop(0, SHD); q.addColorStop(0.35, SHL); q.addColorStop(0.6, SH); q.addColorStop(1, SHD); g.strokeStyle = q; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore(); }
-cap(275, 620, 185, 835, 135); 
+cap(270, 625, 215, 880, 138); 
 g.fillStyle = rg(215, 700, 5, 215, 710, 70, [[0, 'rgba(130,138,160,0.45)'], [1, 'rgba(0,0,0,0)']]); g.beginPath(); g.ellipse(218, 715, 45, 80, 0.4, 0, 7); g.fill();
-cap(835, 660, 905, 885, 150); 
+cap(815, 640, 870, 890, 145); 
 g.save(); g.fillStyle = lg(700, 500, 930, 740, [[0, SHL], [0.5, SH], [1, SHD]]); g.shadowColor = 'rgba(255,42,61,0.8)'; g.shadowBlur = 25; g.beginPath(); g.ellipse(800, 610, 115, 105, -0.3, 0, 7); g.fill(); g.restore();
 g.fillStyle = rg(780, 570, 10, 800, 600, 120, [[0, 'rgba(140,148,170,0.55)'], [1, 'rgba(0,0,0,0)']]); g.beginPath(); g.ellipse(805, 600, 100, 90, -0.3, 0, 7); g.fill();
 g.save(); g.fillStyle = lg(180, 540, 360, 720, [[0, SHL], [1, SHD]]); g.shadowColor = 'rgba(255,42,61,0.8)'; g.shadowBlur = 25; g.beginPath(); g.ellipse(275, 615, 100, 95, 0.3, 0, 7); g.fill(); g.restore();
@@ -33,9 +33,9 @@ for (const [cx, s] of [[420, -1], [640, 1]]) { g.fillStyle = rg(cx - 40, 610, 10
 for (let r = 0; r < 3; r++) for (const s of [-1, 1]) { const x = 530 + s * 62, y = 800 + r * 95; g.fillStyle = rg(x - 10, y - 15, 5, x, y, 70, [[0, 'rgba(100,108,130,0.45)'], [1, 'rgba(0,0,0,0)']]); g.beginPath(); g.ellipse(x, y, 58, 42, 0, 0, 7); g.fill(); }
 g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 8; g.filter = 'blur(4px)'; g.beginPath(); g.moveTo(532, 560); g.lineTo(530, 1080); g.stroke(); g.filter = 'none';
 // chest logo: D > M
-g.font = '900 54px Inter, Arial Black, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ff2a3d'; g.shadowColor = 'rgba(255,42,61,0.9)'; g.shadowBlur = 18; g.fillText('D>M', 645, 640); g.shadowBlur = 0;
+g.font = '900 54px Inter, Arial Black, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ff2a3d'; g.shadowColor = 'rgba(255,42,61,0.9)'; g.shadowBlur = 18; g.fillText('D>M', 540, 660); g.shadowBlur = 0;
 g.restore();
-cap(185, 835, 290, 505, 118); cap(905, 885, 710, 965, 125);
+cap(228, 875, 350, 560, 122); cap(860, 885, 735, 575, 122);
 // collar
 shape([[430, 505], [480, 560, 540, 566], [600, 560, 650, 503], [640, 530, 540, 540], [440, 530, 430, 505]], '#ff2a3d');
 // neck
@@ -55,7 +55,7 @@ function fist(cx, cy, s, rot) { g.save(); g.translate(cx, cy); g.rotate(rot); g.
   // knuckle wrap
   g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.roundRect(-85, -15, 60, 50, 18); g.fill(); g.strokeStyle = 'rgba(150,156,172,0.7)'; g.lineWidth = 4; g.beginPath(); g.moveTo(-82, 5); g.lineTo(-30, 10); g.stroke();
   g.restore(); }
-fist(295, 400, 0.95, 0.12); fist(660, 960, 0.95, -0.2);
+
 // head
 const hx = 540, hy = 270, R = 185;
 g.save(); g.shadowColor = 'rgba(255,255,255,0.55)'; g.shadowBlur = 50; g.fillStyle = SK; g.beginPath(); g.arc(hx, hy, R, 0, 7); g.fill(); g.restore();
@@ -101,5 +101,6 @@ g.strokeStyle = 'rgba(120,110,125,0.6)'; g.lineWidth = 6; g.beginPath(); g.moveT
 for (const e of [-1, 1]) { g.fillStyle = 'rgba(255,120,130,0.25)'; g.beginPath(); g.ellipse(hx + e * 105, ey + 55, 32, 16, 0, 0, 7); g.fill(); }
 g.strokeStyle = '#2a1616'; g.lineWidth = 9; g.beginPath(); g.moveTo(hx - 45, ey + 100); g.quadraticCurveTo(hx + 5, ey + 112, hx + 52, ey + 92); g.stroke();
 g.strokeStyle = 'rgba(42,22,22,0.5)'; g.lineWidth = 5; g.beginPath(); g.moveTo(hx + 50, ey + 92); g.lineTo(hx + 60, ey + 84); g.stroke();
+fist(370, 445, 1.0, 0.28); fist(715, 460, 0.98, -0.28);
 window.done = true;
 </script></body></html>
