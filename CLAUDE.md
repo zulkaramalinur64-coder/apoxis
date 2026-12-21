@@ -120,4 +120,5 @@ Do not send the other versions (YouTube hard / no-sound / TikTok hard) unless as
 
 ## Latest prefs (stairs-style videos, slice24)
 - Audio: **footsteps only** (walking/running/paws), no music, no comic SFX. The user adds music themselves.
-- YouTube cover = **the channel's best-performing style (PATIENCE, 32k)**: one big glowing hero object in the centre, both characters BIG around it (cropped at the knees is fine), dark warm background, one huge italic gradient word on top (InterDisplay-BlackItalic, gold→orange, dark outline, glow). See `slice24/cover2.py` + `cover=3&clean=1&s=2&cv=...`.
+- YouTube cover = **a separate 3D illustration, not a video frame**, in the style of the channel's best thumbnails (PATIENCE, 32k): smooth glossy white 3D stickmen with headbands and angry faces, one big glowing gold hero object in the centre that they fight over, light rays + embers, black background, glossy floor. Title in slanted Anton (`npm pack @fontsource/anton`): small white line + huge cyan gradient line. Everything inside y 240-1680.
+  Template: `slice24/cover3d/` (`scene.frag` SDF scene, `node shoot.js 2160 3840 c.png`, same with `1` at the end for the mask, then `post.py c.png i.png anton.woff out.jpg`; about 20 s in total).
