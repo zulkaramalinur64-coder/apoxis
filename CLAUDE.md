@@ -120,4 +120,4 @@ Do not send the other versions (YouTube hard / no-sound / TikTok hard) unless as
 
 ## Latest prefs (stairs-style videos, slice24)
 - Audio: **footsteps only** (walking/running/paws), no music, no comic SFX. The user adds music themselves.
-- YouTube cover must be **clickbait-style**: a big question title (white + red line), "VS" between the faces, a red circle + arrow + "??" on the twist character. See `slice24/cover.py` and the `cover=1` scene flag.
+- YouTube cover = **a wide scene frame like the viral "CLEAN UP!" cover**: the whole staircase from a high front-left angle, all characters with their name tags, a speech bubble, comic pops (SLIP!/HA HA). No big title text, no circles or arrows. See `slice24` `cover=2&cv=...` (camera override) at t=4.65.
