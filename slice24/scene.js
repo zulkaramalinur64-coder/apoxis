@@ -108,13 +108,14 @@ function placeAll(t) {
   if (t > 21.4 && t < T_POINT) { BB.mood = 'shock'; LB.mood = 'shock'; }
   if (t > T_POINT) { BB.mood = 'yell'; LB.mood = 'yell'; }
   // mom: bottom at the start, then out of the door at the end
-  if (t < 3.8) { const w = prog(t, 2.7, 3.8); MOM.mood = 'yell'; MOM.tag = 'MOM'; MOM.tagCol = '#ff7aa8';
-    if (w <= 0) runAt(MOM, -3.0, ZM, YELLP(t), nrm3([1, 0, -0.5]), 0); else { const p = walkPose(t * 9); runAt(MOM, -3.0 - 2.5 * w, ZM + 1.0 * w, p, nrm3([-1, 0, 0.6]), 0); } }
+  if (t < 3.8 || COVER2) { const w = COVER2 ? 0 : prog(t, 2.7, 3.8); MOM.mood = 'yell'; MOM.tag = 'MOM'; MOM.tagCol = '#ff7aa8';
+    if (COVER2) runAt(MOM, -1.3, ZM + 0.9, YELLP(t), nrm3([0.75, 0, 0.65]), 0); else if (w <= 0) runAt(MOM, -3.0, ZM, YELLP(t), nrm3([1, 0, -0.5]), 0); else { const p = walkPose(t * 9); runAt(MOM, -3.0 - 2.5 * w, ZM + 1.0 * w, p, nrm3([-1, 0, 0.6]), 0); } }
   else if (t > T_DOOR + 0.3) { const u = ease(prog(t, T_DOOR + 0.3, T_DOOR + 1.2)); MOM.tag = 'MOM'; MOM.tagCol = '#ff7aa8'; MOM.mood = 'yell';
     runAt(MOM, lerp(TOPX + 5.6, TOPX + 4.3, u), DOORZ, u < 1 ? walkPose(t * 9) : HIPS(t), [-1, 0, 0], TOPY2); }
 }
 // dog (2D, reference-style white with an outline)
-const COVER = qs.get('cover') === '1';
+const COVER = qs.get('cover') === '1', COVER2 = qs.get('cover') === '2';
+const CV2 = () => { const v = (qs.get('cv') || '-3,9,12,4,3.5,0,60').split(',').map(Number); return { cp: v.slice(0, 3), look: v.slice(3, 6), fov: v[6] }; };
 function dogState(t) {
   if (COVER) return { x: TABX - 1.0, y: TOPY2, z: ZM - 0.6, f: [0.2, 1], st: 'sit' };
   if (t < 1.0) return { x: xOf(0) - 0.3, y: 0, z: ZD, f: [1, 0], st: 'sit' };
@@ -184,7 +185,7 @@ function drawProps(t) {
   if (t < T_OUCH + 0.1) prop(xOf(5.6) + 0.2, yOf(5.6) + 1.2, ZB - 0.3, xOf(BRKS), yOf(BRKS) + 0.04, ZL, T_BRK, T_BRK + 0.5, 'brick');
 }
 // comic text / bubbles
-function pop(s, x, y, z, t0, t1, col, size = 46, rot = -0.1, dy = 0) { if (t < t0 || t > t1 || CLEAN) return; const q = scrW(x, y, z); if (q.z > 1) return; const d = T_ - t0, sc = 1 + 0.6 * Math.exp(-d * 9);
+function pop(s, x, y, z, t0, t1, col, size = 46, rot = -0.1, dy = 0) { if (t < t0 || t > t1 || CLEAN) return; const q = scrW(x, y + (COVER2 ? 0.32 : 0), z); if (q.z > 1) return; const d = T_ - t0, sc = 1 + 0.6 * Math.exp(-d * 9);
   octx.save(); octx.globalAlpha = 1 - prog(T_, t1 - 0.2, t1); octx.translate(q.x, q.y - dy); octx.rotate(rot); octx.scale(sc, sc); octx.font = `900 ${size}px Inter, sans-serif`; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.lineJoin = 'round'; octx.lineWidth = 9; octx.strokeStyle = '#111'; octx.strokeText(s, 0, 0); octx.fillStyle = col; octx.fillText(s, 0, 0); octx.restore(); }
 let t = 0;
 function bubble(s, x, y, z, t0, t1, size = 40) { if (T_ < t0 || T_ > t1 || CLEAN) return; const q = scrW(x, y, z); if (q.z > 1) return; const a = win(T_, t0, t1, 0.12), sc = 0.7 + 0.3 * easeOut(prog(T_, t0, t0 + 0.15));
@@ -195,6 +196,7 @@ function headOf(c) { c.root.updateMatrixWorld(true); c.neck.getWorldPosition(V3)
 function comics(t) {
   const hb = BB.root.visible ? headOf(BB) : [0, 0, 0], hl = LB.root.visible ? headOf(LB) : [0, 0, 0], hm = MOM.root.visible ? headOf(MOM) : null;
   if (hm && t < 2.7) bubble('SHARE IT!', hm[0], hm[1] + 0.35, hm[2], 1.25, 2.6, 46);
+  if (hm && COVER2) bubble('SHARE IT!', hm[0], hm[1] + 0.35, hm[2], t - 1, t + 1, 46);
   pop('HA HA', hl[0] + 0.3, hl[1] + 0.35, hl[2], 4.5, 5.9, '#3fe8d8', 44, -0.12);
   pop('SLIP!', hb[0], hb[1] + 0.2, hb[2], T_SLIP + 0.05, T_SLIP + 0.8, '#ffd83a', 56, 0.12);
   pop('OUCH!', hl[0], hl[1] + 0.35, hl[2], T_OUCH, T_OUCH + 1.1, '#ff4a5a', 60, -0.1);
@@ -218,7 +220,7 @@ const midX = t => (xOf(sB(t)) + xOf(sL(t))) / 2;
 const FX = smoothTable(t => Math.min(midX(t), TOPX), 40);
 function follow(t) { const fx2 = tb(FX, t), fy = yOf(clamp(fx2 / STW + 0.5, 0, NS)); return { cp: [fx2 - 4.6, fy + 3.3, 7.0], look: [fx2 + 1.3, fy + 0.7, 0.4], fov: 50 }; }
 const SHOTS = [[0, 'plate0'], [1.25, 'base'], [2.75, 'follow'], [7.55, 'bthrow'], [8.35, 'follow'], [11.8, 'glare'], [13.2, 'follow'], [16.75, 'dive'], [18.5, 'daze'], [19.7, 'plate'], [21.55, 'shock'], [22.45, 'end']];
-function CAMF(t) { if (COVER) return { cp: [TABX + 1.75, TABY + 0.8, ZM + 0.15], look: [TABX - 0.8, TABY + 0.45, ZM - 0.05], fov: 56 }; let k = SHOTS[0][1], t0 = 0; for (const [a, n] of SHOTS) if (t >= a) { k = n; t0 = a; } const u = t - t0;
+function CAMF(t) { if (COVER2) return CV2(); if (COVER) return { cp: [TABX + 1.75, TABY + 0.8, ZM + 0.15], look: [TABX - 0.8, TABY + 0.45, ZM - 0.05], fov: 56 }; let k = SHOTS[0][1], t0 = 0; for (const [a, n] of SHOTS) if (t >= a) { k = n; t0 = a; } const u = t - t0;
   if (k === 'plate0') return { cp: [TABX - 1.5 + 0.3 * u, TABY + 0.75 - 0.1 * u, ZM + 1.4], look: [TABX, TABY + 0.1, ZM], fov: 36 };
   if (k === 'base') return { cp: [-2.0 - 0.2 * u, 2.5, 7.0], look: [-1.45, 1.0, 0.6], fov: 54 };
   if (k === 'follow') return follow(t);
