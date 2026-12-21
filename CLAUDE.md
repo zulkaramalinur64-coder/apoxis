@@ -117,3 +117,7 @@ Do not send the other versions (YouTube hard / no-sound / TikTok hard) unless as
 - Channel slogan: **DISCIPLINE > MOTIVATION. Everyone quits. One stays.**
 - YouTube channel banner: `gym3d/youtube_channel_banner_brand.jpg` (2560×1440, safe area 1546×423).
 - Large binaries (`*.mp4`, `*.jpg`, `*.png`, `*.mp3`) are git-ignored. Keep only code in git.
+
+## Latest prefs (stairs-style videos, slice24)
+- Audio: **footsteps only** (walking/running/paws), no music, no comic SFX. The user adds music themselves.
+- YouTube cover must be **clickbait-style**: a big question title (white + red line), "VS" between the faces, a red circle + arrow + "??" on the twist character. See `slice24/cover.py` and the `cover=1` scene flag.
