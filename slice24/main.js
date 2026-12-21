@@ -776,11 +776,15 @@ function placeAll(t) {
     if (COVER2) runAt(MOM, -1.3, ZM + 0.9, YELLP(t), nrm3([0.75, 0, 0.65]), 0); else if (w <= 0) runAt(MOM, -3.0, ZM, YELLP(t), nrm3([1, 0, -0.5]), 0); else { const p = walkPose(t * 9); runAt(MOM, -3.0 - 2.5 * w, ZM + 1.0 * w, p, nrm3([-1, 0, 0.6]), 0); } }
   else if (t > T_DOOR + 0.3) { const u = ease(prog(t, T_DOOR + 0.3, T_DOOR + 1.2)); MOM.tag = 'MOM'; MOM.tagCol = '#ff7aa8'; MOM.mood = 'yell';
     runAt(MOM, lerp(TOPX + 5.6, TOPX + 4.3, u), DOORZ, u < 1 ? walkPose(t * 9) : HIPS(t), [-1, 0, 0], TOPY2); }
+  if (COVER3) { const RP = (s) => ({ lean: 0.32, head: -0.05, L: [0.55, 0, 0.12], R: [-0.35, 0, 0.12], aL: [1.15, 0.25, 0.35, 0], aR: [1.45, 0.1, 0.08, 0] });
+    BB.tagA = 0; LB.tagA = 0; MOM.root.visible = false; BB.mood = 'yell'; LB.mood = 'yell'; BB.faceYaw = 0.5; LB.faceYaw = -0.5;
+    runAt(BB, TABX - 0.8, ZM + 0.1, RP(1), nrm3([1, 0, 0.25]), TOPY2); runAt(LB, TABX + 0.78, ZM + 0.1, RP(-1), nrm3([-1, 0, 0.25]), TOPY2); }
 }
 // dog (2D, reference-style white with an outline)
-const COVER = qs.get('cover') === '1', COVER2 = qs.get('cover') === '2';
+const COVER = qs.get('cover') === '1', COVER2 = qs.get('cover') === '2', COVER3 = qs.get('cover') === '3';
 const CV2 = () => { const v = (qs.get('cv') || '-3,9,12,4,3.5,0,60').split(',').map(Number); return { cp: v.slice(0, 3), look: v.slice(3, 6), fov: v[6] }; };
 function dogState(t) {
+  if (COVER3) return { x: TABX + 0.05, y: TOPY2, z: ZM + 0.6, f: [-0.25, -1], st: 'sit' };
   if (COVER) return { x: TABX - 1.0, y: TOPY2, z: ZM - 0.6, f: [0.2, 1], st: 'sit' };
   if (t < 1.0) return { x: xOf(0) - 0.3, y: 0, z: ZD, f: [1, 0], st: 'sit' };
   if (t < 15.0) { const s = NS * (t - 1.0) / 14.0; return { x: xOf(s), y: yOf(s) + 0.04 * Math.abs(Math.sin(s * Math.PI)), z: ZD, f: [1, 0], st: 'walk', ph: s * Math.PI }; }
@@ -821,7 +825,7 @@ function drawDog(t) { const D = dogState(t); const q = scrW(D.x, D.y, D.z); if (
   // ear
   octx.save(); octx.translate(-0.07, -0.08); octx.rotate(0.5 + 0.15 * Math.sin(t * 6) + (jump ? -0.6 : 0)); shp(() => octx.ellipse(0, 0.06, 0.045, 0.085, 0, 0, 7), BR); octx.restore();
   // mouth: slice / tongue
-  if (!COVER && t > T_SNATCH && t < T_GULP) { octx.save(); octx.translate(0.17, 0.08); octx.rotate(0.9 - chew * 0.15); drawSlice(0, 0, 0.26, 0, lw); octx.restore(); }
+  if (!COVER && !COVER3 && t > T_SNATCH && t < T_GULP) { octx.save(); octx.translate(0.17, 0.08); octx.rotate(0.9 - chew * 0.15); drawSlice(0, 0, 0.26, 0, lw); octx.restore(); }
   if (t > T_GULP + 0.25 && t < T_GULP + 1.1) { const lu = Math.sin(prog(t, T_GULP + 0.25, T_GULP + 1.1) * Math.PI * 2); octx.fillStyle = '#ff6a8a'; octx.beginPath(); octx.ellipse(0.16 + 0.03 * lu, 0.08, 0.035, 0.05, 0.3, 0, 7); octx.fill(); }
   octx.restore(); octx.restore();
 }
@@ -831,10 +835,10 @@ function drawSlice(x, y, sz, rot, lw) { octx.save(); octx.translate(x, y); octx.
   octx.fillStyle = '#d98a3a'; octx.beginPath(); octx.moveTo(sz * 0.44, sz * 0.4); octx.quadraticCurveTo(0, sz * 0.6, -sz * 0.44, sz * 0.4); octx.quadraticCurveTo(0, sz * 0.72, sz * 0.44, sz * 0.4); octx.fill(); octx.stroke();
   octx.fillStyle = '#e0322e'; for (const [px, py, r] of [[0, -0.08, 0.07], [-0.14, 0.22, 0.075], [0.15, 0.2, 0.065], [0.02, 0.32, 0.05]]) { octx.beginPath(); octx.arc(px * sz, py * sz, r * sz, 0, 7); octx.fill(); }
   octx.restore(); }
-function drawPizzaOnPlate(t) { if (t > T_SNATCH && !COVER) { const q = scrW(TABX - 0.05, TABY + 0.03, ZM); if (q.z > 1) return; const k = kAt(q); octx.save(); octx.fillStyle = '#d98a3a'; for (let i = 0; i < 6; i++) { octx.beginPath(); octx.arc(q.x + (rnd(i) - 0.5) * 0.2 * k, q.y + (rnd(i + 4) - 0.5) * 0.06 * k, 0.012 * k, 0, 7); octx.fill(); } octx.restore(); return; }
-  const q = scrW(TABX - 0.05, TABY + 0.09, ZM); if (q.z > 1) return; const k = kAt(q);
+function drawPizzaOnPlate(t) { if (t > T_SNATCH && !COVER && !COVER3) { const q = scrW(TABX - 0.05, TABY + 0.03, ZM); if (q.z > 1) return; const k = kAt(q); octx.save(); octx.fillStyle = '#d98a3a'; for (let i = 0; i < 6; i++) { octx.beginPath(); octx.arc(q.x + (rnd(i) - 0.5) * 0.2 * k, q.y + (rnd(i + 4) - 0.5) * 0.06 * k, 0.012 * k, 0, 7); octx.fill(); } octx.restore(); return; }
+  const q = scrW(TABX - 0.05, TABY + (COVER3 ? 0.3 : 0.09), ZM); if (q.z > 1) return; const k = kAt(q) * (COVER3 ? 2.3 : 1);
   octx.save(); octx.globalCompositeOperation = 'lighter'; const gl = octx.createRadialGradient(q.x, q.y, 0, q.x, q.y, 0.5 * k); gl.addColorStop(0, 'rgba(255,200,90,0.45)'); gl.addColorStop(1, 'rgba(255,140,40,0)'); octx.fillStyle = gl; octx.fillRect(q.x - k, q.y - k, 2 * k, 2 * k); octx.restore();
-  drawSlice(q.x, q.y, 0.26 * k, -0.35, Math.max(2, 0.012 * k));
+  drawSlice(q.x, q.y, 0.26 * k, COVER3 ? -0.15 : -0.35, Math.max(2, 0.012 * k));
   octx.save(); octx.strokeStyle = 'rgba(255,255,255,.45)'; octx.lineWidth = Math.max(2, 0.012 * k); octx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const p = (t * 0.6 + i / 3) % 1; octx.globalAlpha = Math.sin(p * Math.PI) * 0.7; const sx = q.x + (i - 1) * 0.06 * k; octx.beginPath(); octx.moveTo(sx, q.y - 0.12 * k - p * 0.2 * k); octx.bezierCurveTo(sx + 0.03 * k, q.y - 0.18 * k - p * 0.2 * k, sx - 0.03 * k, q.y - 0.22 * k - p * 0.2 * k, sx, q.y - 0.28 * k - p * 0.2 * k); octx.stroke(); } octx.restore();
   if (t < 1.4 && !CLEAN) { octx.save(); octx.globalAlpha = win(t, 0.2, 1.3, 0.15); text('THE LAST SLICE', q.x, q.y - 0.5 * k, 40, 900, '#ffd36a', 4, 1, 'center', 'rgba(0,0,0,.95)'); octx.restore(); } }
 // props: banana peel + lego brick
@@ -884,7 +888,7 @@ const midX = t => (xOf(sB(t)) + xOf(sL(t))) / 2;
 const FX = smoothTable(t => Math.min(midX(t), TOPX), 40);
 function follow(t) { const fx2 = tb(FX, t), fy = yOf(clamp(fx2 / STW + 0.5, 0, NS)); return { cp: [fx2 - 4.6, fy + 3.3, 7.0], look: [fx2 + 1.3, fy + 0.7, 0.4], fov: 50 }; }
 const SHOTS = [[0, 'plate0'], [1.25, 'base'], [2.75, 'follow'], [7.55, 'bthrow'], [8.35, 'follow'], [11.8, 'glare'], [13.2, 'follow'], [16.75, 'dive'], [18.5, 'daze'], [19.7, 'plate'], [21.55, 'shock'], [22.45, 'end']];
-function CAMF(t) { if (COVER2) return CV2(); if (COVER) return { cp: [TABX + 1.75, TABY + 0.8, ZM + 0.15], look: [TABX - 0.8, TABY + 0.45, ZM - 0.05], fov: 56 }; let k = SHOTS[0][1], t0 = 0; for (const [a, n] of SHOTS) if (t >= a) { k = n; t0 = a; } const u = t - t0;
+function CAMF(t) { if (COVER2 || qs.get('cv')) return CV2(); if (COVER) return { cp: [TABX + 1.75, TABY + 0.8, ZM + 0.15], look: [TABX - 0.8, TABY + 0.45, ZM - 0.05], fov: 56 }; let k = SHOTS[0][1], t0 = 0; for (const [a, n] of SHOTS) if (t >= a) { k = n; t0 = a; } const u = t - t0;
   if (k === 'plate0') return { cp: [TABX - 1.5 + 0.3 * u, TABY + 0.75 - 0.1 * u, ZM + 1.4], look: [TABX, TABY + 0.1, ZM], fov: 36 };
   if (k === 'base') return { cp: [-2.0 - 0.2 * u, 2.5, 7.0], look: [-1.45, 1.0, 0.6], fov: 54 };
   if (k === 'follow') return follow(t);
