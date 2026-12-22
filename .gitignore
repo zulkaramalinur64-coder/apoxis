@@ -5,3 +5,4 @@ phone-video-3d/
 same24/node_modules
 *.mp3
 *.png
+__pycache__/
