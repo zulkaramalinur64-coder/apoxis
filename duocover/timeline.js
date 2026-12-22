@@ -1,6 +1,6 @@
-// OBJ=0 gem | 1 coin ball | 2 star : thumbnail scene for the duo2d videos
+// OBJ=0 gem | 1 coin ball | 2 star | 3 crown | 4 hourglass : thumbnail scene for the duo2d videos
 const { stand, projector, pack } = require(__dirname + '/../stage3d/rig.js');
-function state() { const o = +(process.env.OBJ || 0), OP = [[0, 1.30, .15, .80], [0, 1.02, .15, .86], [0, 1.32, .15, .86]][o], cam = { ro: [0, 1.55, 6.75], ta: [0, 1.93, 0], foc: 1.75 }, r = OP[3], hx = [.88, .84, .66][o] * r;
+function state() { const o = +(process.env.OBJ || 0), OP = [[0, 1.30, .15, .80], [0, 1.02, .15, .86], [0, 1.32, .15, .86], [0, 1.22, .15, .92], [0, .98, .15, .90]][o], cam = { ro: [0, 1.55, 6.75], ta: [0, 1.93, 0], foc: 1.75 }, r = OP[3], hx = [.88, .84, .66, .92, .84][o] * r;
   const mk = d => stand([d * 1.28, 0, .10], [-d * .55, 0, .85], 1, { up: [-d * .16, 1, .08], hw: d < 0 ? [[-hx * .86, OP[1] - .28, .72], [-hx, OP[1] + .22, .30]] : [[hx, OP[1] + .22, .30], [hx * .86, OP[1] - .28, .72]], look: [d * .25, 1.55, 5] });
   const pk = pack([mk(-1), mk(1), null, null], [1, 1, 1, 1], [{ f: [.12, 0, 1, 1.05], m: 1 }, { f: [-.12, 0, 1, 1.05], m: 1 }, {}, {}]), g = projector(cam)(OP.slice(0, 3));
   return { u: { T: 0, ro: cam.ro, ta: cam.ta, foc: cam.foc, roll: 0, OBJ: o, OP, J: pk.J, HM: pk.HM, SC: [1, 1, 1, 1], BS: pk.BS, FA: pk.FA, MO: pk.MO, BC: [1, .22, .03, .01, .72, .78, .55, .42, .30, .75, .95, 1], momI: 9, beard: 0, ST: [0, 0, 0, 0], SB: [0, 0, 0, 0], deer: 0, lid: 0, GF: [0, -9, 0, 0], GQ: [0, 0, 0, 0], DG: [0, -9, 0, 0], DR: [0, 0, 0, 0], DH: 0, L1: [0, 1.5, 1.5], C1: [1.5, .85, .25], L2: [0, 2.6, -1.6], C2: [1.6, .9, .3], KC: [.62, .64, .74] }, meta: { g, k: 2.1, open: 0, red: 0, ov: [], flash: 0, dark: 0, conf: null } }; }
