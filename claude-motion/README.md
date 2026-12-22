@@ -10,3 +10,7 @@
 - `v1.html`: first version
 
 Mux: `ffmpeg -i video.mp4 -i score.wav -c:v libx264 -crf 20 -c:a aac -b:a 256k -af loudnorm=I=-14:TP=-1 out.mp4`
+
+## Opus 5.6 / Sonnet 5.6 short (9:16, 60 s)
+- `short.html` (animation), `sound_short.py` (score), `render_short.js` (parallel renderer), `opus56-short.mp4` (final cut)
+- `assets/table.png`: benchmark table used in the film
