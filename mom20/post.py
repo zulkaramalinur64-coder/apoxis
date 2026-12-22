@@ -48,9 +48,10 @@ for f in fr:
             f1 = F(120 * o['s']); b = f1.getbbox(o['tx']); bw, bh = b[2] - b[0] + 90, b[3] - b[1] + 70; x, y = o['x'], max(330, o['y'] - bh / 2); D = ImageDraw.Draw(P); tip = [(x - 40, y + bh / 2 - 8), (x + 40, y + bh / 2 - 8), (x + 5, y + bh / 2 + 62)]
             D.rounded_rectangle((x - bw / 2 - 8, y - bh / 2 - 8, x + bw / 2 + 8, y + bh / 2 + 8), 44, fill=(8, 8, 14)); D.polygon([(tip[0][0] - 12, tip[0][1]), (tip[1][0] + 12, tip[1][1]), (tip[2][0], tip[2][1] + 18)], fill=(8, 8, 14)); D.rounded_rectangle((x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2), 38, fill=(255, 255, 255)); D.polygon(tip, fill=(255, 255, 255)); D.text((x - (b[0] + b[2]) / 2, y - (b[1] + b[3]) / 2), o['tx'], font=f1, fill=(225, 25, 60))
     if ff: ff.stdin.write(P.tobytes())
+    elif 'cover' in out: P.save(out, quality=97)
     else: sheet.append(P.resize((360, 640), 1))
 if ff: ff.stdin.close(); ff.wait()
-else:
+elif 'cover' not in out:
     o = Image.new('RGB', (360 * 5, 640 * ((len(sheet) + 4) // 5)))
     for i, z in enumerate(sheet): o.paste(z, (i % 5 * 360, i // 5 * 640))
     o.save(out, quality=88)

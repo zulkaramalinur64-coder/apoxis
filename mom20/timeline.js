@@ -79,6 +79,11 @@ function state(t) {
     const tn = S(t, 19.5, 19.62), idle = (q) => q; if (tn < .5) { B = run(-.72, 1, 0); L = run(.72, .8, .05); if (u > 1.03) { B.P[2] = L.P[2] = -5.75; } } else { const s0 = state(0).raw; B = s0.B; L = s0.L; const h = .10 * sn(Math.PI * cl((t - 19.56) / .25)); B = { ...B, P: add(B.P, [0, -h, 0]) }; L = { ...L, P: add(L.P, [0, -h, 0]) }; }
     fB = [0, -.3, .15, 1]; fL = [0, -.3, -.1, 1.1]; cam = { ro: [0, 2.35, 10.6], ta: [0, 2.72, 0], foc: 2.28 };
     if (M) { M.hl[1] = [.80, .74, .12]; M.look = [0, 2.6, 0]; if (u > .45) M.look = [1.5, 1.9, 8]; mM = 0; fM = [0, 0, .4, 1]; } const c = S(t, 19.25, 19.6); const back = 1 - c; lid = [-.87 * back + .9 * sn(Math.PI * c), -.9 * sn(Math.PI * c) * .4, 0, -1.45 * back]; gk = mix(1.1, .9 + .08 * sn(t * Math.PI), c); }
+  if (process.env.COVER) { // thumbnail pose: tiptoe, "shh", angry eyes in the gap of the box
+    B = { P: [-1.13, .92, 1.75], up: [.10, 1, .10], fwd: [.35, 0, .95], F: [[-1.38, 0, 1.55], [-.98, .10, 1.95]], toe: [[-.2, 0, 1], [.2, -.45, 1]], hw: [[-1.62, 1.98, 2.05], [-.60, 1.62, 2.25]], look: [.1, 1.7, 6.5], roll: -.08 };
+    L = { P: [1.12, .72, 1.85], up: [-.10, 1, .08], fwd: [-.35, 0, .95], F: [[.98, .08, 2.05], [1.34, 0, 1.65]], toe: [[-.2, -.45, 1], [.2, 0, 1]], hw: [[.70, 1.32, 2.35], [1.24, 1.50, 2.33]], look: [-.2, 1.5, 6.5], roll: .10 };
+    M = { P: [0, -.17, 1.62], up: [0, 1, .02], hl: [[-.3, -.5, .1], [.3, -.5, .1]], look: [0, 1.0, 9], F: [[-.1, -2, 1.7], [.1, -2, 1.7]] }; lid = [.80, .16, 0, -.10]; gk = 1.0; meter = 5;
+    fB = [.7, -.35, -.75, 1.35]; mB = 1; fL = [-.8, -.35, -1, 1.35]; mL = 2; fM = [0, .1, 1, 1.1]; vP = VR; cam = { ro: [0, 1.75, 8.1], ta: [0, 2.12, 1.5], foc: 1.80 }; }
   const raw = { B, L }; const cs = [build(B, 1), build(L, .8), M ? build(M, SC[2]) : build(B, 1)], pr = meta(t, cam);
   // overlays
   const Z = (a, b) => { for (let i = 0; i < 3; i++) { const q = ((t * .5 + i / 3) % 1); const p = pr([.55 + .6 * q + .08 * Math.sin(q * 9), 6.3 + 1.2 * q, -7.0]); if (p) ov.push({ k: 'z', x: p[0], y: p[1], s: p[2] * (.18 + .30 * q), a: Math.sin(Math.PI * q) }); } };
@@ -87,7 +92,7 @@ function state(t) {
   pop('CREAK!', [-.35, 3.15 - .45, -2.7], 4.47, 5, 150, [255, 60, 50], 8); pop('CLINK!', [-1.05, 1.32, 2.8], 11.8, 12.35, 96, [120, 230, 255], -8);
   if (sh === 'mom' && t > 17.2) { const p = pr([0, 3.12, 1.7]); ov.push({ k: 'bub', tx: 'GO TO BED.', x: 540, y: p[1] - 40, s: 1 + .5 * Math.exp(-(t - 17.2) * 14), tip: p[1] + 60 }); }
   const gp = pr([0, .75 + .3 * cl(lid[0]), 1.7]);
-  return { raw, u: { T: t, foc: cam.foc, gk, vA, meter, dl, momOn: M ? 1 : 0 }, v3: { ro: cam.ro, ta: cam.ta, vP }, crk, lid, J: cs.flatMap(c => c.J.flat()), HM: cs.flatMap(c => c.M), SC, BS: cs.flatMap(c => c.B), FA: [...fB, ...fL, ...fM], MO: [mB, mL, mM], meta: { g: gp || [540, 3000, 0], k: gk * (['door1', 'door2'].includes(sh) ? 0 : sh === 'gift' || sh === 'mom' ? 1 : .8), open: sh === 'gift' ? S(t, 15.95, 16.45) : sh === 'mom' ? 1 - .7 * S(u, .1, .8) : 0, red: sh === 'door2' && meter > 3.5 ? 1 : 0, ov, flash: Math.max(0, 1 - Math.abs(t - 16.72) / .10) } };
+  return { raw, u: { T: t, foc: cam.foc, gk, vA, meter, dl, momOn: M ? 1 : 0 }, v3: { ro: cam.ro, ta: cam.ta, vP }, crk, lid, J: cs.flatMap(c => c.J.flat()), HM: cs.flatMap(c => c.M), SC, BS: cs.flatMap(c => c.B), FA: [...fB, ...fL, ...fM], MO: [mB, mL, mM], meta: { g: gp || [540, 3000, 0], k: gk * (['door1', 'door2'].includes(sh) ? 0 : sh === 'gift' || sh === 'mom' ? 1 : .8), open: process.env.COVER ? .42 : sh === 'gift' ? S(t, 15.95, 16.45) : sh === 'mom' ? 1 - .7 * S(u, .1, .8) : 0, red: sh === 'door2' && meter > 3.5 ? 1 : 0, ov, flash: Math.max(0, 1 - Math.abs(t - 16.72) / .10) } };
 }
 module.exports = { state };
 if (require.main === module) { const o = []; for (let i = 0; i < 600; i++) o.push(state(i / 30).meta); require('fs').writeFileSync(process.argv[2], JSON.stringify(o)); }
