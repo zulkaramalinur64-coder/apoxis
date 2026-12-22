@@ -8,7 +8,7 @@ const FPS = 30, SUB = 2;
 async function open(browser) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('pageerror', e => { console.error('PAGE ERROR', e.message); process.exitCode = 1; });
-  await page.goto('file://' + path.join(__dirname, 'short.html') + '?render');
+  await page.goto('file://' + path.join(__dirname, process.env.PAGE || 'short.html') + '?render');
   await page.waitForFunction(() => window.ready === true);
   return page;
 }

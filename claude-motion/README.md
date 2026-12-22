@@ -14,3 +14,4 @@ Mux: `ffmpeg -i video.mp4 -i score.wav -c:v libx264 -crf 20 -c:a aac -b:a 256k -
 ## Opus 5.6 / Sonnet 5.6 short (9:16, 60 s)
 - `short.html` (animation), `sound_short.py` (score), `render_short.js` (parallel renderer), `opus56-short.mp4` (final cut)
 - `assets/table.png`: benchmark table used in the film
+- Voiced cut: `short_voice.html`, `sound_voice.py` (reads `sound.py`, `assets/voice.flac`), `opus56-short-voice.mp4`. Render with `PAGE=short_voice.html node render_short.js out.mp4 4`
