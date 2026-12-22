@@ -74,7 +74,7 @@ function state(t) {
   const chars = [B, L, M, null], pk = pack(chars, [1, .8, 1.02, 1], [fB, fL, fM]), pr = projector(cam);
   const pop = (tx, p, a, b, s, c, r) => { if (t >= a && t < b && !cov) { const q = pr(p); if (q) ov.push({ k: 'pop', tx, x: q[0], y: q[1], s: s * (1 + .5 * Math.exp(-(t - a) * 12)), c, r, a: 1 - S(t, b - .15, b) }); } };
   const bub = (tx, c, a, b, fs = 92) => { if (t >= a && t < b && !cov) { const h = pk.cs[c].H, q = pr([h[0], h[1] + .72, h[2]]); ov.push({ k: 'bub', tx, x: q[0], y: q[1] - 30, s: 1 + .4 * Math.exp(-(t - a) * 14), fs, ymin: 470 }); } };
-  bub("DON'T TOUCH ANYTHING!", 2, .0, 1.35); bub('BACK IN 40 SECONDS.', 2, 1.4, 2.5); bub('WOW. SO CLEAN!', 2, 37.05, 38.2, 100);
+  bub("DON'T TOUCH ANYTHING!", 2, -1, 1.35); bub('BACK IN 40 SECONDS.', 2, 1.4, 2.5); bub('WOW. SO CLEAN!', 2, 37.05, 38.2, 100);
   pop('BONK!', [.9, 2.75, -1.8], 7.45, 8.0, 130, [255, 205, 60], 8); pop('SPLASH!', [.3, 1.95, -1.6], 8.86, 9.45, 120, [90, 225, 255], -7); pop('TIMBER!', [.6, 2.9, 0], 14.2, 15.0, 120, [120, 255, 130], 8); pop('20 SECONDS!!', [0, 2.82, .8], 18.85, 20.3, 150, [255, 60, 50], -4); pop('WOOF!', [1.5, 2.95, -1.4], 34.75, 35.45, 110, [255, 205, 60], 8); 
   if (!cov) { const lo = tm < 10.05, sc = t > 39.1 ? 0 : Math.ceil(tm - 1e-6), pu = Math.exp(-(1 - (tm % 1 || 1)) * 7) * (tm < 20 || t < 1 ? .16 : .04); ov.push({ k: 'sign', tx: '0:' + String(sc).padStart(2, '0'), x: 540, y: 268, s: 170 * (1 + pu), c: lo ? [255, 50, 50] : tm < 20.05 ? [255, 190, 50] : [255, 255, 255] }); }
   const lp = add(LP, [0, .1, .3]);
