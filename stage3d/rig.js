@@ -7,7 +7,7 @@ function build(o, s) {
   const up = nrm(o.up || [0, 1, 0]); let f = nrm(o.fwd || [0, 0, 1]); const r = nrm(crs(up, f)); f = crs(r, up);
   const L = (v, c) => add(add(add(c, r, v[0] * s), up, v[1] * s), f, v[2] * s);
   const P = o.P, C = L([0, .58, 0], P), H = add(L(o.headOff || [0, .60, .02], C), [0, 0, 0]);
-  const sh = [L([-.20, .02, 0], C), L([.20, .02, 0], C)], J = [P, C, H], A = [], hands = (o.hl || [[-.35, -.55, .15], [.35, -.55, .15]]).map((h, i) => o.hw && o.hw[i] ? o.hw[i] : L(h, C));
+  const sh = [L([-.20, .02, 0], C), L([.20, .02, 0], C)], J = [P, C, H], A = [], hands = [0, 1].map(i => o.hw && o.hw[i] ? o.hw[i] : L((o.hl && o.hl[i]) || [i ? .35 : -.35, -.55, .15], C));
   for (const i of [0, 1]) { const [e, h] = ik(sh[i], hands[i], .43 * s, .43 * s, add(add(r.map(v => v * (i ? .8 : -.8)), up, -.7), f, -.35)); A.push(e, h); }
   J.push(...A); const feet = o.F || [L([-.16, -.9, 0], P), L([.16, -.9, 0], P)];
   for (const i of [0, 1]) { const an = add(feet[i], [0, .10 * s, 0]); const [k, a] = ik(P, an, .47 * s, .47 * s, add(f, r, i ? .35 : -.35)); const td = nrm((o.toe && o.toe[i]) || [f[0] + (i ? .2 : -.2) * r[0], (o.tp && o.tp[i]) || 0, f[2] + (i ? .2 : -.2) * r[2]]); J.push(k, a, add(a, td, .20 * s)); }

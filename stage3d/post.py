@@ -39,18 +39,23 @@ for f in fr:
         e = np.asarray(e, np.float32) / 255; im += (e + 1.4 * up(bl(small(e), 8))) * bg
     if M['red']: im = im + np.array([.30, .0, .0]) * up(np.clip((np.hypot((xx - 540) / 620, (yy - 960) / 1000) - .55), 0, 1) * (.7 + .3 * np.sin(t * 22)))[..., None]
     im = im * up(vig)[..., None]; l = im.mean(-1, keepdims=True); im = np.clip(l + (im - l) * 1.12, 0, 1); im = im + .10 * (im * im * (3 - 2 * im) - im); im = im + (1 - im) * M['flash'] * np.array([1, .9, .65]) * .8
-    if M.get('dark'): im = im * (1 - M['dark'])
     P = Image.fromarray((np.clip(im, 0, 1) * 255).astype('uint8'))
     if M.get('rain'):
         L = Image.new('RGBA', (W, H)); D = ImageDraw.Draw(L); q = np.random.default_rng(1)
         for i in range(160):
             x0, y0, v, s = q.uniform(-200, W + 200), q.uniform(0, H), q.uniform(1500, 2600), q.uniform(.5, 1.4); y = (y0 + v * t) % (H + 200) - 100; x = x0 - (y) * .16; D.line((x, y, x - 14 * s, y + 80 * s), fill=(170, 205, 255, int(110 * M['rain'] * s / 1.4)), width=2)
         P.paste(L, (0, 0), L)
+    if M.get('snow'):
+        L = Image.new('RGBA', (W, H), (238, 245, 255, 0)); D = ImageDraw.Draw(L); q = np.random.default_rng(3); wd = M.get('wind', .3); n = int(260 * M['snow'])
+        for i in range(n):
+            x0, y0, z, p = q.uniform(0, W + 400), q.uniform(0, H), q.uniform(.35, 1.6) ** 1.6, q.uniform(0, 6); y = (y0 + (150 + 380 * wd) * z * t) % (H + 60) - 30; x = (x0 - 1500 * wd * z * t + 26 * np.sin(t * 1.4 + p) * z) % (W + 400) - 200; r = 2.3 * z + 1.2; k = 26 * wd * z; D.line((x, y, x + k, y - k * .35), fill=(235, 243, 255, int(min(1, .45 + .3 * z) * 215)), width=max(2, round(r * 2))); D.ellipse((x - r, y - r, x + r, y + r), fill=(240, 246, 255, int(min(1, .45 + .3 * z) * 225)))
+        L = L.filter(ImageFilter.GaussianBlur(1.1)); P.paste(L, (0, 0), L)
     if M.get('conf') is not None:
         D = ImageDraw.Draw(P); q = np.random.default_rng(2); c = M['conf']
         for i in range(170):
             sd = 1 if i % 2 else -1; x0, vx, vy, p, col = 540 - sd * 580, sd * q.uniform(120, 1050), q.uniform(-2300, -900), q.uniform(0, 6), [(255, 205, 60), (60, 225, 245), (255, 70, 110), (120, 255, 120), (190, 120, 255)][i % 5]
             x = x0 + vx * (1 - np.exp(-c * 1.4)) / 1.4; y = 1450 + vy * (1 - np.exp(-c * 1.6)) / 1.0 + 260 * c * c; w2, h2 = 11 * abs(np.cos(c * 7 + p)) + 3, 17; r = c * 5 + p; dx, dy = np.cos(r), np.sin(r); D.polygon([(x + dx * w2 - dy * h2, y + dy * w2 + dx * h2), (x - dx * w2 - dy * h2, y - dy * w2 + dx * h2), (x - dx * w2 + dy * h2, y - dy * w2 - dx * h2), (x + dx * w2 + dy * h2, y + dy * w2 - dx * h2)], fill=col)
+    if M.get('dark'): P = P.point(lambda v, k=1 - M['dark']: int(v * k))
     for o in M['ov']:
         if o['k'] == 'z': txt(P, 'Z', o['x'], o['y'], o['s'], (170, 215, 255), -12, max(0, o['a']), max(1, int(o['s'] * .07)))
         elif o['k'] == 'sign': txt(P, o['tx'], o['x'], o['y'], o['s'], o['c'], o.get('r', 0), o.get('a', 1), max(1, int(o['s'] * .07)))
