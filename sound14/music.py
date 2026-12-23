@@ -63,9 +63,9 @@ D = duck[:, None]; mix = bus['drum'] + bus['bass'] * D + rev(bus['chord'], 1.1, 
 i0 = 12 * SR; tail = np.linspace(1, 0, int(.03 * SR))[:, None]; mix[i0 - len(tail):i0] *= tail; mix[i0:] = 0   # hard stop on 999,999
 end = np.zeros((L, 2)); bus['fx'] = end; put('fx', 12.0, bell(83, 1.0), .16)
 for k, t in enumerate((12.25, 12.5)): put('fx', t, hat(.05, 120), .22)
-put('fx', 12.72, sweep(.24), .14)
-for m, p in ((79, -.3), (83, 0), (86, .3)): put('fx', 12.95, pluck(m, .9), .24, p); put('fx', 12.95, bell(m + 12, 1.0), .09, -p)   # G major: pulls back to the first bar
-for s, m in ((13.375, 79), (13.625, 83), (13.875, 86)): put('fx', s, pluck(m, .3), .16)
+put('fx', 12.91, sweep(.24), .14)
+for m, p in ((79, -.3), (83, 0), (86, .3)): put('fx', 13.15, pluck(m, .9), .24, p); put('fx', 13.15, bell(m + 12, 1.0), .09, -p)   # G major: pulls back to the first bar
+for s, m in ((13.5, 79), (13.75, 83)): put('fx', s, pluck(m, .3), .16)
 mix = filt(mix + rev(end, 1.3, .3), 32)[:N]
 mix = mix / np.percentile(np.abs(mix), 99.7) * .80; mix = np.tanh(mix * 1.15) * .90; mix[-480:] *= np.linspace(1, 0, 480)[:, None]
 w = wave.open(sys.argv[1], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype('<i2').tobytes()); w.close()
