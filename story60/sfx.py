@@ -1,6 +1,6 @@
 # python3 story60/sfx.py out.wav : clean foley only (rain, door, steps, ball, whistle, net, crowd). Nothing low, no hum, no music.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/../comic'); from foleykit import *
-import foley; D = 66; foley.N = int(D * R); foley.o = np.zeros(foley.N)
+import foley; SH = 2.2; D = 66 + SH; foley.N = int(D * R); foley.o = np.zeros(foley.N)
 def crowd(t0, t1, a): bed(t0, t1, 2300, a * .5, .9); [hit(t, g.uniform(1800, 3800), .008, a * g.uniform(.5, 1.6)) for t in g.uniform(t0, t1, int(70 * (t1 - t0)))]
 def kick(t, a=.9): hit(t, 1250, .024, a); hit(t, 2700, .009, a * .5); whoosh(t + .02, .3, 2700, a * .3)
 def net(t, a=.5): bed(t, t + .32, 3600, a * .6, .7); [hit(t + .025 * i, 2900, .011, a * (.6 - .06 * i)) for i in range(8)]
@@ -29,11 +29,16 @@ kick(32.35); net(32.75); chord(32.82, .20, (1976, 2349, 3136), .9)
 # career
 grass(36.5, 38.8, 9.2, .5); rainfall(37.65, 38.8, .10); grass(38.8, 40, 9.2, .4); [crowd(38.8 + .3 * i, 39.1 + .3 * i, .12 + .04 * i) for i in range(4)]; [hit(t, 1500, .012, .25) for t in np.arange(36.6, 40, .34)]
 whoosh(40.45, .35, 2700, .35); crowd(40.62, 41.0, .12); kick(41.05, 1.1); hit(41.05, 3300, .03, .5); net(42.02, .9); crowd(42.1, 43.1, .36)
-crowd(43.1, 43.9, .10); hit(43.15, 1500, .03, .5); whoosh(43.15, .9, 2400, .3); kick(44.1, 1.1); crowd(44.2, 47.5, .42); hit(45.4, 1500, .03, .5); [whoosh(t, .25, 3000, .10) for t in (45.6, 46.2, 46.8)]
+crowd(43.1, 43.9, .10); hit(43.15, 1500, .03, .5); whoosh(43.15, .9, 2400, .3); kick(44.1, 1.1); crowd(44.2, 47.5, .42); whoosh(45.2, .5, 2700, .3); hit(45.88, 1500, .03, .7); hit(45.9, 2800, .02, .4); crowd(45.85, 46.7, .5)
 # the room with the awards
 [(hit(47.7 + .55 * i, 1700, .02, .4), hit(47.72 + .55 * i, 2900, .01, .2)) for i in range(3)]; [ting(t, f, .06, .25) for t, f in ((48.6, 2637), (49.3, 3136), (50.0, 3520))]
 chord(50.65, .18, (1976, 2637, 3136), 1); ting(51.4, 3520, .10, .4); chord(52.45, .18, (2093, 2637, 3520), 1); ting(53.2, 3136, .10, .4)
 whoosh(54.15, .35, 2700, .22); chord(54.5, .16, (1568, 1976, 2637), 1.2)
 [(hit(t, 1700, .015, .4), hit(t + .03, 2600, .01, .25), whoosh(t, .3, 2800, .15)) for t in (56.0, 58.4)]; chord(56.35, .16, (1568, 1976, 2349), 1.2); chord(58.75, .16, (1760, 2217, 2637), 1.2)
 ting(61.4, 2637, .10, .4); chord(62.95, .24, (1568, 1976, 2349, 3136), 1.8); [ting(t, g.uniform(3000, 5200), .04, .06) for t in g.uniform(62.6, 65.4, 14)]
-cuts([2, 3.6, 5.8, 8.2, 10.6, 16, 17.7, 19.5, 22.5, 27.3, 30, 31.8, 33.5, 36.5, 43.1, 45.1, 47.6, 50.6, 52.4, 60.7, 62.4]); save(sys.argv[1])
+# tears between the times
+[(chord(t, .13, (2349, 3136, 3951), .9), whoosh(t, .45, 3000, .22)) for t in (36.5, 37.7, 38.9, 40.62, 47.6)]
+foley.o[:] = np.concatenate([np.zeros(int(SH * R)), foley.o])[:foley.N] if foley.o.ndim == 1 else foley.o
+# the star with the burger
+crowd(0, 1.9, .30); chord(.75, .14, (1976, 2637), .8); whoosh(1.35, .85, 2600, .35); sizzle(.2, 2.2, .04)
+cuts([v + SH for v in (0, 2, 3.6, 5.8, 8.2, 10.6, 16, 17.7, 19.5, 22.5, 27.3, 30, 31.8, 33.5, 36.5, 43.1, 45.1, 47.6, 50.6, 52.4, 60.7, 62.4)]); save(sys.argv[1])
