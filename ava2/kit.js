@@ -53,8 +53,13 @@ function body(c) {
 }
 const FACE = [[352, 420], [350, 520], [366, 606], [410, 676], [474, 730], [540, 750], [606, 730], [670, 676], [714, 606], [730, 520], [728, 420], [640, 330], [540, 312], [440, 330]];
 function eye(c, x, y, s) { // s: -1 left on screen, 1 right
+  if (O.lid) return lidEye(c, x, y, s); eyeOpen(c, x, y, s); }
+function lidEye(c, x, y, s) { const X = q => x + s * q, k = O.lid, W = sp([[X(-52), y + 15, 1], [X(-34), y - 23], [X(2), y - 41], [X(38), y - 28], [X(60), y - 4, 1], [X(38), y + 29], [X(4), y + 39], [X(-32), y + 31]]), e = y - 40 + 72 * k, m = q => e + 10 * (q / 50) ** 2 * (k > .8 ? -1 : .3); eyeOpen(c, x, y, s);
+  if (k <= .8) { c.save(); c.clip(W); c.fillStyle = lg(c, 0, y - 45, 0, e, '#cdbfe6', '#efe6fa'); c.fill(sp([[X(-80), y - 80, 1], [X(90), y - 80, 1], [X(90), m(60), 1], [X(40), m(40)], [X(0), e + 3], [X(-40), m(40)], [X(-80), m(60), 1]])); c.restore(); }
+  if (k > .8) st(c, [[X(-40), y - 14], [X(4), y - 24], [X(44), y - 16]], 'rgba(120,84,160,.4)', 3); { } st(c, [[X(-54), m(54) + 2], [X(-26), m(26) + 1], [X(4), e + 4], [X(36), m(36)], [X(66), m(60) - 3]], '#1d0d1f', 9); }
+function eyeOpen(c, x, y, s) {
   const X = q => x + s * q, W = sp([[X(-50), y + 13, 1], [X(-34), y - 21], [X(2), y - 39], [X(38), y - 26], [X(57), y - 3, 1], [X(38), y + 27], [X(4), y + 37], [X(-32), y + 29]]);
-  soft(c, 9, () => { c.fillStyle = 'rgba(140,96,170,.34)'; c.beginPath(); c.ellipse(x, y - 4, 66, 50, 0, 0, 7); c.fill(); });
+  if (!(O.lid > .8)) { soft(c, 9, () => { c.fillStyle = 'rgba(140,96,170,.34)'; c.beginPath(); c.ellipse(x, y - 4, 66, 50, 0, 0, 7); c.fill(); });
   c.fillStyle = lg(c, 0, y - 40, 0, y + 36, '#c9c4ea', '#ffffff', '#f3f0ff'); c.fill(W);
   clip(c, W, () => { const ix = x + O.look[0], iy = y + O.look[1], r = 36; c.fillStyle = rg(c, ix, iy + 7, r, ...O.iris); c.beginPath(); c.arc(ix, iy, r, 0, 7); c.fill();
     for (let i = 0; i < 90; i++) { const a = R() * 2 * PI, q = rr(15, 20), e = rr(25, 35); st(c, [[ix + cos(a) * q, iy + sin(a) * q], [ix + cos(a + .05) * e, iy + sin(a + .05) * e]], R() > .45 ? `rgba(205,255,245,${rr(.15, .6)})` : 'rgba(2,50,70,.4)', rr(.7, 1.7)); }
@@ -66,7 +71,8 @@ function eye(c, x, y, s) { // s: -1 left on screen, 1 right
   c.fillStyle = '#1d0d1f'; c.fill(sp([[X(-54), y + 17, 1], [X(-36), y - 23], [X(2), y - 43], [X(40), y - 31], [X(66), y - 11, 1], [X(60), y - 1], [X(37), y - 21], [X(2), y - 32], [X(-32), y - 15]]));
   for (const [q, h, dx, dy] of [[50, -22, 13, -5]]) c.fill(sp([[X(q - 8), y + h, 1], [X(q + dx), y + h + dy, 1], [X(q + 8), y + h + 9, 1]]));
   
-  const B = sp([[X(-54), y - 49, 1], [X(-52), y - 68], [X(4), y - 84], [X(52), y - 84], [X(78), y - 60, 1], [X(44), y - 67], [X(2), y - 64]]); c.fillStyle = lg(c, X(-50), 0, X(80), 0, ...O.brow); c.save(); if (O.sad) { c.translate(X(10), y - 92); c.rotate(-s * -.34); c.translate(-X(10), -y + 74); } c.fill(B); clip(c, B, () => { for (let i = 0; i < 40; i++) { const q = rr(-52, 74); st(c, [[X(q), y - 46], [X(q + 18), y - 88]], R() > .5 ? 'rgba(215,140,90,.5)' : 'rgba(25,6,12,.55)', 1.6); } }); c.restore();
+  }
+  const B = sp([[X(-54), y - 49, 1], [X(-52), y - 68], [X(4), y - 84], [X(52), y - 84], [X(78), y - 60, 1], [X(44), y - 67], [X(2), y - 64]]); c.fillStyle = lg(c, X(-50), 0, X(80), 0, ...O.brow); c.save(); if (O.br) { c.translate(X(10), y - 66 + (O.bh || 0)); c.rotate(s * O.br); c.translate(-X(10), 66 - y); } if (O.sad) { c.translate(X(10), y - 92); c.rotate(-s * -.34); c.translate(-X(10), -y + 74); } c.fill(B); clip(c, B, () => { for (let i = 0; i < 40; i++) { const q = rr(-52, 74); st(c, [[X(q), y - 46], [X(q + 18), y - 88]], R() > .5 ? 'rgba(215,140,90,.5)' : 'rgba(25,6,12,.55)', 1.6); } }); c.restore();
 }
 function face(c) {
   for (const s of [-1, 1]) { const X = q => 540 + s * q, E = sp([[X(178), 482], [X(212), 462], [X(229), 494], [X(222), 552], [X(200), 594], [X(176), 588]]); c.fillStyle = lg(c, X(170), 0, X(230), 0, '#d9c9ec', s < 0 ? '#fff' : '#cbbfe8'); c.fill(E); soft(c, 2, () => st(c, [[X(188), 500], [X(208), 488], [X(213), 520], [X(198), 556]], 'rgba(150,84,140,.75)', 6)); st(c, [[X(190), 526], [X(202), 534], [X(194), 562]], '#8a5a94', 2.5); st(c, E, '#4a3d78', 3); }
