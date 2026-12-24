@@ -1,5 +1,5 @@
 // Painted portrait kit: index.html = avatar, cover.html = video cover. Set window.SZ = [w, h] first; O = look of the current character.
-const V = new URLSearchParams(location.search).get('v') || 'dusk', K = 2, N = 1080, [W, H] = window.SZ || [1080, 1080], PI = Math.PI, { sin, cos, hypot, atan2 } = Math;
+const V = new URLSearchParams(location.search).get('v') || 'dusk', K = window.SK || 2, N = 1080, [W, H] = window.SZ || [1080, 1080], PI = Math.PI, { sin, cos, hypot, atan2 } = Math;
 let sd = 7; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, rr = (a, b) => a + (b - a) * R();
 const mk = () => { const q = document.createElement('canvas'); q.width = W * K; q.height = H * K; const x = q.getContext('2d'); x.scale(K, K); x.lineCap = x.lineJoin = 'round'; return x; };
 const T = V === 'dusk' ? { sky: ['#24104f', '#7a2a86', '#f2607a', '#ffc27a'], sun: '255,214,150', rimL: '#ffb06a', rimR: '#ff5fa8', m: ['#8a3a86', '#54266f', '#2c1550'], bok: ['255,200,140', '255,130,170'] } : { sky: ['#050a2a', '#0f2a66', '#1a6f96', '#6fe6d0'], sun: '120,255,225', rimL: '#6ffff0', rimR: '#a77bff', m: ['#1c5a86', '#123a68', '#0a1d40'], bok: ['130,255,230', '170,140,255'] };

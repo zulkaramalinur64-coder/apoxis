@@ -113,9 +113,9 @@ Do not send the other versions (YouTube hard / no-sound / TikTok hard) unless as
 **Do NOT make the hero muscular by default** (user: no bodybuilder every time; only when the story is about getting jacked). When a hero IS muscular, he must look like a real bodybuilder (traps, round delts, pecs, abs, V-taper with a real waist), never a triangle/wedge torso. See `laugh30/base.js` `drawSticks` torso.
 
 ## Channel branding (keep consistent)
-- Avatar: muscular stickman bust with red glow. See `gym3d/tiktok_avatar_red_v2.jpg`.
+- Avatar: `ava2` night portrait (spiky brown hair, teal headband + hoodie).
 - Channel slogan: **DISCIPLINE > MOTIVATION. Everyone quits. One stays.**
-- YouTube channel banner: `gym3d/youtube_channel_banner_brand.jpg` (2560×1440, safe area 1546×423).
+- YouTube channel banner (night style of the current avatar): `node ava2/shot.js OUT.png yt banner 1440 1.5 2560`, scale to 2560x1440; phone shows only x 507-2053, y 508-931. Vertical version for a pinned TikTok post: `... tt banner 1920 1.5`. Old red muscular banner is retired; the user's avatar is `ava2` night.
 - Large binaries (`*.mp4`, `*.jpg`, `*.png`, `*.mp3`) are git-ignored. Keep only code in git.
 
 ## Latest prefs (stairs-style videos, slice24)
