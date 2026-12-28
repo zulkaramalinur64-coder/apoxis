@@ -1,0 +1,17 @@
+import sys; sys.path[:0] = ['comic', 'stage3d', '../comic', '../stage3d']
+from shortkit import *
+init(46)
+def letter(t, i): hit(t, 2600, .012, .3); chord(t, .16, [f * 2 ** (i / 12) for f in (1175, 1480, 1760, 2349)], 1.2); [ting(t + .05 + .05 * j, 2349 * 2 ** ((i + j) / 12), .06, .3) for j in range(4)]
+def plink(t, f=1900, a=.22): ting(t, f, a, .12); beep(t, f * 1.4, .03, a * .5)
+def popin(t, i=0): whoosh(t - .06, .16, 2600, .16); hit(t + .1, 1500 + 90 * i, .02, .4); ting(t + .1, 1319 * 2 ** (i / 7), .08, .3)
+def count(t0, t1, a=.05): [hit(t, 2700, .004, a) for t in np.arange(t0, t1, .045)]
+rainfall(0, 5.2, .028); plink(.42, 1700, .3); plink(1.32, 1800, .32); whoosh(1.45, .3, 2300, .14); whoosh(1.9, .7, 2100, .2); plink(2.22); plink(3.12)
+[(beep(t, 1760, .06, .10), beep(t + .1, 1760, .06, .10)) for t in (3.95, 4.3, 4.65)]; hit(4.9, 1800, .02, .3); creak(4.4, .3, 600, 720, .06); step(5.1, .25); step(5.35, .25); [plink(t, 2300, .16) for t in (5.22 + .9 * i for i in range(2))]; letter(5.7, 0)
+[step(t, .22) for t in np.arange(6.95, 7.75, .2)]; creak(7.3, .35, 700, 540, .10); hit(8.02, 1300, .03, .35); [step(t, .07, 1700) for t in np.arange(8.05, 9.0, .14)]; whoosh(8.0, 1.2, 2300, .12); creak(9.2, .3, 560, 700, .10); [step(t, .2) for t in (9.5, 9.7, 9.9)]; ting(10.05, 2093, .25, .6); ting(10.12, 2794, .22, .7); letter(10.2, 2); hit(10.35, 1300, .03, .3)
+popin(11.0); popin(11.35, 2); [hit(t, 2300, .006, .10) for t in np.arange(11.6, 15.1, .5)]; [whoosh(t, .2, 3000, .10) for t in np.arange(11.9, 14.9, .71)]; count(11.4, 14.8, .025); letter(14.4, 3)
+[popin(t, i) for i, t in enumerate((15.4, 15.85, 16.3, 16.75, 17.2, 17.65))]; [hit(t, g.uniform(2000, 2800), .006, .12) for t in np.arange(16.9, 18.7, .09)]; count(17.5, 19.3, .06); letter(19.3, 5); [ting(19.25 + g.uniform(0, 1), g.uniform(2300, 3600), .07, .3) for _ in range(20)]
+[step(t, .2) for t in (20.3, 20.5, 20.7)]; [hit(20.95 + i * .13, 1500, .015, .15) for i in range(4)]; ting(20.9, 1760, .08, .5); hit(21.7, 2600, .04, .8); wrong(21.72, .25); creak(21.7, .3, 700, 520, .1); [step(t, .22) for t in np.arange(21.75, 22.4, .15)]; [(whoosh(t, .45, 2000 + 100 * i, .28), hit(t + .45, 1400, .03, .35)) for i, t in enumerate((22.0, 22.3, 22.6, 22.9, 23.15, 23.4))]; count(21.8, 23.6, .06); slam(24.02, .5); hit(24.6, 1100, .03, .3)
+rainfall(23.0, 28.9, .03); [plink(25.92 + .9 * i, 2200, .18) for i in range(5)]; [ting(27.25 + i * .14, f, .12, 1) for i, f in enumerate((1175, 1480, 1760, 1976, 2349))]; whoosh(27.1, .6, 2400, .12); step(29.2, .28); step(29.5, .28); letter(30.0, 7)
+[popin(t, i) for i, t in enumerate((31.0, 31.3, 31.6, 31.9, 32.2, 32.5, 32.8, 33.1))]; letter(33.0, 9); creak(33.3, .25, 560, 700, .08); [step(t, .16) for t in np.arange(33.6, 35.2, .13)]; count(32.0, 35.5, .05); letter(35.6, 11); glowup(35.6, .35); claps(35.5, 36.7, 26, .09); [ting(35.55 + g.uniform(0, 1.1), g.uniform(2300, 3600), .07, .3) for _ in range(26)]
+whoosh(36.7, .3, 2200, .2); rainfall(36.8, 46, .024); creak(37.1, .4, 700, 540, .08); [step(t, .12) for t in np.arange(37.5, 38.7, .27)]; whoosh(39.1, .6, 1900, .16); hit(40.45, 1900, .015, .3); hit(40.5, 1500, .02, .3); ting(40.6, 2349, .12, .8); letter(41.2, 12); [step(t, .11) for t in np.arange(42.05, 43.1, .25)]; creak(43.05, .3, 560, 480, .07); hit(43.4, 1300, .03, .25); [ting(43.8 + i * .3, f, .06, 1) for i, f in enumerate((1175, 1319, 1480, 1760))]; whoosh(44.6, 1.2, 2200, .14)
+cuts([10.9, 15.2, 25.5, 30.8]); save(sys.argv[1])
