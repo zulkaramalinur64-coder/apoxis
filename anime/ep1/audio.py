@@ -58,7 +58,7 @@ def verb(a,d,wet,pre=.012,lpk=6):  # эхо помещения
     n=int(d*SR); x=np.arange(n)/SR; ir=np.convolve(np.random.default_rng(3).normal(size=n),np.ones(lpk)/lpk,'same')*np.exp(-x*6.9/d); ir/=np.sqrt((ir**2).sum()); ir=np.concatenate([np.zeros(int(pre*SR)),ir]); m=len(a)+len(ir); z=1<<int(np.ceil(np.log2(m)))
     y=np.fft.irfft(np.fft.rfft(a,z)*np.fft.rfft(ir,z),z)[:m]*wet; y[:len(a)]+=a; return y
 ROOM={'n1':(.18,.07),'n2':(.18,.07),'n3':(.18,.07),'n4':(.18,.07),'n5':(.18,.07),'c1':(.9,.28),'a1':(2.2,.38),'a2':(2.2,.38),'v2':(.6,.12),'n8':(.6,.10),'n9':(1.0,.18)}
-GAIN={'g1':.92,'g2':.92,'g3':1.0,'a1':1.1,'a2':1.1,'c1':1.1,'d1':.95}
+GAIN={'g1':.92,'g2':.92,'g3':1.0,'a1':1.1,'a2':1.1,'c1':1.1,'d1':1.2}
 for l in lines:
   if l['id'] in REC: put(voice,verb(A[l['id']],*ROOM.get(l['id'],(.35,.12))),l['t'],GAIN.get(l['id'],1))
 from music import score,hall,filt,taiko
@@ -67,37 +67,20 @@ nz=lambda d,lo,hi:(lambda y:y/np.sqrt((y**2).mean()))(filt(rng.normal(size=int(d
 s=lambda n:shots[n][0]; e=lambda n:shots[n][1]
 lt={l['id']:l['t'] for l in lines}; le={l['id']:l['t']+l['d'] for l in lines}
 VL=s('veya')+1.2; HC=s('hit')+.72; HX=s('hit')+1.5  # прыжок в коробку; удар; падение в тыквы
-# --- музыка: начало, конец, темп, аккорды, слои, нарастание
-cues=[(0,s('title'),88,['Dm','Bb'],dict(pad=.55,pno=.75,high=.25,drone=.3),.4),
-(s('title'),e('title'),110,['Dm'],dict(pad=.9,choir=.8,aah=1,horn=.8,drone=.5),0),
-(s('crowd'),s('old'),100,['Dm','Bb'],dict(pad=.55,ost=.75,vln=.4,drum=.28,arp=.35),.2),
-(s('old'),s('grosh'),82,['Gm','A'],dict(pad=.6,pno=.6,choir=.35,arp=.3),0),
-(s('grosh'),s('veya'),88,['Dm','A'],dict(sly=.85,pad=.28,flt=.45,tick=.10),0),
-(s('veya'),VL,200,['Dm'],dict(ost=1,fast=1,drum=.5,high=.5),.8),
-(VL,e('veya'),80,['Bbm7'],dict(pad=.7,choir=.7,arp=.7,vln=.5,voct=1,high=.3),0),
-(s('faint'),e('faint'),80,['Gm'],dict(high=1.1,pad=.5,ost=.7,fast=1),.3),
-(s('coll'),s('ask'),120,['Dm','Eb'],dict(drone=1.1,ost=.95,phr=1,drum=.7,choir=.45,horn=0),.3),
-(s('ask'),s('hit'),60,['Dm9'],dict(drone=.5,beat=.5,high=.45),0),
-(s('hit'),HC,240,['Dm'],dict(ost=1,fast=1,phr=1,drone=.8,fadeout=.05),.9),
-(HX+.4,s('eye'),60,['Dm'],dict(drone=.6),0),
-(s('eye'),e('grab')-.18,126,['Dm','Bb'],dict(ost=.7,fast=1,drone=.7,high=.7,beat=.5,pad=.4,fadeout=.04),1.5),
-(s('burn'),e('burn'),160,['Bb','C'],dict(pad=1.1,choir=1.1,aah=1,horn=1,vln=1.1,voct=1,th2=1,drum=.95,ost=.8,arp=.5),.1),
-(s('mem'),e('mem'),100,['Dm9'],dict(pno=1,oct=1,high=.45,choir=.25),0),
-(s('laugh'),e('laugh'),112,['F','C'],dict(pad=.8,vln=.75,th2=1,arp=.7,drum=.3,choir=.3),.2),
-(s('real'),e('real'),118,['Bb','F'],dict(pad=.6,pno=.8,vln=.4,choir=.3,aah=1,arp=.3),0),
-(s('roof'),e('roof'),164,['Dm','Bb'],dict(ost=1,drum=.8,horn=.75,pad=.6,vln=.5,voct=1),.2),
-(s('who'),lt['n9']-.35,85,['Bb'],dict(pad=.4,pno=.7),0),
-(lt['n9']-.35,e('who'),60,['Dm9'],dict(drone=.35,high=.35),0),
-(s('fade'),e('fade'),120,['Gm'],dict(pno=.9,pad=.55,vln=.35),0),
-(s('office'),e('office'),65,['Dm','Eb'],dict(drone=1,choir=.7,tick=.3,pad=.35,beat=.28,sly=.35),.3),
-(s('end'),e('end')-.2,100,['Dm'],dict(pad=.7,pno=1,choir=.6,aah=1,drone=.6),0)]
-H=[('swell1.4',s('title')+.1,.5),('taiko',s('title')+.1,1.2),('boom',s('title')+.1,1.1),('stab',s('title')+.1,1),('chor',s('title')+.1,1),
-('swell.7',VL,.5),('taiko',VL,1.1),('boom',VL,.8),('shine',VL+.35,.7),('stab',s('faint')+.02,.5),('taiko',s('faint')+2.02,.8),
-('braam',s('coll')+.28,1.3),('taiko',s('coll')+.28,1.2),('taiko',s('coll')+.66,1.2),('braam',s('coll')+.66,.8),
-('riser.7',HC-.02,1),('taiko',HC,1.5),('boom',HC,1.3),('run',HC+.1,.6),('taiko',HX,1.3),('boom',HX,.7),
-('swell2.2',s('burn')-.16,.9),('stab',s('burn'),1.3),('taiko',s('burn'),1.4),('boom',s('burn'),1.4),('chor',s('burn'),1.2),('taiko',s('burn')+1.45,1.4),('stab',s('burn')+1.45,1.1),('boom',s('burn')+1.45,1),
-('swell1.0',s('laugh')+1.15,.4),('shine',s('laugh')+1.15,.8),('shine',lt['v1']+1.5,.5),('boom',s('office')+.05,1.1),('braam',lt['a1']-.25,.75),
-('swell1.3',s('end')+.02,.5),('taiko',s('end')+.02,1.3),('boom',s('end')+.02,1.2),('stab',s('end')+.02,.8)]
+# --- музыка: начало, конец, долей, пьеса, громкость
+cues=[(0,s('title'),12,'lonely',-1),(s('title'),e('title'),4,'title',0),(s('crowd'),e('crowd'),12,'market',1),(s('strong'),e('strong'),5,'power',2),
+(s('old'),e('old'),8,'sorrow',0),(s('grosh'),e('grosh'),12,'spy',1),(s('veya'),VL,4,'chase',1),(VL,e('veya'),4,'wonder',0),
+(s('faint'),s('faint')+2.0,4,'gold',1),(s('coll'),e('coll'),8,'dread',2),(s('ask'),e('ask'),8,'silence',-9),(s('hit'),HC,4,'windup',-2),(HX+.35,e('hit'),5,'dizzy',-7),
+(s('eye'),e('grab')-.16,8,'pulse',2),(s('burn'),e('burn'),4,'triumph',4.5),(s('mem'),e('mem'),4,'forget',-3),
+(s('laugh')+1.15,e('laugh'),8,'dance',2),(s('real'),e('real'),8,'tender',0),(s('roof'),e('roof'),8,'rock',2.5),
+(s('who'),lt['n9']-.3,4,'warm',-4),(lt['n9']-.3,e('who'),4,'blank',-6),(s('fade'),e('fade'),4,'cello',-1),(s('office'),e('office'),16,'cathedral',1.5),(s('end'),e('end')-.1,5,'outro',0)]
+H=[('swell1.0',s('title')+.05,.5),('taiko',s('title')+.05,1.3),('boom',s('title')+.05,1.2),('taiko',s('strong')+1.04,1.3),
+('swell.6',VL,.5),('taiko',VL,1.2),('boom',VL,.8),('taiko',s('faint')+2.02,1.1),('boom',s('faint')+2.02,.9),
+('taiko',s('coll')+.28,1.6),('taiko',s('coll')+.66,1.6),('braam',s('coll')+.28,1.1,-1),
+('riser.7',HC-.02,1),('taiko',HC,1.9),('boom',HC,1.5),('taiko',HX,1.5),('boom',HX,.8),
+('swell2.2',s('burn')-.16,1.1),('taiko',s('burn'),1.8),('boom',s('burn'),1.6),('taiko',s('burn')+1.45,1.8),('boom',s('burn')+1.45,1.3),
+('swell1.0',s('laugh')+1.15,.5),('shine',s('laugh')+1.15,.8,5),('boom',lt['n9']-.3,.6),('boom',s('office')+.05,1.3),('braam',lt['a1']-.25,.7,-2),
+('swell1.3',s('end')+.02,.5),('taiko',s('end')+.02,1.5),('boom',s('end')+.02,1.3)]
 mus=score(N,cues,H)
 # --- звуки действия
 def whoosh(d=.45,lo=300,hi=3500): x=T(d); y=nz(d,lo,hi); return y[:len(x)]*np.sin(np.pi*x/d)**2.4*.55
@@ -140,11 +123,15 @@ P(whoosh(.8,150,1500),s('office')+.4,.35,.7); P(thud(.6),s('office')+1.2,.5)
 fx+=hall(wet,1.3)
 # музыка уступает голосу, но не проваливается
 lp=lambda x,k:np.convolve(x,np.ones(k)/k,'same')
-d=lp((lp(abs(voice),2400)>.012).astype(float),11000).clip(0,1); mus=mus*.105*(1-.52*d)[:,None]; fx=fx*.21*(1-.3*d)[:,None]
+d=lp((lp(abs(voice),2400)>.012).astype(float),11000).clip(0,1); fx=fx*.21*(1-.3*d)[:,None]; mus=mus*.112
+g=np.ones(N); LR={}  # для каждой реплики своё приглушение: голос минимум на 11 дБ выше музыки
+for l in lines:
+    a_,b_=int(l['t']*SR),int((l['t']+l['d'])*SR); r=20*np.log10(np.sqrt((voice[a_:b_]**2).mean())*1.25/np.sqrt((mus[a_:b_]**2).mean())); k_=min(.5,10**((r-11)/20)); g[max(0,a_-int(.16*SR)):b_+int(.12*SR)]=k_
+g=lp(np.pad(g,6000,mode='edge'),7000)[6000:-6000]; mus=mus*g[:,None]
 mix=voice[:,None]*1.25+mus+fx
 f=int(.7*SR); mix[-f:]*=np.linspace(1,0,f)[:,None]
 mix=np.tanh(mix*1.05); mix/=abs(mix).max()/.93
 with wave.open('build/audio.wav','wb') as w: w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix*32767).astype('<i2').tobytes())
 rv=np.sqrt((voice[abs(voice)>.02]**2).mean()); print('голос/музыка дБ',round(20*np.log10(rv*1.25/np.sqrt((mus[d>.9]**2).mean())),1))
-print('total',t); subprocess.run(['ffmpeg','-v','error','-y','-i','build/audio.wav','-af','volume=0.3dB,alimiter=limit=0.89:attack=3:release=60:level=0','-ar','44100','build/a2.wav'],check=True); import os; os.replace('build/a2.wav','build/audio.wav')
+print('по репликам дБ',{l['id']:float(round(20*np.log10(np.sqrt((voice[(a_:=int(l['t']*SR)):(b_:=int((l['t']+l['d'])*SR))]**2).mean())*1.25/np.sqrt((mus[a_:b_]**2).mean())),1)) for l in lines}); print('total',t); subprocess.run(['ffmpeg','-v','error','-y','-i','build/audio.wav','-af','volume=-0.8dB,alimiter=limit=0.89:attack=3:release=60:level=0','-ar','44100','build/a2.wav'],check=True); import os; os.replace('build/a2.wav','build/audio.wav')
 print({k:[round(x,2) for x in v] for k,v in shots.items()})
