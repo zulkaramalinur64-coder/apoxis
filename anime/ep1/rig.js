@@ -96,26 +96,36 @@ function limb(x,y,a,b,o){at(x,y,a,()=>{at(0,o.l1-8,b,()=>{if(o.hand)o.hand();con
   S(`M${-o.w1} -8Q${-o.w1} -24 0 -26Q${o.w1} -24 ${o.w1} -8Q${o.w1+4} ${o.l1*.5} ${o.w2+2} ${o.l1}Q0 ${o.l1+16} ${-o.w2-2} ${o.l1}Q${-o.w1-3} ${o.l1*.5} ${-o.w1} -8Z`,o.c,5.5,{w:o.w1,tex:o.tex});
   fold(`M${-o.w1*.5} 24Q0 40 ${o.w1*.6} 22M${-o.w1*.7} ${o.l1-34}Q0 ${o.l1-20} ${o.w1*.4} ${o.l1-38}`,3.5);lite(`M${-o.w1*.65} 10V${o.l1*.6}`);seam(`M${-o.w1*.85} -2Q0 14 ${o.w1*.85} -2`,'rgba(30,0,40,.4)',2.5);if(o.patch)o.patch();dot(0,o.l1-4,5.5,'#8a6a3a',3);dot(-1.5,o.l1-5.5,1.8,'#ffe6a8')})}
 
+// === ШАГИ === стопа стоит на земле ровно столько, сколько тело проходит над ней
+function ik(G,x,y){const a=G.l1-8,b=G.l2,d=Math.min(a+b-.01,Math.max(Math.abs(a-b)+1,Math.hypot(x,y))),B=PI-Math.acos((a*a+b*b-d*d)/(2*a*b));return[Math.atan2(-x,y)-Math.atan2(b*sin(B),a+b*cos(B)),B]}
+function gaitPose(G,g,s){const L=G.l1+G.l2-8,A=g.a??1,R=g.run,S=L*(R?.8:.62),D=R?.38:.6,ph=(((g.d/s)/(S/D)+(g.ph||0))%1+1)%1;
+  const drop=(R?L-Math.sqrt(L*L-S*S/4)+2+.05*L-.05*L*cos(4*PI*(ph-(D+.5)/2)):lerp(.004*L,L-Math.sqrt(L*L-S*S*.16),.5-.5*cos(4*PI*(ph-D/2))))*A;
+  const leg=o=>{const f=(ph+o)%1;let x,y=0,r=0;if(f<D)x=S/2-S*f/D;else{const q=(f-D)/(1-D),e=q*q*(3-2*q);x=-S/2+S*e;y=-L*(R?.34:.1)*Math.pow(sin(PI*q),R?.9:1)*(R?1.25-.5*q:1);r=(R?.9:.45)*sin(PI*2*q)*(q<.5?1:.6)}
+    const[a,b]=ik(G,x*A,L-drop+y*A);return[a,b,-(a+b)+r*A]};
+  const w=cos(2*PI*ph)*A*(R?.75:.34);return{drop,lL:leg(0),lR:leg(.5),aL:[.14+w,R?-1.35-w*.3:-.22-Math.max(0,-w)*.5],aR:[.14+w,R?1.35-w*.3:.22+Math.max(0,w)*.5],w}}
 // общая кукла: стройные пропорции. k: sx/sy торс, lg длина ног, lw толщина конечностей, hd голова
 const slim=(o,K,len)=>({...o,l1:o.l1*len,l2:o.l2*len,w1:o.w1*K.lw,w2:o.w2*K.lw,w3:(o.w3||o.w2*.85)*K.lw,patch:o.patch&&(()=>at(0,0,0,o.patch,K.lw+.06))});
 function puppet(C,p){const e={open:1,look:[0,0],brow:0,mouth:'flat',iris:C.iris,hair:C.brow,freck:C.freck,lash:C.lash,old:C.old,...p.e};const sd=(p.x*.013)%6;
   const K={sx:.66,sy:.9,lg:1.38,al:1.08,lw:.68,hd:.8,...C.k},A=slim(C.arm,K,K.al),G=slim(C.leg,K,K.lg),hipY=p.noleg?262:G.l1+G.l2+22;
-  const br=p.still?0:sin(GT*2.6+sd)*2.4;
+  const br=p.still?0:sin(GT*2.6+sd)*2.4;let dip=p.bob||0;
+  if(p.gait){const q=gaitPose(G,p.gait,p.s);p={...p,lL:q.lL,lR:q.lR,aL:p.aL||q.aL,aR:p.aR||q.aR,lean:(p.lean||0)+q.w*.03};dip+=q.drop}
+  else if(dip>0&&!p.noleg){const a=G.l1-8,f=v=>{const x=-sin(v[0])*a-sin(v[0]+v[1])*G.l2,y=cos(v[0])*a+cos(v[0]+v[1])*G.l2,r=ik(G,x,y-dip);return[...r,-(r[0]+r[1])]};p={...p,lL:f(p.lL||[.05,0]),lR:f(p.lR||[-.05,0])}}
+  const up=f=>at(0,0,p.lean||0,f);
   if(!p.noshadow){ctx.save();ctx.translate(p.x,p.y+(p.sh||0));ctx.scale(p.s,p.s*.16);const g=ctx.createRadialGradient(0,0,10,0,0,165);g.addColorStop(0,'rgba(15,3,35,.7)');g.addColorStop(1,'rgba(15,3,35,0)');ctx.fillStyle=g;ctx.fillRect(-200,-200,400,400);ctx.restore()}
   HS=(p.wind||0)+(p.swing||0);const ny=-246*K.sy-br,hr=(p.head||0)+(p.still?0:sin(GT*1.3+sd)*.014);
-  const body=()=>at(p.x,p.y,p.rot||0,()=>at(0,-hipY+(p.bob||0),p.hip||0,()=>{
-    if(C.hairFar)at(0,ny,hr*.5,()=>C.hairFar(p,e),K.hd);
-    if(C.back)at(0,0,0,()=>C.back(p,e),K.sx,K.sy);
+  const body=()=>at(p.x,p.y,p.rot||0,()=>at(0,-hipY+dip,p.hip||0,()=>{
+    up(()=>{if(C.hairFar)at(0,ny,hr*.5,()=>C.hairFar(p,e),K.hd);
+    if(C.back)at(0,0,0,()=>C.back(p,e),K.sx,K.sy)});
     const arm=(k,a,h)=>limb(k*C.sh*K.sx,-222*K.sy-br,a[0]*-k+k*br*.004,a[1]*-k,{...A,hand:()=>at(0,0,0,hand(C.skin,A.l2/.82,C.gold,h),(k<0?1:-1)*.82,.82)});
-    const leg=(k,a)=>limb(k*34*K.sx,-4,a[0],a[1],{...G,hand:()=>at(0,G.l2,0,boot(0,C.boot),.76)});
+    const leg=(k,a)=>limb(k*(p.gait?22:34)*K.sx,-4,a[0],a[1],{...G,hand:()=>at(0,G.l2,a[2]||0,boot(0,C.boot),.76)});
     if(!p.noleg){leg(-1,p.lL||[.03,0]);leg(1,p.lR||[-.03,0])}
-    at(0,0,0,()=>C.torso(p,e),K.sx*(1+br*.003),K.sy*(1+br*.004));
+    up(()=>{at(0,0,0,()=>C.torso(p,e),K.sx*(1+br*.003),K.sy*(1+br*.004));
     arm(-1,p.aL||[.12,-.1],p.hL);if(!p.armFront)arm(1,p.aR||[.12,-.1],p.hR);
     at(0,ny,hr,()=>{S('M-29 -24H29V20Q0 34 -29 20Z',C.skin[0],5,{w:40});if(PASS==='ink')fold('M-28 4Q0 24 28 4',12);if(C.hairBack)C.hairBack(p,e);
       if(C.ears!==0){ear(-1,C.skin,C.ring);ear(1,C.skin,0)}S(HEAD,C.skin[0],5.5,{w:120});
       if(PASS==='ink'){ctx.save();ctx.clip(path(HEAD));const g=ctx.createLinearGradient(0,-230,0,-104);g.addColorStop(0,'rgba(60,10,60,.7)');g.addColorStop(1,'rgba(60,10,60,0)');ctx.fillStyle=g;ctx.fillRect(-120,-240,240,140);fold('M-70 -40Q-20 14 0 13Q20 14 70 -40',8);ctx.restore()}
       face(e,C.skin);C.hair(p,e)},K.hd);
-    if(p.armFront)arm(1,p.aR||[.12,-.1],p.hR);
+    if(p.armFront)arm(1,p.aR||[.12,-.1],p.hR)});
   }),(p.flip?-1:1)*p.s,p.s*(p.sy||1));
   three(body,p.rim);HS=0}
 

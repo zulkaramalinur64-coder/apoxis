@@ -63,14 +63,14 @@ function sun(x,y){glow(x,y,430,'rgba(255,246,190,.75)');at(x,y,GT*.08,()=>{for(l
 function bunting(){const Y=x=>640+sin(x/GW*PI)*130;ink(`M0 640Q${GW/2} 900 ${GW} 640`,INK,5);for(let i=0;i<17;i++){const x=40+i*100;at(x,Y(x)+6,sin(GT*1.9+i*.8)*.16+(rnd(i)-.5)*.1,()=>{ink('M0 -10V10','#5a3a2a',3);at(0,38,0,()=>{S('M-29 0L0 -28L29 0V64H-29Z',['#ffd766','#ff8a70','#8fe0c8','#fff1dd'][i%4],4.5,{w:30,tex:'cloth',thin:1});dot(0,-8,5,'#c98a2a',2.5);text(['12','70','5','99','3'][i%5],0,34,25,{c:'rgba(40,10,40,.75)',st:0})})})}}
 function bird(x,y,s,i){const f=sin(GT*11+i*2)*.7;at(x,y,0,()=>{ctx.fillStyle='#fff';const p=new Path2D(`M0 0Q-18 ${-20*f-8} -40 ${-26*f}Q-20 ${-6*f+2} 0 8Q20 ${-6*f+2} 40 ${-26*f}Q18 ${-20*f-8} 0 0Z`);ctx.fill(p);ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.stroke(p)},s)}
 function smoke(x,y,i,c='rgba(255,250,240,'){for(let j=0;j<5;j++){const q=((GT*.22+j/5+i*.3)%1);const p=path;ctx.beginPath();ctx.arc(x+sin(q*5+i)*16+q*46,y-q*170,12+q*30,0,7);ctx.fillStyle=c+(.55*(1-q)*cl(q*6)).toFixed(2)+')';ctx.fill()}}
-const mini=(C,x,y,s,dir,i)=>{const w=walk(GT+i,6,.4);puppet(C,{x,y,s,flip:dir<0,...w,e:{open:blink(GT,i),mouth:'smile',look:[.4,0]}})};
+const mini=(C,x,y,s,dir,i)=>{puppet(C,{x,y,s,flip:dir<0,gait:{d:GT*(i%2?46:30),ph:i*.3},e:{open:blink(GT,i),mouth:'smile',look:[.4,0]}})};
 let WALK=1;
 function mb(x){x=Math.max(x,-590);ctx.save();ctx.translate(x,0);ctx.drawImage(BG.sky,x*-.35,0);sun(1240+x*-.3,300);
  [[220,240,1.2,9],[760,150,.9,6],[1500,470,1,12],[420,520,.7,8]].forEach(([X,Y,s,v],i)=>at((X+GT*v)%1900-100,Y+sin(GT*.5+i)*6,0,()=>{S(cloudP,'#fffaf0',5,{w:420,tex:'paper'});ink('M-60 14Q-20 24 20 12M10 -20Q40 -34 60 -14','rgba(90,150,190,.4)',5)},s));
  for(let i=0;i<4;i++)bird((300+i*70+GT*70)%1800,430+i*26+sin(GT*2+i)*16+(i%2)*40,.62,i);
  for(const[X,Y,i]of[[185,500,1],[446,340,2],[757,540,3],[1032,380,4],[1324,490,5]])smoke(X,Y,i);
  ctx.drawImage(BG.town,0,0);add(()=>{const a=.55+.12*sin(GT*7);glow(815,925,120,`rgba(255,190,90,${f1(a)})`)});
- if(WALK){mini(Seller,((GT*46)%1300)+150,1316,.25,1,1);mini(Ded,1400-((GT*30+400)%1300),1330,.26,-1,2)}
+ if(WALK){mini(Seller,((GT*46+300)%1900)-100,1316,.25,1,1);mini(Ded,1800-((GT*30+700)%1900),1330,.26,-1,2)}
  bunting();for(let i=0;i<5;i++){ctx.save();ctx.globalCompositeOperation='lighter';const X=1240-i*210+sin(GT*.4+i)*30,p=new Path2D(`M${1240-i*30} 300L${X-90} 1900H${X+50}L${1250-i*30} 300Z`);const g=grad(300,1700,'rgba(255,230,150,.13)','rgba(255,230,150,0)');ctx.fillStyle=g;ctx.fill(p);ctx.restore()}
  ctx.restore()}
 // === эффекты ===
