@@ -1,7 +1,7 @@
 """Озвучка, звуки, музыка и тайминг серии -> build/audio.wav, build/timeline.json"""
-import subprocess, json, numpy as np, wave
+import subprocess, json, glob, numpy as np, wave
 from concurrent.futures import ThreadPoolExecutor
-SR=44100; FPS=24; rng=np.random.default_rng(7)
+SR=44100; FPS=30; rng=np.random.default_rng(7)
 # голос RHVoice, высота, темп, доп. фильтр
 V={'nil':('aleksandr',1.17,1.16,''),'grosh':('anna',1.42,1.0,''),'veya':('irina',1.06,1.12,''),
    'coll':('aleksandr',.80,1.05,',aecho=0.8:0.7:18:0.4'),'appr':('aleksandr',.86,.92,',aecho=0.8:0.6:90|160:0.3|0.18'),
@@ -17,14 +17,21 @@ L={'n1':('nil','Меня пытались продать девять раз. И
 'v1':('veya','Ты не бесплатный. Ты не продаёшься.'),
 'v2':('veya','Как ты это сделал?'),'n8':('nil','Что сделал?'),'n9':('nil','А ты кто?'),
 'a1':('appr','Нашёлся.'),'a2':('appr','Самый дорогой мальчик в мире.')}
+# Свои записи: положить voice/<id>.mp3|wav|m4a|ogg — тайминг и губы подстроятся. Без записи линия немая.
+REC={f.split('/')[-1].rsplit('.',1)[0]:f for f in glob.glob('voice/*.*')}
+STRETCH=1.18  # запас на живую речь, пока записи нет
 SHOTS=[('box',[.25,'n1',1.5]),('title',[2.0]),('crowd',[.2,'n2',.25]),('strong',[.1,'n3',.6]),
 ('old',[.2,'n4',.15,'n5',.6]),('grosh',[.7,'g1',.2,'n6',.45,'g2',1.3]),
 ('veya',[1.3,'v0',2.0]),('faint',[.3,'g3',1.3]),('coll',[.7,'c1',.5]),
-('ask',[.9,'n7',.7]),('hit',[2.9]),('grab',[1.9]),('burn',[2.8]),
+('ask',[.9,'n7',.7]),('hit',[2.9]),('eye',[1.5]),('grab',[2.3]),('burn',[3.0]),('mem',[2.4]),
 ('laugh',[1.5,'d1',.6]),('real',[.4,'v1',.8]),('roof',[1.5,'v2',.3]),
 ('who',[.3,'n8',.8,'n9',.6]),('fade',[2.0]),('office',[1.9,'a1',.6,'a2',1.3]),('end',[2.4])]
 def synth(k):
     who,txt=L[k]; v,p,t,x=V[who]; f=f'build/{k}.raw.wav'
+    if k in REC:
+        r=subprocess.run(['ffmpeg','-v','error','-i',REC[k],'-af','highpass=f=80,silenceremove=start_periods=1:start_threshold=-42dB','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout
+        a=np.frombuffer(r,np.float32).copy(); a=a[:np.where(abs(a)>.01)[0][-1]+3000]; return k,a/abs(a).max()*.85
+    t/=STRETCH
     subprocess.run(['RHVoice-test','-p',v,'-o',f],input=txt.encode(),check=True)
     af=f'silenceremove=start_periods=1:start_threshold=-45dB,asetrate=24000*{p},aresample={SR},atempo={t/p:.4f},highpass=f=90{x}'
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-af',af,'-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout
@@ -45,7 +52,8 @@ json.dump(dict(fps=FPS,total=t,shots=shots,lines=lines),open('build/timeline.jso
 N=int((t+.1)*SR); voice=np.zeros(N); mus=np.zeros(N); fx=np.zeros(N)
 def put(b,a,at,g=1):
     i=int(at*SR); a=a[:max(0,N-i)]; b[i:i+len(a)]+=a*g
-for l in lines: put(voice,A[l['id']],l['t'])
+for l in lines:
+  if l['id'] in REC: put(voice,A[l['id']],l['t'])
 T=lambda d:np.arange(int(d*SR))/SR
 def env(d,a=.005,r=4): x=T(d); return np.minimum(1,x/a)*np.exp(-x*r)
 def lp(x,k):  # сглаживание
@@ -93,7 +101,9 @@ put(fx,whoosh(.3),s('hit')+.25,.8); put(fx,thud(),s('hit')+.5,1.1); put(fx,thud(
 put(fx,bell(1300,.9),s('hit')+1.6,.3)
 put(fx,whoosh(1.0),e('grab')-.8,.7)
 for i,q in enumerate((72,76,79,84,88)): put(fx,bell(hz(q),2.4),s('burn')+i*.05,.28)
-put(fx,crack(2),s('burn')+.2,.5); put(fx,thud(),s('burn')+1.35,1.1)
+put(fx,crack(2),s('burn')+.2,.5); put(fx,crack(1.6),s('mem')+.7,.5); put(fx,bell(520,2),s('mem')+.5,.25); put(fx,whoosh(1.2),s('mem')+1.0,.35)
+for k in(0,.28,.8,1.08): put(fx,thud(.35),s('eye')+k+.1,.6)
+for k in range(9): put(fx,bell(1500+k*130,.5),s('grab')+1.2+k*.05,.10); put(fx,thud(),s('burn')+1.35,1.1)
 put(fx,whoosh(1.1),s('laugh')+.1,.4); put(fx,bell(1760),s('laugh')+1.15,.3)
 put(fx,thud(1),s('office'),.8); put(fx,bell(300,2),s('office')+1.2,.3)
 # музыка тише под голосом, пауза перед касанием

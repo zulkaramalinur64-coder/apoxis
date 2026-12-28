@@ -10,4 +10,4 @@ async function page(){const b=await chromium.launch({args:['--allow-file-access-
  // чередуем кадры между процессами, чтобы нагрузка была ровной
  if(!rg){fs.rmSync('build/fr',{recursive:true,force:true});fs.mkdirSync('build/fr')}
  await Promise.all([...Array(K)].map(async(_,k)=>{const p=await page();for(let i=A+k;i<B;i+=K)fs.writeFileSync(`build/fr/${String(i).padStart(5,'0')}.jpg`,await p.get(i));await p.b.close()}));
- execFileSync('ffmpeg',['-v','error','-y','-framerate',''+tl.fps,'-i','build/fr/%05d.jpg','-i','build/audio.wav','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart','build/ep1.mp4'],{stdio:'inherit'});console.log('ok',N)})();
+ execFileSync('ffmpeg',['-v','error','-y','-framerate',''+tl.fps,'-i','build/fr/%05d.jpg','-i','build/audio.wav','-c:v','libx264','-preset','veryfast','-crf','24','-maxrate','9M','-bufsize','18M','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart','build/ep1.mp4'],{stdio:'inherit'});console.log('ok',N)})();
