@@ -29,8 +29,8 @@ SHOTS=[('box',[.25,'n1',1.5]),('title',[2.0]),('crowd',[.2,'n2',.25]),('strong',
 def synth(k):
     who,txt=L[k]; v,p,t,x=V[who]; f=f'build/{k}.raw.wav'
     if k in REC:
-        r=subprocess.run(['ffmpeg','-v','error','-i',REC[k],'-af','highpass=f=80,silenceremove=start_periods=1:start_threshold=-42dB','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout
-        a=np.frombuffer(r,np.float32).copy(); a=a[:np.where(abs(a)>.01)[0][-1]+3000]; return k,a/abs(a).max()*.85
+        r=subprocess.run(['ffmpeg','-v','error','-i',REC[k],'-af','silenceremove=start_periods=1:start_threshold=-42dB','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout
+        a=np.frombuffer(r,np.float32).copy(); a=a[:np.where(abs(a)>.01)[0][-1]+3000]; rm=np.sqrt((a[abs(a)>.03]**2).mean()); return k,a/rm*.16  # одинаковая громкость героев
     t/=STRETCH
     subprocess.run(['RHVoice-test','-p',v,'-o',f],input=txt.encode(),check=True)
     af=f'silenceremove=start_periods=1:start_threshold=-45dB,asetrate=24000*{p},aresample={SR},atempo={t/p:.4f},highpass=f=90{x}'
@@ -52,8 +52,13 @@ json.dump(dict(fps=FPS,total=t,shots=shots,lines=lines),open('build/timeline.jso
 N=int((t+.1)*SR); voice=np.zeros(N); mus=np.zeros(N); fx=np.zeros(N)
 def put(b,a,at,g=1):
     i=int(at*SR); a=a[:max(0,N-i)]; b[i:i+len(a)]+=a*g
+def verb(a,d,wet,pre=.012,lpk=6):  # эхо помещения
+    n=int(d*SR); x=np.arange(n)/SR; ir=np.convolve(np.random.default_rng(3).normal(size=n),np.ones(lpk)/lpk,'same')*np.exp(-x*6.9/d); ir/=np.sqrt((ir**2).sum()); ir=np.concatenate([np.zeros(int(pre*SR)),ir]); m=len(a)+len(ir); z=1<<int(np.ceil(np.log2(m)))
+    y=np.fft.irfft(np.fft.rfft(a,z)*np.fft.rfft(ir,z),z)[:m]*wet; y[:len(a)]+=a; return y
+ROOM={'n1':(.18,.07),'n2':(.18,.07),'n3':(.18,.07),'n4':(.18,.07),'n5':(.18,.07),'c1':(.9,.28),'a1':(2.2,.38),'a2':(2.2,.38),'v2':(.6,.12),'n8':(.6,.10),'n9':(1.0,.18)}
+GAIN={'g1':.92,'g2':.92,'g3':1.0,'a1':1.1,'a2':1.1,'c1':1.1,'d1':.95}
 for l in lines:
-  if l['id'] in REC: put(voice,A[l['id']],l['t'])
+  if l['id'] in REC: put(voice,verb(A[l['id']],*ROOM.get(l['id'],(.35,.12))),l['t'],GAIN.get(l['id'],1))
 T=lambda d:np.arange(int(d*SR))/SR
 def env(d,a=.005,r=4): x=T(d); return np.minimum(1,x/a)*np.exp(-x*r)
 def lp(x,k):  # сглаживание
@@ -90,8 +95,8 @@ for q in(57,64,72): put(mus,pad(hz(q),e('fade')-s('who')),s('who'),.10)
 for i,q in enumerate((76,72,69,64)): put(mus,pluck(hz(q),2),s('fade')+.2+i*.42,.22)
 for q in(33,40,45): put(mus,pad(hz(q),s('end')-s('office')),s('office'),.16)
 put(mus,bell(hz(57),3),s('end'),.4); put(mus,bell(hz(64),3),s('end')+.25,.3); put(mus,bell(hz(72),3),s('end')+.5,.3)
-lt={l['id']:l['t'] for l in lines}
-for at in(e('box')-1.7,s('strong')+.5,lt['g2']+.9,s('veya')+2.3+.4): put(fx,bell(1300,.9),at,.3)
+lt={l['id']:l['t'] for l in lines}; le={l['id']:l['t']+l['d'] for l in lines}
+for at in(e('box')-1.7,s('strong')+.5,le['g2']-.1,le['v0']+.2): put(fx,bell(1300,.9),at,.3)
 put(fx,thud(),s('title')+.12,.7); put(fx,bell(880),s('title')+.15,.35)
 for n in('crowd','strong','old','grosh','coll','roof'): put(fx,whoosh(),s(n)-.2,.3)
 put(fx,whoosh(.9),s('veya')+.2,.5); put(fx,thud(),s('veya')+1.1,.8)
@@ -107,9 +112,11 @@ for k in range(9): put(fx,bell(1500+k*130,.5),s('grab')+1.2+k*.05,.10); put(fx,t
 put(fx,whoosh(1.1),s('laugh')+.1,.4); put(fx,bell(1760),s('laugh')+1.15,.3)
 put(fx,thud(1),s('office'),.8); put(fx,bell(300,2),s('office')+1.2,.3)
 # музыка тише под голосом, пауза перед касанием
-d=lp((lp(abs(voice),2400)>.012).astype(float),9000); mus*=1-.55*d
-mix=voice*.95+mus*.62+fx*.55
+d=lp((lp(abs(voice),2400)>.012).astype(float),9000); mus*=1-.5*d; fx*=1-.35*d
+mix=voice*1.25+mus*.62+fx*.5
 f=int(.6*SR); mix[-f:]*=np.linspace(1,0,f)
 mix=np.tanh(mix*1.05); mix/=abs(mix).max()/.93
 with wave.open('build/audio.wav','wb') as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix*32767).astype('<i2').tobytes())
-print('total',t); print({k:[round(x,2) for x in v] for k,v in shots.items()})
+rv=np.sqrt((voice[abs(voice)>.02]**2).mean()); print('голос/музыка дБ',round(20*np.log10(rv*1.25/np.sqrt(((mus*.62)[d>.9]**2).mean())),1))
+print('total',t); subprocess.run(['ffmpeg','-v','error','-y','-i','build/audio.wav','-af','volume=4.5dB,alimiter=limit=0.89:attack=3:release=60:level=0','-ar','44100','build/a2.wav'],check=True); import os; os.replace('build/a2.wav','build/audio.wav')
+print({k:[round(x,2) for x in v] for k,v in shots.items()})
