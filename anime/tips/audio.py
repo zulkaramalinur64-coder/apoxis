@@ -56,7 +56,7 @@ nz=lambda d,lo,hi:(lambda y:y/np.sqrt((y**2).mean()))(filt(rng.normal(size=int(d
 s=lambda n:shots[n][0]; e=lambda n:shots[n][1]
 lt={l['id']:l['t'] for l in lines}; le={l['id']:l['t']+l['d'] for l in lines}
 X3=lt['h3']+(le['h3']-lt['h3'])*.30; B1=lt['s1b']-.1; B3=lt['s3b']-.25; EF=lt['e2b']-.1
-cues=[(0,s('dream'),8,'spy',-1),(s('dream'),e('dream'),4,'gold',1),(s('steps'),e('steps'),4,'title',0),(s('st1'),e('st1'),12,'rock',0),(s('st2'),e('st2b'),16,'bakery',0),
+cues=[(0,s('dream'),8,'chase',0),(s('dream'),e('dream'),4,'gold',1),(s('steps'),e('steps'),4,'title',0),(s('st1'),e('st1'),12,'rock',0),(s('st2'),e('st2b'),16,'bakery',0),
 (s('st3'),e('st3'),12,'stroll',0),(s('e1'),e('e1'),8,'evening',0),(s('fin'),e('fin')-.05,8,'chase',1)]
 H=[('taiko',.03,1.4),('taiko',1.15,1.7),('boom',1.15,1.1),('shine',s('dream')+.1,.8),('taiko',X3,2),('boom',X3,1.4),('taiko',s('st1')+.03,1.5),('taiko',s('st2')+.03,1.5),('taiko',s('st3')+.03,1.5),('taiko',B3,1.8),('boom',B3,1.1),('taiko',lt['e1b']-.1,1.2),('taiko',EF,1.9),('boom',EF,1.3)]
 mus=score(N,cues,H)
