@@ -1,0 +1,1 @@
+rm -f build/p_*; node render.js "$@" 2>&1 | head -20; for f in build/p_??.jpg; do ffmpeg -v error -y -i $f -vf scale=500:-2:flags=lanczos ${f%.jpg}s.png & done; wait; ffmpeg -v error -y -i build/p_%02ds.png -vf tile=4x2 -frames:v 1 build/sheet.jpg
