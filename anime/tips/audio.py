@@ -13,8 +13,11 @@ L={k:('nil',v) for k,v in {'h1':'Твои видео набирают всего
 # Свои записи: положить voice/<id>.mp3|wav|m4a|ogg — тайминг и губы подстроятся. Без записи линия немая.
 REC={f.split('/')[-1].rsplit('.',1)[0]:f for f in glob.glob('voice/*.*')}
 STRETCH=1.18  # запас на живую речь, пока записи нет
+FULL='s3b' in REC
 SHOTS=[('hook',[.02,'h1',.08]),('dream',[.02,'h2',.15]),('steps',[.02,'h3',.12]),('st1',[.08,'s1a',.12,'s1b',.15]),
 ('st2',[.08,'s2a',.1,'s2b',.25]),('st2b',[.02,'s2c',.25]),('st3',[.08,'s3a',.15,'s3b',.2]),('e1',[.1,'e1a',.15,'e1b',.3]),('fin',[.02,'e2a',.12,'e2b',.7])]
+if not FULL:  # запись короче текста: шаг 3 и финал идут надписями под музыку
+    SHOTS=SHOTS[:5]+[('st2b',[1.7]),('st3',[3.3]),('fin',[4.0])]; L={k:L[k] for k in L if k in REC}
 def synth(k):
     who,txt=L[k]; v,p,t,x=V[who]; f=f'build/{k}.raw.wav'
     if k in REC:
@@ -55,10 +58,10 @@ T=lambda d:np.arange(int(d*SR))/SR
 nz=lambda d,lo,hi:(lambda y:y/np.sqrt((y**2).mean()))(filt(rng.normal(size=int(d*SR)+1),lo,hi))[:int(d*SR)]
 s=lambda n:shots[n][0]; e=lambda n:shots[n][1]
 lt={l['id']:l['t'] for l in lines}; le={l['id']:l['t']+l['d'] for l in lines}
-X3=lt['h3']+(le['h3']-lt['h3'])*.30; B1=lt['s1b']-.1; B3=lt['s3b']-.25; EF=lt['e2b']-.1
+X3=lt['h3']+(le['h3']-lt['h3'])*.30; B1=lt['s1b']-.1; B3=lt['s3b']-.25 if FULL else s('st3')+1.45; EF=lt['e2b']-.1 if FULL else s('fin')+1.5
 cues=[(0,s('dream'),8,'chase',0),(s('dream'),e('dream'),4,'gold',1),(s('steps'),e('steps'),4,'title',0),(s('st1'),e('st1'),12,'rock',0),(s('st2'),e('st2b'),16,'bakery',0),
-(s('st3'),e('st3'),12,'stroll',0),(s('e1'),e('e1'),8,'evening',0),(s('fin'),e('fin')-.05,8,'chase',1)]
-H=[('taiko',.03,1.4),('taiko',1.15,1.7),('boom',1.15,1.1),('shine',s('dream')+.1,.8),('taiko',X3,2),('boom',X3,1.4),('taiko',s('st1')+.03,1.5),('taiko',s('st2')+.03,1.5),('taiko',s('st3')+.03,1.5),('taiko',B3,1.8),('boom',B3,1.1),('taiko',lt['e1b']-.1,1.2),('taiko',EF,1.9),('boom',EF,1.3)]
+(s('st3'),e('st3'),12,'stroll',0),*([(s('e1'),e('e1'),8,'evening',0)] if FULL else []),(s('fin'),e('fin')-.05,8,'chase',1)]
+H=[('taiko',.03,1.4),('taiko',1.15,1.7),('boom',1.15,1.1),('shine',s('dream')+.1,.8),('taiko',X3,2),('boom',X3,1.4),('taiko',s('st1')+.03,1.5),('taiko',s('st2')+.03,1.5),('taiko',s('st3')+.03,1.5),('taiko',B3,1.8),('boom',B3,1.1),*([('taiko',lt['e1b']-.1,1.2)] if FULL else []),('taiko',EF,1.9),('boom',EF,1.3)]
 mus=score(N,cues,H)
 # --- звуки действия
 def whoosh(d=.45,lo=300,hi=3500): x=T(d); y=nz(d,lo,hi); return y[:len(x)]*np.sin(np.pi*x/d)**2.4*.55
