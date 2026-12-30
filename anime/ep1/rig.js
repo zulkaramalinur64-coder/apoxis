@@ -1,6 +1,7 @@
 // Движок бумажных кукол v2: пряди волос, фактуры, пальцы, вторичное движение
 const SS=globalThis.HD||1; // SS>1: рендер в большем разрешении с мелкими фактурами
-if(SS>1){const di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(c,...a){return a.length===2&&c._w?di.call(this,c,a[0],a[1],c._w,c._h):di.call(this,c,...a)}}
+if(SS>1){const di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(c,...a){return a.length===2&&c._w?di.call(this,c,a[0],a[1],c._w,c._h):di.call(this,c,...a)}
+ for(const k of['shadowBlur','shadowOffsetY','shadowOffsetX']){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);Object.defineProperty(CanvasRenderingContext2D.prototype,k,{get(){return d.get.call(this)/SS},set(v){d.set.call(this,v*SS)},configurable:true})}}
 let ctx, PASS='ink', RIM='#ffb347', DRIM='#ffe07a', GT=0; const TEX={};
 const INK='#1d1420', PAPER='#fff4dc', W=1080, H=1920, sin=Math.sin, cos=Math.cos, PI=Math.PI;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,k)=>a+(b-a)*k;
