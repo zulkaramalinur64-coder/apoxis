@@ -60,13 +60,13 @@ T=lambda d:np.arange(int(d*SR))/SR
 nz=lambda d,lo,hi:(lambda y:y/np.sqrt((y**2).mean()))(filt(rng.normal(size=int(d*SR)+1),lo,hi))[:int(d*SR)]
 s=lambda n:shots[n][0]; e=lambda n:shots[n][1]
 lt={l['id']:l['t'] for l in lines}; le={l['id']:l['t']+l['d'] for l in lines}
-FX=lt['n1']+(le['n1']-lt['n1'])*.42; DX=lt['g2']+(le['g2']-lt['g2'])*.8; FR=le['g4']+.3; BN=s('burn4')+.85; ST=BN+.62
+FX=lt['n1']+(le['n1']-lt['n1'])*.5; DX=lt['g2']+(le['g2']-lt['g2'])*.8; FR=le['g4']+.3; BN=s('burn4')+.85; ST=BN+.62
 cues=[(0,e('mob'),4,'hunted',0),(s('count'),e('count'),8,'spy',0),(s('run4'),e('run4'),4,'rock',1),(s('title4'),e('title4'),4,'title',0),(s('shop'),e('greed4'),18,'musicshop',0),(s('touch'),e('touch'),4,'blank',-3),
 (s('name'),e('sad'),12,'glassy',0),(s('bill'),e('bill'),5,'omen',-1),(s('price4'),e('price4'),6,'temptation',2),(s('dash'),e('dash'),3,'chase',1),(s('sold4'),e('sold4'),4,'cello',-1),(s('bought'),FR-.35,10,'tender',-1),
 (FR,e('free'),4,'gold',2),(s('write4'),e('write4'),6,'warm',-1),(s('burn4'),e('burn4')-.2,4,'power',2),(s('tear4'),e('mum'),16,'firsttear',0),(s('find4'),e('find4'),6,'triumph',0),(s('end4'),e('end4')-.1,5,'outro',0)]
 H=[('taiko',.06,1.5),('swell.4',FX,.5),('taiko',FX,1.5),('boom',FX,1.0),('swell.7',s('title4')+.05,.5),('taiko',s('title4')+.05,1.4),('boom',s('title4')+.05,1.2),('shine',s('shop')+.1,.8),
-('shine',s('name')+.1,.5,-5),('taiko',lt['s3']+.55*(le['s3']-lt['s3']),1.6),('boom',lt['s3']+.55*(le['s3']-lt['s3']),1.2),('stab',lt['s4']+.78*(le['s4']-lt['s4']),.6),('taiko',DX,1.8),('boom',DX,1.2),('taiko',s('sold4')+.2,1.8),('braam',s('sold4')+.2,.7),
-('riser.6',FR,.5),('taiko',FR,1.8),('boom',FR,1.2),('shine',FR+.05,.9),('riser.8',BN,.6),('taiko',BN,1.6),('taiko',ST,1.9),('boom',ST,1.4),('shine',s('tear4')+.95,.7,-2),('taiko',s('find4')+.05,1.0),('shine',lt['n10']+.55*(le['n10']-lt['n10']),.7),('taiko',s('end4')+.55,1.2)]
+('shine',s('name')+.1,.5,-5),('taiko',lt['s3']+.68*(le['s3']-lt['s3']),1.6),('boom',lt['s3']+.68*(le['s3']-lt['s3']),1.2),('stab',lt['s4']+.83*(le['s4']-lt['s4']),.6),('taiko',DX,1.8),('boom',DX,1.2),('taiko',s('sold4')+.2,1.8),('braam',s('sold4')+.2,.7),
+('riser.6',FR,.5),('taiko',FR,1.8),('boom',FR,1.2),('shine',FR+.05,.9),('riser.8',BN,.6),('taiko',BN,1.6),('taiko',ST,1.9),('boom',ST,1.4),('shine',s('tear4')+.95,.7,-2),('taiko',s('find4')+.05,1.0),('shine',lt['n10']+.64*(le['n10']-lt['n10']),.7),('taiko',s('end4')+.55,1.2)]
 mus=score(N,cues,H)
 # --- звуки действия
 def whoosh(d=.45,lo=300,hi=3500): x=T(d); y=nz(d,lo,hi); return y[:len(x)]*np.sin(np.pi*x/d)**2.4*.55
@@ -87,16 +87,16 @@ P(whoosh(.25,400,6000),FX-.1,.6); P(thud(1.2),FX,.9)
 for k in range(7): P(coin(1700+(k*331)%900),lt['n1']+(le['n1']-lt['n1'])*.68+k*.13,.07,.2+.1*k)
 for k in range(int((e('run4')-s('run4'))/.165)): P(step(1.6),s('run4')+k*.165,.55,.35+.3*(k%2))
 P(glass(2100),s('shop')+.02,.22,.6); P(glass(2800),s('shop')+.2,.14,.6)
-for a_,f_ in((.3,2000),(.52,2350),(.68,2700)): P(glass(f_),lt['s1']+a_*(le['s1']-lt['s1']),.16,.6)
+for a_,f_ in((.27,2000),(.42,2350),(.61,2700)): P(glass(f_),lt['s1']+a_*(le['s1']-lt['s1']),.16,.6)
 P(whoosh(.5,2500,9000),s('touch')+.75,.35,.65); P(glass(1500),s('touch')+.72,.12,.65)
-P(glass(1900),s('name')+.05,.14); P(scr(.3),s('bill')+.12,.7); P(scr(.25),s('bill')+.45,.7); P(thud(1.2),lt['s3']+.55*(le['s3']-lt['s3']),.9)
-P(thud(.6),lt['s4']+.12*(le['s4']-lt['s4']),.6,.3); P(thud(.7),lt['s4']+.48*(le['s4']-lt['s4']),.6,.7); P(coin(2400),lt['s4']+.78*(le['s4']-lt['s4']),.3,.7)
+P(glass(1900),s('name')+.05,.14); P(scr(.3),s('bill')+.12,.7); P(scr(.25),s('bill')+.45,.7); P(thud(1.2),lt['s3']+.68*(le['s3']-lt['s3']),.9)
+P(thud(.6),lt['s4']+.12*(le['s4']-lt['s4']),.6,.3); P(thud(.7),lt['s4']+.5*(le['s4']-lt['s4']),.6,.7); P(coin(2400),lt['s4']+.83*(le['s4']-lt['s4']),.3,.7)
 P(whoosh(.7,300,6000),s('dash')+.02,.9,.3); P(coin(2900),DX,.4); P(coin(1500),DX+.05,.3); P(crash(),DX,.25,.6); P(thud(1.5),s('sold4')+.2,1.1)
 P(whoosh(.3,400,8000),FR-.15,.6); P(glass(2300),FR,.2)
-P(scr(.35),lt['n7']+.02,.8); P(scr(.3),lt['n7']+.28*(le['n7']-lt['n7']),.8); P(scr(.4),lt['n7']+.72*(le['n7']-lt['n7']),1.2)
+P(scr(.35),lt['n7']+.02,.8); P(scr(.3),lt['n7']+.5*(le['n7']-lt['n7']),.8); P(scr(.4),lt['n7']+.82*(le['n7']-lt['n7']),1.2)
 P(whoosh(.8,200,5000),BN-.5,.9); P(crack(1.0,.02),BN,.6); P(thud(1.5),ST,1.1)
 P(glass(2500),s('tear4')+.02,.18,.7); P(whoosh(.8,900,7000),s('tear4')+.1,.45,.6); P(glass(3200),s('tear4')+1.75,.10)
-P(whoosh(.4,300,3000),s('mum'),.6); P(whoosh(.5,300,5000),lt['n10']+.45*(le['n10']-lt['n10']),.5); P(glass(1700),s('end4')+.12,.2); P(scr(.4),s('end4')+.6,.8)
+P(whoosh(.4,300,3000),s('mum'),.6); P(whoosh(.5,300,5000),lt['n10']+.6*(le['n10']-lt['n10']),.5); P(glass(1700),s('end4')+.12,.2); P(scr(.4),s('end4')+.6,.8)
 fx+=hall(wet,1.3)
 # музыка уступает голосу, но не проваливается
 lp=lambda x,k:np.convolve(x,np.ones(k)/k,'same')
